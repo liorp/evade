@@ -6,7 +6,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { adManager } from './ads/adManager';
-import { WebAdModal } from './ads/WebAdModal';
 import { initAnalytics, trackAppOpened } from './analytics';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
@@ -18,7 +17,6 @@ import { SettingsScreen } from './screen/Settings';
 import { ShopScreen } from './screen/Shop';
 import { useAdStore } from './state/adStore';
 import { usePurchaseStore } from './state/purchaseStore';
-import { isWeb } from './utils/environment';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -47,19 +45,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    adManager.initialize();
+    void adManager
+      .initialize()
+      .catch((error: unknown) => console.warn('Ad initialization failed:', error));
+    iapManager.initialize();
+    return () => {
+      adManager.destroy();
+      void iapManager.disconnect();
+    };
   }, []);
 
   useEffect(() => {
     // Sync purchase state to ad store
     setAdsRemoved(adsRemoved);
-
-    // Initialize IAP
-    iapManager.initialize();
-
-    return () => {
-      iapManager.disconnect();
-    };
   }, [adsRemoved, setAdsRemoved]);
 
   return (
@@ -105,7 +103,6 @@ export default function App() {
           />
         </Stack.Navigator>
       </NavigationContainer>
-      {isWeb && <WebAdModal />}
     </GestureHandlerRootView>
   );
 }

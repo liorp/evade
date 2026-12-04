@@ -74,7 +74,15 @@ export const ChromeText: React.FC<ChromeTextProps> = ({
 
   return (
     <View style={styles.container}>
-      <Animated.Text style={[glowStyle, animatedGlowStyle]}>{children}</Animated.Text>
+      <Animated.Text
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+        style={[glowStyle, animatedGlowStyle]}
+      >
+        {children}
+      </Animated.Text>
       <Text style={textStyle}>{children}</Text>
     </View>
   );

@@ -5,9 +5,8 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackSettingChanged } from '../analytics';
 import { COLORS } from '../const/colors';
-import { IAP_PRICES } from '../iap/constants';
 import { iapManager } from '../iap/iapManager';
-import { useAdStore } from '../state/adStore';
+import { gameServicesAvailable, signInToGames } from '../services/gameServices';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
@@ -38,26 +37,28 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
     setHapticsEnabled,
     reset: resetSettings,
   } = useSettingsStore();
-  const { adsRemoved, setAdsRemoved } = usePurchaseStore();
-  const { setAdsRemoved: setAdStoreAdsRemoved } = useAdStore();
+  const { adsRemoved } = usePurchaseStore();
   const { reset: resetCosmetics } = useCosmeticStore();
   const { clearScores } = useHighscoreStore();
   const { reset: resetShards } = useShardStore();
 
   const handlePurchaseRemoveAds = async () => {
     const success = await iapManager.purchaseRemoveAds();
-    if (success) {
-      setAdsRemoved(true);
-      setAdStoreAdsRemoved(true);
-    }
+    if (!success)
+      Alert.alert(
+        t('common.error', 'Error'),
+        t('settings.purchaseUnavailable', 'Purchase unavailable or not completed.'),
+      );
   };
 
   const handleRestorePurchases = async () => {
     const hasRemoveAds = await iapManager.restorePurchases();
-    if (hasRemoveAds) {
-      setAdsRemoved(true);
-      setAdStoreAdsRemoved(true);
-    }
+    Alert.alert(
+      t('settings.restorePurchases', 'Restore Purchases'),
+      hasRemoveAds
+        ? t('settings.adsRemoved', 'Ads Removed')
+        : t('settings.noPurchases', 'No verified purchase could be restored.'),
+    );
   };
 
   const handleMusicChange = (value: boolean) => {
@@ -176,6 +177,30 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           </View>
           <Text style={styles.helpText}>{t('settings.handednessHelp')}</Text>
 
+          {gameServicesAvailable() && (
+            <View style={styles.purchaseButtonContainer}>
+              <GlassButton
+                title={t('settings.gameSignIn', 'Sign in to game services')}
+                onPress={() => {
+                  void signInToGames()
+                    .then((name) => {
+                      Alert.alert(
+                        t('settings.gameSignIn', 'Game services'),
+                        name ?? t('settings.gameSignInFailed', 'Sign-in unavailable.'),
+                      );
+                    })
+                    .catch(() =>
+                      Alert.alert(
+                        t('common.error', 'Error'),
+                        t('settings.gameSignInFailed', 'Sign-in unavailable.'),
+                      ),
+                    );
+                }}
+                variant="secondary"
+              />
+            </View>
+          )}
+
           {/* Purchases Section */}
           <View style={[styles.sectionHeader, styles.sectionMargin]}>
             <Text style={styles.sectionTitle}>{t('settings.purchases', 'Purchases')}</Text>
@@ -185,7 +210,8 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           {!adsRemoved && (
             <View style={styles.purchaseButtonContainer}>
               <GlassButton
-                title={`${t('settings.removeAds', 'Remove Ads')} - ${IAP_PRICES.REMOVE_ADS}`}
+                title={t('settings.removeAds', 'Remove Ads')}
+                disabled={!iapManager.isAvailable()}
                 onPress={handlePurchaseRemoveAds}
                 variant="primary"
               />
@@ -202,6 +228,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           <View style={styles.purchaseButtonContainer}>
             <GlassButton
               title={t('settings.restorePurchases', 'Restore Purchases')}
+              disabled={!iapManager.isAvailable()}
               onPress={handleRestorePurchases}
               variant="secondary"
             />

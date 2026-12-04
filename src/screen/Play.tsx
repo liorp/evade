@@ -34,6 +34,7 @@ import type {
   Debuff as DebuffType,
   Enemy as EnemyType,
 } from '../game/types';
+import { submitGameScore } from '../services/gameServices';
 import { useAdStore } from '../state/adStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useHighscoreStore } from '../state/highscoreStore';
@@ -109,6 +110,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     const finalScore = gameEngine.current?.getState().score ?? 0;
     if (finalScore > 0) {
       addScore(finalScore);
+      void submitGameScore(finalScore);
     }
 
     // Track game ended

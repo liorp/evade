@@ -2,18 +2,9 @@ import { type AdPlacement, trackAdCompleted, trackAdFailed, trackAdShown } from 
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
-// Conditionally import real, web, or mock ads based on platform
-const getAdsModule = () => {
-  if (isWeb) {
-    return require('./webAds');
-  }
-  if (isExpoGo) {
-    return require('../mocks/googleMobileAds');
-  }
-  return require('react-native-google-mobile-ads');
-};
-
-const { InterstitialAd, RewardedAd, AdEventType, RewardedAdEventType } = getAdsModule();
+const Ads =
+  require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
+const { InterstitialAd, RewardedAd, AdEventType, RewardedAdEventType } = Ads;
 
 interface AdInstance {
   addAdEventListener: (event: string, callback: (arg?: unknown) => void) => () => void;
@@ -30,6 +21,8 @@ class AdManager {
   private rewardedUnsubscribers: (() => void)[] = [];
 
   async initialize(): Promise<void> {
+    if (isWeb || isExpoGo || (!AD_UNIT_IDS.interstitial && !AD_UNIT_IDS.rewarded)) return;
+    await Ads.default().initialize();
     this.loadInterstitial();
     this.loadRewarded();
   }
@@ -50,10 +43,11 @@ class AdManager {
 
   private loadInterstitial(): void {
     this.cleanupInterstitial();
+    if (!AD_UNIT_IDS.interstitial) return;
 
     const interstitial: AdInstance = InterstitialAd.createForAdRequest(AD_UNIT_IDS.interstitial, {
       requestNonPersonalizedAdsOnly: true,
-    });
+    }) as unknown as AdInstance;
     this.interstitial = interstitial;
 
     this.interstitialUnsubscribers.push(
@@ -81,10 +75,11 @@ class AdManager {
 
   private loadRewarded(): void {
     this.cleanupRewarded();
+    if (!AD_UNIT_IDS.rewarded) return;
 
     const rewarded: AdInstance = RewardedAd.createForAdRequest(AD_UNIT_IDS.rewarded, {
       requestNonPersonalizedAdsOnly: true,
-    });
+    }) as unknown as AdInstance;
     this.rewarded = rewarded;
 
     this.rewardedUnsubscribers.push(
@@ -139,30 +134,36 @@ class AdManager {
 
     trackAdShown({ ad_type: 'rewarded', placement });
 
+    const rewarded = this.rewarded;
+    this.isRewardedLoaded = false;
     return new Promise((resolve) => {
       let rewardGranted = false;
-
-      const unsubscribe = this.rewarded!.addAdEventListener(
-        RewardedAdEventType.EARNED_REWARD,
-        () => {
+      const cleanup: (() => void)[] = [];
+      const finish = (success: boolean) => {
+        cleanup.forEach((unsubscribe) => {
+          unsubscribe();
+        });
+        trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: rewardGranted });
+        resolve(success);
+      };
+      cleanup.push(
+        rewarded.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
+          if (rewardGranted) return;
           rewardGranted = true;
           onRewarded();
-          unsubscribe();
-        },
+        }),
       );
-
-      this.rewarded!.show()
-        .then(() => {
-          trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: rewardGranted });
-          resolve(true);
-        })
-        .catch((error: unknown) => {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-          trackAdFailed({ ad_type: 'rewarded', placement, error: errorMessage });
-          console.warn('Failed to show rewarded:', error);
-          unsubscribe();
-          resolve(false);
+      cleanup.push(rewarded.addAdEventListener(AdEventType.CLOSED, () => finish(rewardGranted)));
+      cleanup.push(rewarded.addAdEventListener(AdEventType.ERROR, () => finish(false)));
+      rewarded.show().catch((error: unknown) => {
+        trackAdFailed({
+          ad_type: 'rewarded',
+          placement,
+          error: error instanceof Error ? error.message : 'Ad failed',
         });
+        console.warn('Failed to show rewarded:', error);
+        finish(false);
+      });
     });
   }
 
@@ -179,6 +180,8 @@ class AdManager {
     this.cleanupRewarded();
     this.interstitial = null;
     this.rewarded = null;
+    this.isRewardedLoaded = false;
+    this.isInterstitialLoaded = false;
   }
 }
 

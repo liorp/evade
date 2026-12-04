@@ -13,8 +13,6 @@ import {
 } from '../analytics';
 import { COLORS } from '../const/colors';
 import { type CosmeticCategory, type CosmeticItem, getCosmeticItems } from '../cosmetics/constants';
-import { SHARD_PACKS } from '../iap/constants';
-import { iapManager } from '../iap/iapManager';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useShardStore } from '../state/shardStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
@@ -42,7 +40,7 @@ const CATEGORIES: { key: CosmeticCategory; label: string }[] = [
 export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<CosmeticCategory>('playerColor');
-  const { balance, spendShards, canWatchRewardedAd, recordRewardedAd, addShards } = useShardStore();
+  const { balance, spendShards, canWatchRewardedAd, recordRewardedAd } = useShardStore();
   const { isOwned, purchaseItem, equipItem, equipped } = useCosmeticStore();
 
   useEffect(() => {
@@ -109,13 +107,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
 
     if (!success) {
       Alert.alert(t('common.error', 'Error'), t('shop.adFailed', 'Ad not available'));
-    }
-  };
-
-  const handleBuyShardPack = async (pack: (typeof SHARD_PACKS)[number]) => {
-    const success = await iapManager.purchaseShards(pack.productId as string);
-    if (success) {
-      addShards(pack.shards, 'purchase');
     }
   };
 
@@ -228,7 +219,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         {/* Earn & Buy Shards Section */}
         <View style={styles.earnSection}>
           {/* Watch Ad */}
-          {canWatchRewardedAd() ? (
+          {canWatchRewardedAd() && adManager.isRewardedReady() ? (
             <GlassButton
               title={t('shop.watchAd', 'Watch Ad (+10 💎)')}
               onPress={handleWatchAdForShards}
@@ -236,29 +227,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
               style={styles.earnButton}
             />
           ) : null}
-
-          {/* Buy Shard Packs - Only show on native platforms */}
-          {iapManager.isAvailable() ? (
-            <View style={styles.packsContainer}>
-              {SHARD_PACKS.map((pack) => (
-                <Pressable
-                  key={pack.productId}
-                  style={styles.packCard}
-                  onPress={() => handleBuyShardPack(pack)}
-                >
-                  <Text style={styles.packShards}>{pack.shards} 💎</Text>
-                  {'bonus' in pack && <Text style={styles.packBonus}>{pack.bonus}</Text>}
-                  <Text style={styles.packPrice}>{pack.price}</Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.webNotice}>
-              <Text style={styles.webNoticeText}>
-                {t('shop.purchasesOnMobile', 'Purchases available on iOS/Android app')}
-              </Text>
-            </View>
-          )}
         </View>
       </SafeAreaView>
     </View>

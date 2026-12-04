@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
+import { gameServicesAvailable, showLeaderboard } from '../services/gameServices';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
 
@@ -88,6 +89,31 @@ export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
           <View style={styles.headerSpacer} />
         </View>
 
+        {gameServicesAvailable() && (
+          <GlassButton
+            title={t('highScores.onlineLeaderboard', 'Online leaderboard')}
+            variant="secondary"
+            onPress={() => {
+              void showLeaderboard()
+                .then((shown) => {
+                  if (!shown)
+                    Alert.alert(
+                      t('highScores.onlineLeaderboard', 'Online leaderboard'),
+                      t(
+                        'highScores.onlineUnavailable',
+                        'Online leaderboard is not configured yet.',
+                      ),
+                    );
+                })
+                .catch(() =>
+                  Alert.alert(
+                    t('common.error', 'Error'),
+                    t('highScores.onlineUnavailable', 'Online leaderboard unavailable.'),
+                  ),
+                );
+            }}
+          />
+        )}
         <View style={styles.content}>
           {scores.length === 0 ? (
             <View style={styles.emptyState}>
