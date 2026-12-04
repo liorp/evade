@@ -1,11 +1,10 @@
 {
   "name": "evade-game",
-  "account_id": "ff439ef85d4d6f77999b895184cc81aa",
   "compatibility_date": "2026-12-04",
-  "workers_dev": true,
-  "preview_urls": false,
-  "assets": {
-    "directory": "../dist",
-    "not_found_handling": "single-page-application"
+  "pages_build_output_dir": "../dist",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ANDROID_PACKAGE": "com.liorpolak.evade",
+    "REMOVE_ADS_PRODUCT_ID": "remove_ads"
   }
 }

@@ -52,5 +52,11 @@
     "alias": "evade-upload",
     "signatureVerified": true,
     "androidDebugSigner": false
+  },
+  "hosting": {
+    "url": "https://evade-game.pages.dev",
+    "project": "evade-game",
+    "platform": "Cloudflare Pages",
+    "oldTelepaWorkersRemoved": true
   }
 }

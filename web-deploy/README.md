@@ -1,13 +1,17 @@
-# Evade web deployment
+# Evade hosting
 
-Public web game: https://evade-game.telepa.workers.dev
+Public game and purchase API: https://evade-game.pages.dev
 
-This is a dedicated static-assets Worker named `evade-game`. It has no database, secrets, or bindings to other applications. The published `dist/` export was gameplay-tested before deployment. Web purchases and native advertising remain unavailable; no store configuration is implied by web deployment.
+Dedicated Cloudflare Pages project `evade-game`, with its own host and configuration. It shares no application resources with Telepa. The three mistakenly created Telepa-named game Workers were removed on 2026-12-04. Do not deploy the retired standalone Worker configs.
 
-From the app checkout, export changes with `npx expo export --platform web`, test the resulting game, then publish with the official Cloudflare Wrangler CLI:
+From the app checkout:
 
 ```sh
-wrangler deploy --config web-deploy/wrangler.jsonc
+npm ci
+npm --prefix backend ci
+sh web-deploy/build.sh
+cd web-deploy
+../backend/node_modules/.bin/wrangler pages deploy ../dist --project-name evade-game --branch main
 ```
 
-Wrangler is also available at `/Users/liorpollak/Web/telepa/node_modules/.bin/wrangler` on this development machine. The config resolves the assets path relative to itself. It creates/updates only the `evade-game` Worker and has no application backend.
+`_worker.js` dispatches purchase verification and health requests to the existing verifier; other requests use Pages assets. Provider credentials belong only in Pages secrets. Web purchases remain unavailable. Production store setup and a real sandbox purchase/restore are still required.
