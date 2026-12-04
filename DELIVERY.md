@@ -52,3 +52,12 @@ Actual store identities/SKUs, production ad identifiers and consent readiness, P
 - Backend implemented under `backend/` and deployed as isolated `evade-purchases` Worker. No existing Worker with that name was overwritten. No D1 was needed for idempotent permanent-entitlement verification. JOSE handles RS256 OAuth assertion signing; Google's API is authoritative for configured package/product/token and completed/unconsumed exact order. Five backend tests pass, including real RSA signature verification with mocked Google responses.
 - Live `/health`: HTTP200 `{ok:true,service:"evade-purchases",verificationConfigured:false}`. Valid-shaped `/verify-purchase`: HTTP503 `{verified:false}`. Worker URL `https://evade-purchases.telepa.workers.dev`; version `0cc86345-9d91-4b55-876b-d6edb01b066e`. Google Play service-account secret is absent. No real purchase verification success claimed; Android app URL remains empty so it cannot charge while verification is unconfigured.
 - Parent owns authenticated App Store Connect/store ownership work, store metadata and physical-device testing. No App Store or Play publishing performed here.
+
+## Final implementation handoff
+
+- `806045d`: compatible dependency patches plus iOS 27 scene lifecycle integration.
+- `8c2d2e6`: isolated verification Worker, deployment config/tests and evidence.
+- Post-patch iOS signed Release rebuild: **BUILD SUCCEEDED**. Latest artifact `/private/tmp/evade-ios-build/Build/Products/Release-iphoneos/evade.app`; parent must reinstall this newer scene-enabled build for physical retest. Earlier crash evidence applies to the preceding app binary.
+- Post-patch Android arm64 standalone Release rebuild: **BUILD SUCCESSFUL in 1m35s**, 1030 tasks. Latest artifact `android/app/build/outputs/apk/release/app-release.apk`; parent must reinstall this updated dependency build to make final physical evidence exact.
+- Latest `npm run check` passed. App tests: 11 passed. Backend tests: 5 passed. Web production export passed after compatible patches. Live deployed backend assertions verified HTTP200 health + `verificationConfigured:false` and HTTP503 `verified:false` for a valid-shaped test request.
+- Backend remains intentionally unconfigured for real purchases. Native online leaderboard IDs and authenticated store purchase/restore proof remain missing. Existing saved local data was retained. No store publishing or cross-project data/configuration writes performed.
