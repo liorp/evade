@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "evade-purchases",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-04",
+  "account_id": "ff439ef85d4d6f77999b895184cc81aa",
+  "workers_dev": true,
+  "vars": {
+    "ANDROID_PACKAGE": "com.liorpolak.evade",
+    "REMOVE_ADS_PRODUCT_ID": "remove_ads"
+  }
+}
