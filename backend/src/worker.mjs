@@ -1,95 +1,151 @@
-import { importPKCS8, SignJWT } from 'jose';
+import { PRODUCT_CATALOG } from '../../src/iap/catalog.ts';
+import {
+  acknowledgeGrant,
+  authenticateWallet,
+  createWallet,
+  findGrant,
+  hash,
+  recordGrant,
+} from './ledger.mjs';
+import { providerConfigured, verifyProvider } from './providers.mjs';
 
-const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
-let cachedToken;
-
-const reply = (body, status = 200) => Response.json(body, {
-  status, headers: { 'Cache-Control': 'no-store' },
-});
-
-async function accessToken(account) {
-  const now = Math.floor(Date.now() / 1000);
-  if (cachedToken?.email === account.client_email && cachedToken.expires > now + 60) return cachedToken.token;
-  const key = await importPKCS8(account.private_key, 'RS256');
-  const assertion = await new SignJWT({ scope: SCOPE })
-    .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
-    .setIssuer(account.client_email).setAudience(TOKEN_URL)
-    .setIssuedAt(now).setExpirationTime(now + 3600).sign(key);
-  const response = await fetch(TOKEN_URL, {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }).toString(),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) throw new Error('OAuth unavailable');
-  const result = await response.json();
-  if (typeof result.access_token !== 'string' || !Number.isFinite(result.expires_in)) throw new Error('Invalid OAuth response');
-  cachedToken = { email: account.client_email, token: result.access_token, expires: now + Math.min(result.expires_in, 3600) };
-  return cachedToken.token;
+const reply = (body, status = 200) =>
+  Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+const unavailable = () => reply({ verified: false }, 503);
+async function body(request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error('Invalid request');
+  let bytes = 0,
+    text = '';
+  const decoder = new TextDecoder();
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > 16384) {
+      await reader.cancel();
+      throw new Error('Invalid request');
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  const value = JSON.parse(text + decoder.decode());
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid request');
+  return value;
 }
-
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    if (path === '/health' && request.method === 'GET') {
-      return reply({ ok: true, service: 'evade-purchases', verificationConfigured: !!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON });
-    }
-    if (path !== '/verify-purchase') return reply({ verified: false }, 404);
+    if (path === '/health' && request.method === 'GET')
+      return reply({
+        ok: true,
+        service: 'evade-purchases',
+        verificationConfigured: providerConfigured(env, 'android'),
+        consumables: {
+          android: !!env.PURCHASES_DB && providerConfigured(env, 'android'),
+          ios: !!env.PURCHASES_DB && providerConfigured(env, 'ios'),
+        },
+      });
+    if (!['/verify-purchase', '/wallet', '/ack-purchase'].includes(path))
+      return reply({ verified: false }, 404);
     if (request.method !== 'POST') return reply({ verified: false }, 405);
-    if (Number(request.headers.get('content-length')) > 16_384) return reply({ verified: false }, 413);
+    if (Number(request.headers.get('content-length')) > 16384)
+      return reply({ verified: false }, 413);
     let input;
     try {
-      const reader = request.body?.getReader();
-      if (!reader) return reply({ verified: false }, 400);
-      const decoder = new TextDecoder();
-      let text = '';
-      let bytes = 0;
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        bytes += value.byteLength;
-        if (bytes > 16_384) {
-          await reader.cancel();
-          return reply({ verified: false }, 413);
-        }
-        text += decoder.decode(value, { stream: true });
-      }
-      input = JSON.parse(text + decoder.decode());
-    } catch { return reply({ verified: false }, 400); }
-    if (!input || input.platform !== 'android' || input.productId !== env.REMOVE_ADS_PRODUCT_ID ||
-      typeof input.purchaseToken !== 'string' || !input.purchaseToken || input.purchaseToken.length > 4096 ||
-      typeof input.transactionId !== 'string' || !input.transactionId || input.transactionId.length > 256) {
+      input = await body(request);
+    } catch {
       return reply({ verified: false }, 400);
     }
-    if (!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || !env.ANDROID_PACKAGE || !env.REMOVE_ADS_PRODUCT_ID) {
-      return reply({ verified: false }, 503);
+    if (path === '/wallet') {
+      if (!['ios', 'android'].includes(input.platform)) return reply({ verified: false }, 400);
+      if (!env.PURCHASES_DB || !providerConfigured(env, input.platform)) return unavailable();
+      try {
+        return reply(await createWallet(env.PURCHASES_DB));
+      } catch {
+        return unavailable();
+      }
     }
+    if (path === '/ack-purchase') {
+      if (!env.PURCHASES_DB) return unavailable();
+      try {
+        const wallet = await authenticateWallet(
+          env.PURCHASES_DB,
+          request.headers.get('authorization'),
+        );
+        if (typeof input.grantId !== 'string' || input.grantId.length > 256)
+          return reply({ verified: false }, 400);
+        return reply(await acknowledgeGrant(env.PURCHASES_DB, wallet.id, input.grantId));
+      } catch {
+        return reply({ verified: false }, 403);
+      }
+    }
+    const product =
+      ['ios', 'android'].includes(input.platform) &&
+      Object.values(PRODUCT_CATALOG).find((product) => product[input.platform] === input.productId);
+    if (
+      !product ||
+      typeof input.transactionId !== 'string' ||
+      !input.transactionId ||
+      input.transactionId.length > 256 ||
+      typeof input.purchaseToken !== 'string' ||
+      !input.purchaseToken ||
+      input.purchaseToken.length > 16384
+    )
+      return reply({ verified: false }, 400);
+    const consumable = product.shards > 0;
+    let wallet, receiptKey;
+    if (consumable) {
+      if (!env.PURCHASES_DB) return unavailable();
+      try {
+        wallet = await authenticateWallet(env.PURCHASES_DB, request.headers.get('authorization'));
+        receiptKey =
+          input.platform === 'android'
+            ? `android:${await hash(input.purchaseToken)}`
+            : `ios:${env.APPLE_ENVIRONMENT === 'Sandbox' ? 'Sandbox' : 'Production'}:${input.transactionId}`;
+        const grant = await findGrant(
+          env.PURCHASES_DB,
+          wallet.id,
+          receiptKey,
+          input.productId,
+          input.transactionId,
+        );
+        if (grant)
+          return reply({
+            verified: true,
+            productId: input.productId,
+            transactionId: input.transactionId,
+            grant,
+          });
+      } catch {
+        return reply({ verified: false }, 403);
+      }
+    } else if (input.platform !== 'android' || input.productId !== env.REMOVE_ADS_PRODUCT_ID)
+      return reply({ verified: false }, 400);
+    if (!providerConfigured(env, input.platform)) return unavailable();
     try {
-      const account = JSON.parse(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON);
-      if (account.type !== 'service_account' || typeof account.client_email !== 'string' ||
-        !account.client_email.endsWith('.iam.gserviceaccount.com') || typeof account.private_key !== 'string') {
-        return reply({ verified: false }, 503);
-      }
-      const token = await accessToken(account);
-      const response = await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(env.ANDROID_PACKAGE)}/purchases/products/${encodeURIComponent(input.productId)}/tokens/${encodeURIComponent(input.purchaseToken)}`, {
-        headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) {
-        cachedToken = undefined;
-        return reply({ verified: false }, response.status === 404 ? 200 : 503);
-      }
-      const purchase = await response.json();
-      // Google binds package/product/token in the lookup URL; order/state come only from its response.
-      if (purchase.purchaseState !== 0 || purchase.consumptionState !== 0 ||
-        purchase.orderId !== input.transactionId ||
-        (purchase.productId && purchase.productId !== input.productId) ||
-        (purchase.purchaseToken && purchase.purchaseToken !== input.purchaseToken)) {
+      const verified = await verifyProvider(input, env, wallet?.id);
+      if (!verified || !Number.isSafeInteger(verified.quantity) || verified.quantity < 1)
         return reply({ verified: false });
+      const result = {
+        verified: true,
+        productId: input.productId,
+        transactionId: input.transactionId,
+      };
+      if (consumable) {
+        const shards = product.shards * verified.quantity;
+        if (!Number.isSafeInteger(shards)) return reply({ verified: false });
+        result.grant = await recordGrant(env.PURCHASES_DB, wallet.id, {
+          platform: input.platform,
+          productId: input.productId,
+          transactionId: input.transactionId,
+          receiptKey,
+          shards,
+        });
       }
-      return reply({ verified: true, productId: input.productId, transactionId: purchase.orderId });
+      return reply(result);
     } catch {
-      // Never log purchase tokens, OAuth responses or service-account credentials.
-      return reply({ verified: false }, 503);
+      return unavailable();
     }
   },
 };

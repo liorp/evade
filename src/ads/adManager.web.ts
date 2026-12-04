@@ -13,5 +13,6 @@ export const adManager = {
   isRewardedReady(): boolean {
     return false;
   },
+  setAdsRemoved(_removed: boolean): void {},
   destroy(): void {},
 };

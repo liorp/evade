@@ -16,6 +16,8 @@ export const NeonToggle: React.FC<NeonToggleProps> = ({
 }) => (
   <Pressable
     accessibilityRole="switch"
+    aria-checked={value}
+    aria-disabled={disabled}
     accessibilityLabel={accessibilityLabel}
     accessibilityState={{ checked: value, disabled }}
     disabled={disabled}

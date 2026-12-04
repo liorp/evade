@@ -104,3 +104,28 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID
 ```
 
 Required repository check passed. No device/UI/backend/cloud changes or Google Play upload performed. Google Play account authentication, app ownership, app-signing enrollment and store acceptance remain unverified.
+
+## Hosting correction (2026-12-04)
+
+Owner clarified: same personal Cloudflare account is acceptable, with separate game domains and resources. Removed `evade-game` and `evade-purchases` Workers from `telepa.workers.dev`. Replaced them with dedicated Pages project https://evade-game.pages.dev, serving the game and verification API. `/health` returned HTTP200 with verificationConfigured:false; removed host returned HTTP404. Existing signed app proof predates the requested music/shard-pack additions. Final artifacts will need rebuilding after those changes.
+
+
+## Verified native consumable shards (2026-12-04)
+
+Added the existing100/500/1500 packs to the native shop using actual localized store prices. Checkout requires native product metadata and a fresh configured-provider health response; missing provider credentials disable purchases. Products remain the existing platform SKU identifiers and still need actual store records/provider setup. No real charge or sandbox transaction is claimed.
+
+The purchase manager binds checkout to a persisted random wallet capability, verifies the exact store transaction, writes balance plus grant ID in one serialized commerce snapshot, acknowledges durable delivery to the D1 ledger, then finishes/consumes through expo-iap. Startup and unfinished-event recovery reuse this path. Global unique receipt keys prevent cross-wallet replay; already-acknowledged grants never credit again. Google verifies package/product/token/order/account/state/quantity; Apple uses the official App Store Server Library with pinned official roots, server lookup, online signature checks, exact transaction and appAccountToken, consumable type and revocation checks.
+
+Migrated earned shards and existing cosmetics into the same snapshot so shard spending and cosmetic ownership commit together. Reset scores/settings preserves the wallet, shard balance, grant history and cosmetics. Currency/cosmetics remain device scoped: clearing app data loses access, and finished consumables are not permanently restorable entitlements. D1 schema: `backend/schema.sql`, binding `PURCHASES_DB`. Backend deployment now uses dedicated Pages, with the former Worker deployment entry removed.
+
+Validation: `npm run check` passed; all39 app tests and21 backend tests passed. Focused tests cover legacy migration, serialized writes, concurrent duplicate delivery, persistence/ack/finish failures, consumed-token replay, cross-wallet denial, exact verification, provider outages/config gates and atomic cosmetic spending. Provider signing tests use generated fixture keys; Apple negative tests exercise the real official verifier, while positive provider responses are mocked. Parent owns live Pages bundling/deployment, independent review, final native builds and store/provider configuration.
+
+## Final music, purchase review and ad ownership checks (2026-12-04)
+
+Settings now offers the original CC0 Level 1/2/3 recordings by Juhani Junkala. Selection persists; changing tracks unloads the old player, and mute/background interrupts pending playback. Nine audio regressions and real browser playback/switch/mute/reload/visibility/loop checks passed. Sources and license statements are in `assets/audio/soundtracks/README.md`.
+
+An independent money review found checkout-correlation races: a recovered transaction could complete a later same-SKU checkout; an old native promise rejection could cancel a new checkout; and an error for another SKU could cancel the active checkout. Each was reproduced before correction and covered by a passing regression. The reviewer accepted the final fixes and found no other must-fix issue in the reviewed scope.
+
+App startup now waits for saved purchase ownership and a successful native entitlement lookup before ad initialization. Remove-ads ownership stops active loaders and subsequent requests; consent completion after disposal cannot start ads. Focused startup/ownership checks passed. Final app suite: 42 tests passed; backend: 21 passed; Pages routing: one passed; lint/typecheck passed. Actual store charges/restores and production ad units remain untested and disabled without configuration.
+
+Live dedicated Pages deployment `3a7d4ee5` returned HTTP200 health with both consumable providers false, and HTTP503 for wallet creation without provider credentials. The official Apple server SDK is loaded inside the request handler because its dependency initialization requires request-time randomness in workerd; the actual local nodejs_compat check passed. No custom cryptographic verifier was added.

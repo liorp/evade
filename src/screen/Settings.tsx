@@ -4,14 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackSettingChanged } from '../analytics';
+import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
 import { iapManager } from '../iap/iapManager';
 import { gameServicesAvailable, signInToGames } from '../services/gameServices';
-import { useCosmeticStore } from '../state/cosmeticStore';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
-import { useShardStore } from '../state/shardStore';
 import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
@@ -29,18 +28,18 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   const {
     handedness,
     musicEnabled,
+    soundtrack,
     sfxEnabled,
     hapticsEnabled,
     setHandedness,
     setMusicEnabled,
+    setSoundtrack,
     setSfxEnabled,
     setHapticsEnabled,
     reset: resetSettings,
   } = useSettingsStore();
   const { adsRemoved } = usePurchaseStore();
-  const { reset: resetCosmetics } = useCosmeticStore();
   const { clearScores } = useHighscoreStore();
-  const { reset: resetShards } = useShardStore();
 
   const handlePurchaseRemoveAds = async () => {
     const success = await iapManager.purchaseRemoveAds();
@@ -98,19 +97,24 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   };
 
   const handleResetAll = () => {
-    Alert.alert(t('settings.resetConfirmTitle'), t('settings.resetConfirmMessage'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('settings.resetAll'),
-        style: 'destructive',
-        onPress: () => {
-          resetSettings();
-          resetCosmetics();
-          clearScores();
-          resetShards();
+    Alert.alert(
+      t('settings.resetConfirmTitle'),
+      t(
+        'settings.resetGameplayMessage',
+        'Reset scores and settings? Shards and owned cosmetics will be kept.',
+      ),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('settings.resetAll'),
+          style: 'destructive',
+          onPress: () => {
+            resetSettings();
+            clearScores();
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   return (
@@ -142,6 +146,32 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
               value={musicEnabled}
               onValueChange={handleMusicChange}
             />
+          </View>
+          <Text style={[styles.settingLabel, { marginTop: 16 }]}>
+            {t('settings.soundtrack', 'Soundtrack')}
+          </Text>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('settings.soundtrack', 'Soundtrack')}
+            style={styles.segmentedControl}
+          >
+            {SOUNDTRACKS.map((track) => (
+              <Pressable
+                key={track.id}
+                accessibilityRole="radio"
+                aria-checked={soundtrack === track.id}
+                accessibilityLabel={track.name}
+                accessibilityState={{ checked: soundtrack === track.id }}
+                onPress={() => setSoundtrack(track.id)}
+                style={[styles.segment, soundtrack === track.id && styles.segmentActive]}
+              >
+                <Text
+                  style={[styles.segmentText, soundtrack === track.id && styles.segmentTextActive]}
+                >
+                  {track.name}
+                </Text>
+              </Pressable>
+            ))}
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.soundEffects')}</Text>
@@ -333,6 +363,7 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
+    minHeight: 44,
     paddingVertical: 12,
     alignItems: 'center',
     borderRadius: 0,

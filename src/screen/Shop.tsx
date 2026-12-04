@@ -13,9 +13,13 @@ import {
 } from '../analytics';
 import { COLORS } from '../const/colors';
 import { type CosmeticCategory, type CosmeticItem, getCosmeticItems } from '../cosmetics/constants';
+import { SHARD_PACKS } from '../iap/constants';
+import { iapManager } from '../iap/iapManager';
+import { flushCommerce } from '../state/commerceStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useShardStore } from '../state/shardStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
+import { isWeb } from '../utils/environment';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -39,12 +43,21 @@ const CATEGORIES: { key: CosmeticCategory; label: string }[] = [
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
   const { t } = useTranslation();
+  const [storeLoaded, setStoreLoaded] = useState(false);
+  const [buyingPack, setBuyingPack] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<CosmeticCategory>('playerColor');
-  const { balance, spendShards, canWatchRewardedAd, recordRewardedAd } = useShardStore();
-  const { isOwned, purchaseItem, equipItem, equipped } = useCosmeticStore();
+  const { balance, buyCosmetic, canWatchRewardedAd, recordRewardedAd } = useShardStore();
+  const { isOwned, equipItem, equipped } = useCosmeticStore();
 
   useEffect(() => {
     trackShopOpened();
+    let active = true;
+    void iapManager.initialize().then(() => {
+      if (active) setStoreLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const items = getCosmeticItems(selectedCategory);
@@ -78,10 +91,14 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         { text: t('common.cancel', 'Cancel'), style: 'cancel' },
         {
           text: t('shop.buy', 'Buy'),
-          onPress: () => {
-            if (spendShards(item.price)) {
-              purchaseItem(item.category, item.id);
-              equipItem(item.category, item.id);
+          onPress: async () => {
+            if (buyCosmetic(item.category, item.id)) {
+              try {
+                await flushCommerce();
+              } catch {
+                Alert.alert('Save failed', 'Your progress could not be saved. Please try again.');
+                return;
+              }
               trackItemPurchased({
                 item_id: item.id,
                 category: item.category,
@@ -92,6 +109,20 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         },
       ],
     );
+  };
+
+  const handleBuyPack = async (productId: string) => {
+    if (buyingPack) return;
+    setBuyingPack(productId);
+    try {
+      if (!(await iapManager.purchaseShards(productId)))
+        Alert.alert(
+          'Purchase unavailable',
+          'The purchase was not completed. Pending store purchases will retry when the app opens.',
+        );
+    } finally {
+      setBuyingPack(null);
+    }
   };
 
   const handleEquip = (item: CosmeticItem) => {
@@ -228,6 +259,30 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
               style={styles.earnButton}
             />
           ) : null}
+          {!isWeb && (
+            <>
+              {SHARD_PACKS.map((pack) => (
+                <GlassButton
+                  key={pack.productId}
+                  title={`${pack.shards} shards${iapManager.getProductPrice(pack.productId) ? ` · ${iapManager.getProductPrice(pack.productId)}` : ''}`}
+                  accessibilityLabel={`Buy ${pack.shards} shards`}
+                  onPress={() => {
+                    void handleBuyPack(pack.productId);
+                  }}
+                  disabled={
+                    !storeLoaded || !!buyingPack || !iapManager.canPurchaseShards(pack.productId)
+                  }
+                  variant="secondary"
+                  style={styles.packButton}
+                />
+              ))}
+              <Text style={styles.packNotice}>
+                {storeLoaded && iapManager.canPurchaseShards()
+                  ? 'Consumable shards stay on this device; they cannot be restored after clearing app data.'
+                  : 'Shard purchases unavailable.'}
+              </Text>
+            </>
+          )}
         </View>
       </SafeAreaView>
     </View>
@@ -397,47 +452,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     width: '100%',
   },
-  packsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  packCard: {
-    flex: 1,
-    backgroundColor: '#151516',
-    padding: 12,
-    borderRadius: 0,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#343431',
-  },
-  packShards: {
-    color: COLORS.chromeGold,
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
-  packBonus: {
-    color: COLORS.neonCyan,
-    fontSize: 10,
-    marginBottom: 4,
-  },
-  packPrice: {
-    color: COLORS.textPrimary,
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  webNotice: {
-    backgroundColor: '#151516',
-    padding: 16,
-    borderRadius: 0,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#343431',
-  },
-  webNoticeText: {
-    color: COLORS.textMuted,
-    fontSize: 14,
-    textAlign: 'center',
-  },
+  packButton: { marginBottom: 8, minWidth: 0, width: '100%' },
+  packNotice: { color: COLORS.textMuted, fontSize: 12, lineHeight: 18 },
 });

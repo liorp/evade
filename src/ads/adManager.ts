@@ -13,6 +13,8 @@ interface AdInstance {
 }
 
 class AdManager {
+  private adsRemoved = false;
+  private active = false;
   private interstitial: AdInstance | null = null;
   private rewarded: AdInstance | null = null;
   private isInterstitialLoaded = false;
@@ -21,9 +23,16 @@ class AdManager {
   private rewardedUnsubscribers: (() => void)[] = [];
 
   async initialize(): Promise<void> {
-    if (isWeb || isExpoGo || (!AD_UNIT_IDS.interstitial && !AD_UNIT_IDS.rewarded)) return;
+    if (
+      this.adsRemoved ||
+      isWeb ||
+      isExpoGo ||
+      (!AD_UNIT_IDS.interstitial && !AD_UNIT_IDS.rewarded)
+    )
+      return;
+    this.active = true;
     const consent = await Ads.AdsConsent.gatherConsent();
-    if (!consent.canRequestAds) return;
+    if (!consent.canRequestAds || !this.active || this.adsRemoved) return;
     await Ads.default().initialize();
     this.loadInterstitial();
     this.loadRewarded();
@@ -45,7 +54,7 @@ class AdManager {
 
   private loadInterstitial(): void {
     this.cleanupInterstitial();
-    if (!AD_UNIT_IDS.interstitial) return;
+    if (!this.active || this.adsRemoved || !AD_UNIT_IDS.interstitial) return;
 
     const interstitial: AdInstance = InterstitialAd.createForAdRequest(AD_UNIT_IDS.interstitial, {
       requestNonPersonalizedAdsOnly: true,
@@ -77,7 +86,7 @@ class AdManager {
 
   private loadRewarded(): void {
     this.cleanupRewarded();
-    if (!AD_UNIT_IDS.rewarded) return;
+    if (!this.active || this.adsRemoved || !AD_UNIT_IDS.rewarded) return;
 
     const rewarded: AdInstance = RewardedAd.createForAdRequest(AD_UNIT_IDS.rewarded, {
       requestNonPersonalizedAdsOnly: true,
@@ -108,7 +117,7 @@ class AdManager {
   }
 
   async showInterstitial(placement: AdPlacement = 'game_over'): Promise<boolean> {
-    if (!this.isInterstitialLoaded || !this.interstitial) {
+    if (this.adsRemoved || !this.active || !this.isInterstitialLoaded || !this.interstitial) {
       return false;
     }
 
@@ -130,7 +139,7 @@ class AdManager {
     onRewarded: () => void,
     placement: AdPlacement = 'continue',
   ): Promise<boolean> {
-    if (!this.isRewardedLoaded || !this.rewarded) {
+    if (this.adsRemoved || !this.active || !this.isRewardedLoaded || !this.rewarded) {
       return false;
     }
 
@@ -172,14 +181,20 @@ class AdManager {
   }
 
   isInterstitialReady(): boolean {
-    return this.isInterstitialLoaded;
+    return this.active && !this.adsRemoved && this.isInterstitialLoaded;
   }
 
   isRewardedReady(): boolean {
-    return this.isRewardedLoaded;
+    return this.active && !this.adsRemoved && this.isRewardedLoaded;
+  }
+
+  setAdsRemoved(removed: boolean): void {
+    this.adsRemoved = removed;
+    if (removed) this.destroy();
   }
 
   destroy(): void {
+    this.active = false;
     this.cleanupInterstitial();
     this.cleanupRewarded();
     this.interstitial = null;

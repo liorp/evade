@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function setup({ canRequestAds = true, consentError = false } = {}) {
+function setup({ canRequestAds = true, consentError = false, consentWait } = {}) {
   const calls = [];
   const listeners = new Map();
   const ad = {
@@ -17,7 +17,7 @@ function setup({ canRequestAds = true, consentError = false } = {}) {
   };
   const emit = (event) => [...(listeners.get(event) ?? [])].forEach((fn) => fn());
   const sdk = {
-    AdsConsent: { gatherConsent: async () => { calls.push('consent'); if (consentError) throw new Error('Consent unavailable'); return { canRequestAds }; } },
+    AdsConsent: { gatherConsent: async () => { calls.push('consent'); await consentWait; if (consentError) throw new Error('Consent unavailable'); return { canRequestAds }; } },
     default: () => ({ initialize: async () => { calls.push('initialize'); } }),
     InterstitialAd: { createForAdRequest: () => ad },
     RewardedAd: { createForAdRequest: () => ad },
@@ -83,5 +83,38 @@ test('closing without earning or failing after earning never applies a reward', 
     emit(outcome);
     assert.equal(await shown, false);
     assert.equal(rewards, 0);
+  }
+});
+
+test('remove-ads ownership prevents initialization and stops loaded ads', async () => {
+  const owned = setup();
+  owned.manager.setAdsRemoved(true);
+  await owned.manager.initialize();
+  assert.deepEqual(owned.calls, []);
+
+  const active = setup();
+  await active.manager.initialize();
+  active.emit('loaded');
+  active.manager.setAdsRemoved(true);
+  const previous = [...active.calls];
+  active.emit('closed');
+  assert.deepEqual(active.calls, previous);
+  assert.equal(active.manager.isInterstitialReady(), false);
+  assert.equal(active.manager.isRewardedReady(), false);
+  assert.equal(await active.manager.showInterstitial(), false);
+  assert.equal(await active.manager.showRewarded(() => assert.fail('Unexpected reward')), false);
+});
+
+test('ownership or disposal during consent prevents later SDK initialization', async () => {
+  for (const stop of ['purchase', 'dispose']) {
+    let finishConsent;
+    const consentWait = new Promise((resolve) => { finishConsent = resolve; });
+    const { manager, calls } = setup({ consentWait });
+    const initialized = manager.initialize();
+    if (stop === 'purchase') manager.setAdsRemoved(true);
+    else manager.destroy();
+    finishConsent();
+    await initialized;
+    assert.deepEqual(calls, ['consent']);
   }
 });

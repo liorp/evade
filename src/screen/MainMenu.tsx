@@ -1,6 +1,6 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,29 +25,11 @@ interface MainMenuProps {
 
 export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
   const { t } = useTranslation();
-  const { musicEnabled, hasSeenTutorial, setHasSeenTutorial } = useSettingsStore();
+  const { hasSeenTutorial, setHasSeenTutorial } = useSettingsStore();
   const bestScore = useHighscoreStore((state) => state.getBestScore());
 
-  // Initialize audio on mount (once)
-  useEffect(() => {
-    const initAudio = async () => {
-      await audioManager.load();
-    };
-    initAudio();
-  }, []);
-
-  // Sync music state with settings
-  useEffect(() => {
-    const syncMusic = async () => {
-      await audioManager.setMusicEnabled(musicEnabled);
-      if (musicEnabled) {
-        audioManager.playMusic();
-      }
-    };
-    syncMusic();
-  }, [musicEnabled]);
-
   const handlePlay = useCallback(() => {
+    void audioManager.playMusic();
     if (!hasSeenTutorial) {
       setHasSeenTutorial(true);
       navigation.navigate('Instructions', { fromFirstPlay: true });
@@ -67,25 +49,37 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
             <View style={styles.secondaryRow}>
               <GlassButton
                 title={t('mainMenu.shop').toUpperCase()}
-                onPress={() => navigation.navigate('Shop')}
+                onPress={() => {
+                  void audioManager.playMusic();
+                  navigation.navigate('Shop');
+                }}
                 variant="secondary"
                 style={styles.secondaryButton}
               />
               <GlassButton
                 title={t('mainMenu.highScores').toUpperCase()}
-                onPress={() => navigation.navigate('HighScores')}
+                onPress={() => {
+                  void audioManager.playMusic();
+                  navigation.navigate('HighScores');
+                }}
                 variant="secondary"
                 style={styles.secondaryButton}
               />
               <GlassButton
                 title={t('mainMenu.howToPlay').toUpperCase()}
-                onPress={() => navigation.navigate('Instructions', { fromFirstPlay: false })}
+                onPress={() => {
+                  void audioManager.playMusic();
+                  navigation.navigate('Instructions', { fromFirstPlay: false });
+                }}
                 variant="secondary"
                 style={styles.secondaryButton}
               />
               <GlassButton
                 title={t('mainMenu.settings').toUpperCase()}
-                onPress={() => navigation.navigate('Settings')}
+                onPress={() => {
+                  void audioManager.playMusic();
+                  navigation.navigate('Settings');
+                }}
                 variant="secondary"
                 style={styles.secondaryButton}
               />

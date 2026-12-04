@@ -16,6 +16,12 @@ export const iapManager = {
   getProductPrice(_productId: string): string {
     return '';
   },
+  canPurchaseShards(_productId?: string): boolean {
+    return false;
+  },
+  entitlementLookupCompleted(): boolean {
+    return false;
+  },
   isAvailable(): boolean {
     return false;
   },
