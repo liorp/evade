@@ -30,36 +30,11 @@ const formatDate = (isoString: string): string => {
   });
 };
 
-const MEDAL_EMOJIS = ['', '🥇', '🥈', '🥉'];
-
-const getRankStyle = (rank: number) => {
-  switch (rank) {
-    case 1:
-      return {
-        backgroundColor: 'rgba(255, 215, 0, 0.15)',
-        borderColor: COLORS.chromeGold,
-        rankColor: COLORS.chromeGold,
-      };
-    case 2:
-      return {
-        backgroundColor: 'rgba(192, 192, 192, 0.1)',
-        borderColor: '#c0c0c0',
-        rankColor: '#c0c0c0',
-      };
-    case 3:
-      return {
-        backgroundColor: 'rgba(205, 127, 50, 0.1)',
-        borderColor: '#cd7f32',
-        rankColor: '#cd7f32',
-      };
-    default:
-      return {
-        backgroundColor: rank % 2 === 0 ? 'rgba(157, 78, 221, 0.05)' : 'transparent',
-        borderColor: COLORS.neonPurple,
-        rankColor: COLORS.textMuted,
-      };
-  }
-};
+const getRankStyle = (rank: number) => ({
+  backgroundColor: 'transparent',
+  borderColor: COLORS.gridLines,
+  rankColor: rank === 1 ? COLORS.chromeGold : COLORS.textPrimary,
+});
 
 export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
   const { t } = useTranslation();
@@ -79,13 +54,12 @@ export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
         <View style={styles.header}>
           <GlassButton
             title="←"
+            accessibilityLabel={t('common.back')}
             onPress={() => navigation.goBack()}
             variant="secondary"
             style={styles.backButton}
           />
-          <ChromeText size={28} color="gold">
-            {t('highScores.title')}
-          </ChromeText>
+          <ChromeText size={28}>{t('highScores.title')}</ChromeText>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -131,7 +105,6 @@ export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
                 {scores.map((entry, index) => {
                   const rank = index + 1;
                   const rankStyle = getRankStyle(rank);
-                  const medal = rank <= 3 ? MEDAL_EMOJIS[rank] : '';
 
                   return (
                     <View
@@ -153,7 +126,7 @@ export const HighScoresScreen: React.FC<HighScoresProps> = ({ navigation }) => {
                           rank === 1 && styles.firstPlaceRank,
                         ]}
                       >
-                        {medal} {rank}
+                        {rank}
                       </Text>
                       <Text
                         style={[
@@ -255,16 +228,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderRadius: 4,
+    borderRadius: 0,
     marginBottom: 4,
   },
-  firstPlaceRow: {
-    shadowColor: COLORS.chromeGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
-  },
+  firstPlaceRow: {},
   rankColumn: {
     width: 60,
   },
@@ -290,9 +257,6 @@ const styles = StyleSheet.create({
   },
   firstPlaceScore: {
     fontSize: 22,
-    textShadowColor: 'rgba(255, 215, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
   },
   dateText: {
     fontSize: 14,

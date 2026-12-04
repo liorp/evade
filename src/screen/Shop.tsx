@@ -171,13 +171,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         <View style={styles.header}>
           <GlassButton
             title="←"
+            accessibilityLabel={t('common.back')}
             onPress={() => navigation.goBack()}
             variant="secondary"
             style={styles.backButton}
           />
-          <ChromeText size={24} color="gold" glowPulse={false}>
-            {t('shop.title', 'Shop')}
-          </ChromeText>
+          <ChromeText size={24}>{t('shop.title', 'Shop')}</ChromeText>
           <View style={styles.balanceContainer}>
             <Text style={styles.balanceText}>{balance}</Text>
             <Text style={styles.shardIcon}>💎</Text>
@@ -195,6 +194,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
             {CATEGORIES.map((cat) => (
               <Pressable
                 key={cat.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: selectedCategory === cat.key }}
                 style={[styles.tab, selectedCategory === cat.key && styles.tabActive]}
                 onPress={() => {
                   setSelectedCategory(cat.key);
@@ -257,12 +258,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.chromeGold,
   },
   balanceText: {
     color: COLORS.chromeGold,
@@ -273,9 +270,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   tabsWrapper: {
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
+    backgroundColor: '#151516',
     marginHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: 0,
     paddingVertical: 8,
   },
   tabsContainer: {
@@ -287,8 +284,9 @@ const styles = StyleSheet.create({
   },
   tab: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    minHeight: 44,
+    paddingVertical: 12,
+    borderRadius: 0,
     backgroundColor: 'transparent',
   },
   tabActive: {
@@ -315,8 +313,8 @@ const styles = StyleSheet.create({
   itemCard: {
     width: '30%',
     aspectRatio: 0.85,
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
-    borderRadius: 12,
+    backgroundColor: '#151516',
+    borderRadius: 0,
     padding: 12,
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -326,14 +324,10 @@ const styles = StyleSheet.create({
   itemCardEquipped: {
     borderWidth: 2,
     borderColor: COLORS.neonCyan,
-    shadowColor: COLORS.neonCyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
   },
   itemCardOwned: {
     borderWidth: 1,
-    borderColor: 'rgba(157, 78, 221, 0.4)',
+    borderColor: '#343431',
   },
   itemCardLocked: {
     opacity: 0.7,
@@ -353,7 +347,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(42, 42, 78, 0.8)',
+    backgroundColor: '#343431',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -368,10 +362,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   equippedBadge: {
-    backgroundColor: 'rgba(0, 245, 255, 0.2)',
-    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 4,
   },
   equippedText: {
     color: COLORS.neonCyan,
@@ -399,7 +390,7 @@ const styles = StyleSheet.create({
   earnSection: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(74, 26, 107, 0.5)',
+    borderTopColor: '#343431',
   },
   earnButton: {
     marginBottom: 16,
@@ -413,12 +404,12 @@ const styles = StyleSheet.create({
   },
   packCard: {
     flex: 1,
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
+    backgroundColor: '#151516',
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 0,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(157, 78, 221, 0.4)',
+    borderColor: '#343431',
   },
   packShards: {
     color: COLORS.chromeGold,
@@ -437,12 +428,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   webNotice: {
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
+    backgroundColor: '#151516',
     padding: 16,
-    borderRadius: 8,
+    borderRadius: 0,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(74, 26, 107, 0.5)',
+    borderColor: '#343431',
   },
   webNoticeText: {
     color: COLORS.textMuted,

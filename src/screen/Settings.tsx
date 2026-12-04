@@ -120,13 +120,12 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
         <View style={styles.header}>
           <GlassButton
             title="←"
+            accessibilityLabel={t('common.back')}
             onPress={() => navigation.goBack()}
             variant="secondary"
             style={styles.backButton}
           />
-          <ChromeText size={24} color="gold" glowPulse={false}>
-            {t('settings.title')}
-          </ChromeText>
+          <ChromeText size={24}>{t('settings.title')}</ChromeText>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -138,15 +137,27 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.backgroundMusic')}</Text>
-            <NeonToggle value={musicEnabled} onValueChange={handleMusicChange} />
+            <NeonToggle
+              accessibilityLabel={t('settings.backgroundMusic')}
+              value={musicEnabled}
+              onValueChange={handleMusicChange}
+            />
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.soundEffects')}</Text>
-            <NeonToggle value={sfxEnabled} onValueChange={handleSfxChange} />
+            <NeonToggle
+              accessibilityLabel={t('settings.soundEffects')}
+              value={sfxEnabled}
+              onValueChange={handleSfxChange}
+            />
           </View>
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>{t('settings.vibration')}</Text>
-            <NeonToggle value={hapticsEnabled} onValueChange={handleHapticsChange} />
+            <NeonToggle
+              accessibilityLabel={t('settings.vibration')}
+              value={hapticsEnabled}
+              onValueChange={handleHapticsChange}
+            />
           </View>
 
           {/* Controls Section */}
@@ -288,7 +299,7 @@ const styles = StyleSheet.create({
   },
   sectionLine: {
     height: 1,
-    backgroundColor: 'rgba(157, 78, 221, 0.3)',
+    backgroundColor: '#343431',
   },
   sectionMargin: {
     marginTop: 32,
@@ -299,7 +310,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(157, 78, 221, 0.2)',
+    borderBottomColor: '#343431',
   },
   settingLabel: {
     fontSize: 16,
@@ -315,8 +326,8 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(26, 26, 46, 0.8)',
-    borderRadius: 8,
+    backgroundColor: '#151516',
+    borderRadius: 0,
     padding: 4,
     marginTop: 12,
   },
@@ -324,7 +335,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     alignItems: 'center',
-    borderRadius: 6,
+    borderRadius: 0,
   },
   segmentActive: {
     backgroundColor: COLORS.neonCyan,
@@ -335,7 +346,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   segmentTextActive: {
-    color: COLORS.textPrimary,
+    color: COLORS.backgroundDeep,
   },
   helpText: {
     fontSize: 12,

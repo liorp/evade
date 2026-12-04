@@ -2,6 +2,7 @@ import './i18n';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -30,6 +31,9 @@ type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    HazardDisplay: require('../assets/fonts/BarlowCondensed-Bold.ttf'),
+  });
   const { adsRemoved } = usePurchaseStore();
   const { setAdsRemoved } = useAdStore();
 
@@ -59,6 +63,8 @@ export default function App() {
     // Sync purchase state to ad store
     setAdsRemoved(adsRemoved);
   }, [adsRemoved, setAdsRemoved]);
+
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
