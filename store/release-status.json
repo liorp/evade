@@ -1,0 +1,56 @@
+{
+  "app": "evade",
+  "status": "not_ready_for_submission",
+  "checkedAt": "2026-12-04",
+  "checks": {
+    "original_store_record_confirmed": false,
+    "web_runtime_tested": true,
+    "android_physical_tested": true,
+    "ios_physical_tested": true,
+    "live_purchase_and_restore_tested": false,
+    "production_ad_units_and_consent_tested": false,
+    "privacy_and_support_urls_live": false,
+    "screenshots_from_final_build": true,
+    "store_privacy_and_age_questionnaires_completed": false,
+    "ios_distribution_export_verified": true,
+    "android_upload_signature_verified": true
+  },
+  "sources": [
+    "https://developer.apple.com/app-store/review/guidelines/",
+    "https://support.google.com/googleplay/android-developer/answer/9859152"
+  ],
+  "webEvidence": {
+    "viewport": "390x844",
+    "checks": [
+      "menu",
+      "first-play instructions",
+      "hold and drag",
+      "release ends game",
+      "game-over screen",
+      "no uncaught page errors"
+    ],
+    "artifactDirectory": "/private/tmp/app-revival-proof"
+  },
+  "runtimeSource": "2e23e7b",
+  "iosArtifact": {
+    "path": "/Users/liorpollak/Web/evade/.worktrees/delivery/build/ios-appstore-export/evade.ipa",
+    "sha256": "c9e971d0aa9b9a99eb9fba9cf5c30967598d387bd61b924ffbad06a5d811a3c5"
+  },
+  "physicalEvidence": "build/evidence/physical/",
+  "releaseBlockers": [
+    "App Store Connect app record missing for configured bundle; upload attempt rejected",
+    "Google Play application/account access not verified",
+    "Production ad units and purchase products/verification credentials unconfigured; real purchase/restore untested",
+    "Public support email deferred by owner; support/privacy URLs remain drafts",
+    "Store privacy, age and review questionnaires incomplete"
+  ],
+  "publishedToStores": false,
+  "androidArtifact": {
+    "artifact": "/Users/liorpollak/Web/evade/.worktrees/delivery/android/app/build/outputs/bundle/release/app-release.aab",
+    "sha256": "d8a50cef040d8b461e5cb46af5cfb562e8fee195951e1dafc3d9cc43e92c9150",
+    "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
+    "alias": "evade-upload",
+    "signatureVerified": true,
+    "androidDebugSigner": false
+  }
+}
