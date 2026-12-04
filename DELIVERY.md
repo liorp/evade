@@ -81,3 +81,26 @@ Replaced all four Expo template assets using `assets/hazard-mark.svg` and `scrip
 Validation: required check passed; existing16 app tests and5 backend tests passed. Real browser at360x640,390x844 and1280x900 verified44px secondary controls,72px Play/Retry safe bounds, menu/shop/settings/scores navigation, first-play tutorial, hold/drag gameplay, death and retry with no uncaught errors. A separate actual-collision run reached79 points, froze the field and verified/rendered the red fatal outline. Screenshots inspected: `evade-hazard-menu-360.png`, `evade-hazard-menu-390.png`, `evade-hazard-gameover.png`, `evade-hazard-fatal-outline.png`, `evade-hazard-shop.png`, `evade-hazard-settings.png`, `evade-hazard-instructions.png` under `/private/tmp/app-revival-proof/`.
 
 Native regeneration passed after new assets. iPhone development-signed Release build **BUILD SUCCEEDED** at `/private/tmp/evade-ios-build/Build/Products/Release-iphoneos/evade.app`; Android standalone arm64 Release **BUILD SUCCESSFUL in27s** at `android/app/build/outputs/apk/release/app-release.apk`. Updated distribution archive **ARCHIVE SUCCEEDED** at `/private/tmp/evade-hazard-store-2026-12-04/Evade.xcarchive`. Release agent owns final IPA export/proof and publishing this frozen tested `dist/`. Parent owns physical-device testing; no devices operated here. Existing backend/store credential gates remain unchanged. No store upload performed here.
+
+## Separate Google Play upload signer and AAB (2026-12-04)
+
+Created a separate permanent Evade upload key at `/Users/liorpollak/Web/evade/.local/android-upload.jks`, alias `evade-upload`, RSA2048, self-signed certificate validity10000days. Random passwords live only in mode600 `.local/android-upload.json`; the keystore is also mode600 inside mode700 `.local/`. No credentials or key material were printed or committed. Shared Git excludes guard `.local/` and `/build/` in main/all worktrees; tracked branch `.gitignore` includes both. Main checkout remains clean.
+
+`scripts/build-android-upload.py` reuses existing credentials, refuses incomplete/invalid signing setups, passes passwords using environment references and standard AGP `android.injected.signing.*` environment properties, and leaves generated Gradle sources untouched. Its self-check validates required credentials, file modes, RSA strength, non-debug subject, AAB ZIP structure/integrity, strict JAR signature verification against the owned key, and exact DER certificate equality. No new dependency or Gradle framework added; settings survive Expo prebuild because signing overrides are supplied at build time.
+
+First full-ABI `:app:bundleRelease`: **BUILD SUCCESSFUL in1m27s**. Repeat build: **BUILD SUCCESSFUL in15s**; key/config inode, modification timestamp and size stayed unchanged, proving reuse without overwrite. Both runs produced the same AAB SHA. `jarsigner -verify -strict` returned0 and `jar verified`; exact bundle certificate matched the permanent upload key and was not AndroidDebug. JDK also emitted POSIX-attribute/JarInputStream manifest-order warnings for AGP's AAB layout; logs retained, no Google Play validation inferred.
+
+- Persistent artifact: `build/android-upload/app-release.aab` (also under generated `android/app/build/outputs/bundle/release/`).
+- AAB SHA256: `d8a50cef040d8b461e5cb46af5cfb562e8fee195951e1dafc3d9cc43e92c9150`.
+- Public signer certificate SHA256: `dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14`.
+- Public signing proof: main checkout `.local/android-upload-proof.json` (mode600, no secrets).
+- Logs: `/private/tmp/evade-upload-aab-build.log`, `/private/tmp/evade-upload-aab-reuse.log`.
+- Existing development APK retained unchanged: SHA256 `eec8bd96b193c6381702fbd67c65d9e3848603e94ec85e7636c516bbd64f6bd6`. Existing IPA/device evidence untouched.
+
+Rebuild from this checkout with installed JDK21/Android SDK:
+
+```sh
+JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=/Users/liorpollak/Library/Android/sdk GRADLE_USER_HOME=/private/tmp/evade-gradle python3 scripts/build-android-upload.py
+```
+
+Required repository check passed. No device/UI/backend/cloud changes or Google Play upload performed. Google Play account authentication, app ownership, app-signing enrollment and store acceptance remain unverified.
