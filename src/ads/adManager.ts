@@ -22,6 +22,8 @@ class AdManager {
 
   async initialize(): Promise<void> {
     if (isWeb || isExpoGo || (!AD_UNIT_IDS.interstitial && !AD_UNIT_IDS.rewarded)) return;
+    const consent = await Ads.AdsConsent.gatherConsent();
+    if (!consent.canRequestAds) return;
     await Ads.default().initialize();
     this.loadInterstitial();
     this.loadRewarded();
@@ -137,23 +139,25 @@ class AdManager {
     const rewarded = this.rewarded;
     this.isRewardedLoaded = false;
     return new Promise((resolve) => {
-      let rewardGranted = false;
+      let rewardEarned = false;
+      let finished = false;
       const cleanup: (() => void)[] = [];
       const finish = (success: boolean) => {
+        if (finished) return;
+        finished = true;
         cleanup.forEach((unsubscribe) => {
           unsubscribe();
         });
-        trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: rewardGranted });
+        if (success) onRewarded();
+        trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: success });
         resolve(success);
       };
       cleanup.push(
         rewarded.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
-          if (rewardGranted) return;
-          rewardGranted = true;
-          onRewarded();
+          rewardEarned = true;
         }),
       );
-      cleanup.push(rewarded.addAdEventListener(AdEventType.CLOSED, () => finish(rewardGranted)));
+      cleanup.push(rewarded.addAdEventListener(AdEventType.CLOSED, () => finish(rewardEarned)));
       cleanup.push(rewarded.addAdEventListener(AdEventType.ERROR, () => finish(false)));
       rewarded.show().catch((error: unknown) => {
         trackAdFailed({

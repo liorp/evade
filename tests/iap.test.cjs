@@ -4,10 +4,11 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function setup({ platform = 'ios', valid = true, env = {}, response } = {}) {
+function setup({ platform = 'ios', valid = true, env = {}, response, recover = null } = {}) {
   let updated;
   let failed;
   let granted = false;
+  let restoring = false;
   const finished = [];
   const requests = [];
   const sku = 'remove_ads';
@@ -21,8 +22,9 @@ function setup({ platform = 'ios', valid = true, env = {}, response } = {}) {
     requestPurchase: async (request) => { requests.push(request); },
     verifyPurchase: async () => ({ isValid: valid, latestTransaction: purchase }),
     finishTransaction: async (transaction) => { finished.push(transaction); },
-    restorePurchases: async () => {},
-    getAvailablePurchases: async () => [purchase],
+    restorePurchases: async () => { restoring = true; },
+    getAvailablePurchases: async () => restoring || recover === 'available' ? [purchase] : [],
+    getPendingTransactionsIOS: async () => recover === 'pending' ? [purchase] : [],
   };
   const exports = {};
   const imports = {
@@ -103,6 +105,24 @@ test('cancellation resolves unsuccessful without granting entitlement', async ()
   await new Promise(setImmediate);
   s.fail();
   assert.equal(await result, false);
+  assert.equal(s.granted(), false);
+  assert.equal(s.finished.length, 0);
+});
+
+test('startup recovers and finishes a verified interrupted purchase without a new event', async () => {
+  for (const recover of ['available', 'pending']) {
+    const s = setup({ recover });
+    await s.manager.initialize();
+    assert.equal(s.granted(), true);
+    assert.equal(s.finished.length, 1);
+    assert.equal(s.finished[0].purchase.id, s.purchase.id);
+    assert.equal(s.requests.length, 0);
+  }
+});
+
+test('startup recovery still rejects unverified purchases', async () => {
+  const s = setup({ recover: 'pending', valid: false });
+  await s.manager.initialize();
   assert.equal(s.granted(), false);
   assert.equal(s.finished.length, 0);
 });

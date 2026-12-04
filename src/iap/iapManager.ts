@@ -36,6 +36,13 @@ class IAPManager {
     ];
     try {
       await iap.initConnection();
+      const purchases = await iap.getAvailablePurchases();
+      if (Platform.OS === 'ios') purchases.push(...(await iap.getPendingTransactionsIOS()));
+      for (const purchase of new Map(
+        purchases.map((purchase) => [purchase.id, purchase]),
+      ).values()) {
+        await this.completePurchase(purchase);
+      }
       this.products =
         (await iap.fetchProducts({
           skus: [IAP_PRODUCTS.REMOVE_ADS as string],

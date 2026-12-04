@@ -61,3 +61,13 @@ Actual store identities/SKUs, production ad identifiers and consent readiness, P
 - Post-patch Android arm64 standalone Release rebuild: **BUILD SUCCESSFUL in 1m35s**, 1030 tasks. Latest artifact `android/app/build/outputs/apk/release/app-release.apk`; parent must reinstall this updated dependency build to make final physical evidence exact.
 - Latest `npm run check` passed. App tests: 11 passed. Backend tests: 5 passed. Web production export passed after compatible patches. Live deployed backend assertions verified HTTP200 health + `verificationConfigured:false` and HTTP503 `verified:false` for a valid-shaped test request.
 - Backend remains intentionally unconfigured for real purchases. Native online leaderboard IDs and authenticated store purchase/restore proof remain missing. Existing saved local data was retained. No store publishing or cross-project data/configuration writes performed.
+
+## Independent-review corrections (2026-12-04)
+
+Three source-review findings reproduced with failing regressions, then corrected:
+
+1. Native ads now run the SDK's `AdsConsent.gatherConsent()` before SDK initialization or ad loads, and continue only with `canRequestAds`. Denied/error tests prove zero initialization and zero loads. Native configuration sets delayed app measurement on both platforms; generated Info.plist/Android manifest were inspected and confirmed true.
+2. IAP connection now queries current available purchases and iOS unfinished transactions after connecting, deduplicates transaction IDs, and sends them through the existing verified nonconsumable completion path. Eventless available/unfinished recovery and invalid-verification tests pass. This matches bundled OpenIAP behavior: its initialization stores unfinished transactions without emitting updates.
+3. Reward-earned events only mark eligibility. The caller runs once after successful ad close; failed or unearned closes never grant. Regression checks prove zero callback calls while the ad is open, one after close and no duplicate application, preserving the continue shield's full duration after dismissal.
+
+Verification: `npm run check` passed; app tests 16 passed; backend tests 5 passed; web export passed. Signed iPhone Release rebuild **BUILD SUCCEEDED** and Android standalone arm64 Release **BUILD SUCCESSFUL in 27s**. Artifact paths unchanged, binaries refreshed. No real ad/store sandbox transactions were available. Parent received final scoped independent review: all three fixes satisfied, no remaining must-fix findings. Reviewer checked source and did not rerun tests/native binaries; build/test proof above was produced by the implementation agent. Parent/release agent owns `store/` and `web-deploy/`; latest `dist/` frozen for web deployment.

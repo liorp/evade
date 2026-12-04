@@ -4,7 +4,8 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-test('rewarded ad resolves only after close and grants at most once', async () => {
+function setup({ canRequestAds = true, consentError = false } = {}) {
+  const calls = [];
   const listeners = new Map();
   const ad = {
     addAdEventListener(event, fn) {
@@ -12,11 +13,12 @@ test('rewarded ad resolves only after close and grants at most once', async () =
       callbacks.add(fn); listeners.set(event, callbacks);
       return () => callbacks.delete(fn);
     },
-    load() {}, async show() {},
+    load() { calls.push('load'); }, async show() {},
   };
   const emit = (event) => [...(listeners.get(event) ?? [])].forEach((fn) => fn());
   const sdk = {
-    default: () => ({ initialize: async () => {} }),
+    AdsConsent: { gatherConsent: async () => { calls.push('consent'); if (consentError) throw new Error('Consent unavailable'); return { canRequestAds }; } },
+    default: () => ({ initialize: async () => { calls.push('initialize'); } }),
     InterstitialAd: { createForAdRequest: () => ad },
     RewardedAd: { createForAdRequest: () => ad },
     AdEventType: { LOADED: 'loaded', CLOSED: 'closed', ERROR: 'error' },
@@ -32,8 +34,14 @@ test('rewarded ad resolves only after close and grants at most once', async () =
   vm.runInNewContext(ts.transpileModule(readFileSync('src/ads/adManager.ts', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   }).outputText, { exports, require: (name) => imports[name], console });
-  const manager = exports.adManager;
+  return { manager: exports.adManager, calls, emit };
+}
+
+test('rewarded ad applies its one reward only after successful close', async () => {
+  const { manager, calls, emit } = setup();
   await manager.initialize();
+  assert.equal(calls[0], 'consent');
+  assert.equal(calls[1], 'initialize');
   emit('loaded');
   let rewards = 0;
   let settled = false;
@@ -41,7 +49,39 @@ test('rewarded ad resolves only after close and grants at most once', async () =
   await new Promise(setImmediate);
   assert.equal(settled, false);
   emit('earned'); emit('earned');
-  assert.equal(rewards, 1);
+  assert.equal(rewards, 0);
+  assert.equal(settled, false);
   emit('closed');
   assert.equal(await shown, true);
+  assert.equal(rewards, 1);
+  emit('closed');
+  assert.equal(rewards, 1);
+});
+
+test('denied consent prevents SDK initialization and every ad load', async () => {
+  const { manager, calls } = setup({ canRequestAds: false });
+  await manager.initialize();
+  assert.deepEqual(calls, ['consent']);
+  assert.equal(manager.isRewardedReady(), false);
+  assert.equal(manager.isInterstitialReady(), false);
+});
+
+test('consent failure prevents SDK initialization and every ad load', async () => {
+  const { manager, calls } = setup({ consentError: true });
+  await assert.rejects(manager.initialize(), /Consent unavailable/);
+  assert.deepEqual(calls, ['consent']);
+});
+
+test('closing without earning or failing after earning never applies a reward', async () => {
+  for (const outcome of ['closed', 'error']) {
+    const { manager, emit } = setup();
+    await manager.initialize();
+    emit('loaded');
+    let rewards = 0;
+    const shown = manager.showRewarded(() => rewards++);
+    if (outcome === 'error') emit('earned');
+    emit(outcome);
+    assert.equal(await shown, false);
+    assert.equal(rewards, 0);
+  }
 });
