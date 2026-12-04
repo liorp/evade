@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { adManager } from '../ads/adManager';
 import {
   trackItemPreviewed,
   trackItemPurchased,
@@ -13,13 +12,10 @@ import {
 } from '../analytics';
 import { COLORS } from '../const/colors';
 import { type CosmeticCategory, type CosmeticItem, getCosmeticItems } from '../cosmetics/constants';
-import { SHARD_PACKS } from '../iap/constants';
-import { iapManager } from '../iap/iapManager';
 import { flushCommerce } from '../state/commerceStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useShardStore } from '../state/shardStore';
-import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
-import { isWeb } from '../utils/environment';
+import { ChromeText, GlassButton, ShardBalance, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -43,21 +39,12 @@ const CATEGORIES: { key: CosmeticCategory; label: string }[] = [
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
   const { t } = useTranslation();
-  const [storeLoaded, setStoreLoaded] = useState(false);
-  const [buyingPack, setBuyingPack] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<CosmeticCategory>('playerColor');
-  const { balance, buyCosmetic, canWatchRewardedAd, recordRewardedAd } = useShardStore();
+  const { balance, buyCosmetic } = useShardStore();
   const { isOwned, equipItem, equipped } = useCosmeticStore();
 
   useEffect(() => {
     trackShopOpened();
-    let active = true;
-    void iapManager.initialize().then(() => {
-      if (active) setStoreLoaded(true);
-    });
-    return () => {
-      active = false;
-    };
   }, []);
 
   const items = getCosmeticItems(selectedCategory);
@@ -111,34 +98,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
     );
   };
 
-  const handleBuyPack = async (productId: string) => {
-    if (buyingPack) return;
-    setBuyingPack(productId);
-    try {
-      if (!(await iapManager.purchaseShards(productId)))
-        Alert.alert(
-          'Purchase unavailable',
-          'The purchase was not completed. Pending store purchases will retry when the app opens.',
-        );
-    } finally {
-      setBuyingPack(null);
-    }
-  };
-
   const handleEquip = (item: CosmeticItem) => {
     equipItem(item.category, item.id);
-  };
-
-  const handleWatchAdForShards = async () => {
-    if (!canWatchRewardedAd()) return;
-
-    const success = await adManager.showRewarded(() => {
-      recordRewardedAd();
-    }, 'shards');
-
-    if (!success) {
-      Alert.alert(t('common.error', 'Error'), t('shop.adFailed', 'Ad not available'));
-    }
   };
 
   const isItemEquipped = (item: CosmeticItem): boolean => {
@@ -208,10 +169,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
             style={styles.backButton}
           />
           <ChromeText size={24}>{t('shop.title', 'Shop')}</ChromeText>
-          <View style={styles.balanceContainer}>
-            <Text style={styles.balanceText}>{balance}</Text>
-            <Text style={styles.shardIcon}>💎</Text>
-          </View>
+          <ShardBalance />
         </View>
 
         {/* Category Tabs */}
@@ -247,43 +205,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         <ScrollView style={styles.itemsContainer} contentContainerStyle={styles.itemsGrid}>
           {items.map(renderItem)}
         </ScrollView>
-
-        {/* Earn & Buy Shards Section */}
-        <View style={styles.earnSection}>
-          {/* Watch Ad */}
-          {canWatchRewardedAd() && adManager.isRewardedReady() ? (
-            <GlassButton
-              title={t('shop.watchAd', 'Watch Ad (+10 💎)')}
-              onPress={handleWatchAdForShards}
-              variant="secondary"
-              style={styles.earnButton}
-            />
-          ) : null}
-          {!isWeb && (
-            <>
-              {SHARD_PACKS.map((pack) => (
-                <GlassButton
-                  key={pack.productId}
-                  title={`${pack.shards} shards${iapManager.getProductPrice(pack.productId) ? ` · ${iapManager.getProductPrice(pack.productId)}` : ''}`}
-                  accessibilityLabel={`Buy ${pack.shards} shards`}
-                  onPress={() => {
-                    void handleBuyPack(pack.productId);
-                  }}
-                  disabled={
-                    !storeLoaded || !!buyingPack || !iapManager.canPurchaseShards(pack.productId)
-                  }
-                  variant="secondary"
-                  style={styles.packButton}
-                />
-              ))}
-              <Text style={styles.packNotice}>
-                {storeLoaded && iapManager.canPurchaseShards()
-                  ? 'Consumable shards stay on this device; they cannot be restored after clearing app data.'
-                  : 'Shard purchases unavailable.'}
-              </Text>
-            </>
-          )}
-        </View>
       </SafeAreaView>
     </View>
   );
@@ -308,18 +229,6 @@ const styles = StyleSheet.create({
     minWidth: 44,
     paddingHorizontal: 12,
     paddingVertical: 6,
-  },
-  balanceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  balanceText: {
-    color: COLORS.chromeGold,
-    fontSize: 18,
-    fontWeight: 'bold',
   },
   shardIcon: {
     fontSize: 16,
@@ -442,16 +351,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
-  earnSection: {
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#343431',
-  },
-  earnButton: {
-    marginBottom: 16,
-    minWidth: 0,
-    width: '100%',
-  },
-  packButton: { marginBottom: 8, minWidth: 0, width: '100%' },
-  packNotice: { color: COLORS.textMuted, fontSize: 12, lineHeight: 18 },
 });

@@ -8,7 +8,7 @@ import { audioManager } from '../audio/audioManager';
 import { COLORS } from '../const/colors';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { useSettingsStore } from '../state/settingsStore';
-import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
+import { ChromeText, GlassButton, ShardBalance, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -43,7 +43,10 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
       <SynthwaveBackground showHazards />
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.content}>
-          <ChromeText size={64}>{t('appTitle')}</ChromeText>
+          <View style={styles.header}>
+            <ChromeText size={64}>{t('appTitle')}</ChromeText>
+            <ShardBalance />
+          </View>
           <View style={styles.bottom}>
             <Text style={styles.best}>BEST {bestScore}</Text>
             <View style={styles.secondaryRow}>
@@ -101,6 +104,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.backgroundDeep },
   safeArea: { flex: 1 },
   content: { flex: 1, justifyContent: 'space-between', padding: 12, paddingTop: 24 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bottom: { gap: 16 },
   best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'], marginBottom: 20 },
   secondaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
