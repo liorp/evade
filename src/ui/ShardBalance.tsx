@@ -18,6 +18,7 @@ import { SHARD_PACKS } from '../iap/constants';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { useShardStore } from '../state/shardStore';
 import { GlassButton } from './GlassButton';
+import { HelpButton } from './HelpButton';
 
 function useDiamondSheet() {
   useStoreProducts();
@@ -110,6 +111,7 @@ export function ShardBalance() {
   return (
     <>
       <Pressable
+        testID="diamonds.open"
         accessibilityRole="button"
         accessibilityLabel={`Diamonds: ${diamondSheet.balance}. Get more diamonds`}
         accessibilityHint="Opens diamond purchases and rewarded ads"
@@ -240,9 +242,11 @@ function DiamondOffers({
         </Text>
       )}
       {checkoutEnabled && (
-        <Text style={styles.notice}>
-          Consumable diamonds stay on this device. They cannot be restored after clearing app data.
-        </Text>
+        <HelpButton
+          topic="Diamonds"
+          text="Sign in from Settings to sync diamonds across devices. Keep this device's data when signed out."
+          testID="diamonds.help.purchases"
+        />
       )}
     </ScrollView>
   );

@@ -129,8 +129,8 @@ test('same transaction seen twice grants once; first seen on next launch is gran
   await next.manager.initialize();
   assert.equal(next.store.useCommerceStore.getState().balance, 200);
   assert.deepEqual(JSON.parse(next.store.saved.get('evade-commerce')).state.processedGrants, [
-    'tx-1',
     'interrupted-payment',
+    'tx-1',
   ]);
 });
 test('purchase by package reconciles listener and result exactly once and logs the actual grant', async () => {

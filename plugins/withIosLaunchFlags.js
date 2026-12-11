@@ -4,7 +4,7 @@ const launchFlags = `    // Maestro passes bare keys; XCTest uses dashed UserDef
     var overrides: [String: String] = [:]
     for (key, value) in zip(arguments, arguments.dropFirst()) {
       let flag = key.hasPrefix("-") ? String(key.dropFirst()) : key
-      if flag == "uitest" || flag.hasPrefix("rc.") {
+      if flag == "uitest" || flag == "account_fixture" || flag.hasPrefix("rc.") {
         overrides[flag] = value
       }
     }

@@ -90,3 +90,47 @@ test('RevenueCat upgrade preserves progress and drops the retired wallet token',
   assert.equal(next.useCommerceStore.getState().balance, 63);
   assert.equal(JSON.parse(next.saved.get('evade-commerce')).state.wallet, undefined);
 });
+
+test('1.2 ledger merge preserves independent earns and spends and deduplicates purchase receipts', async () => {
+  const a = setup(),
+    b = setup();
+  await Promise.all([a.waitForCommerce(), b.waitForCommerce()]);
+  for (const s of [a, b])
+    await s.useCommerceStore.getState().applyPurchaseGrant({ id: 'same-payment', shards: 100 });
+  a.useCommerceStore.getState().addShards(7, 'score');
+  b.useCommerceStore.getState().addShards(9, 'score');
+  a.useCommerceStore.getState().mergeRecords(b.useCommerceStore.getState().records);
+  a.useCommerceStore.getState().mergeRecords(b.useCommerceStore.getState().records);
+  assert.equal(a.useCommerceStore.getState().balance, 116);
+  await a.flushCommerce();
+  const next = setup(a.saved);
+  await next.waitForCommerce();
+  await next.useCommerceStore.getState().applyPurchaseGrant({ id: 'same-payment', shards: 100 });
+  assert.equal(next.useCommerceStore.getState().balance, 116);
+});
+test('1.1 upgrade resolves old receipts without changing balance, then deduplicates across devices', async () => {
+  const template = setup();
+  await template.waitForCommerce();
+  template.useCommerceStore.getState().addShards(80, 'score');
+  await template.flushCommerce();
+  const data = JSON.parse(template.saved.get('evade-commerce'));
+  delete data.state.records;
+  delete data.state.legacyGrants;
+  data.state.processedGrants = ['legacy-payment'];
+  const saved = new Map([['evade-commerce', JSON.stringify(data)]]);
+  const a = setup(saved),
+    b = setup(saved);
+  await Promise.all([a.waitForCommerce(), b.waitForCommerce()]);
+  assert.deepEqual(a.useCommerceStore.getState().legacyGrants, ['legacy-payment']);
+  for (const s of [a, b]) {
+    assert.equal(
+      await s.useCommerceStore.getState().applyPurchaseGrant({ id: 'legacy-payment', shards: 100 }),
+      0,
+    );
+    assert.equal(s.useCommerceStore.getState().balance, 80);
+  }
+  a.useCommerceStore.getState().mergeRecords(b.useCommerceStore.getState().records);
+  // Each device had already spent 20. The shared 100 purchase appears once.
+  assert.equal(a.useCommerceStore.getState().balance, 60);
+  assert.equal(a.useCommerceStore.getState().legacyGrants.length, 0);
+});

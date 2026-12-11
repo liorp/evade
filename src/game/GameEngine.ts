@@ -96,6 +96,21 @@ export class GameEngine {
     return this.state;
   }
 
+  resize(width: number, height: number): void {
+    if (width <= 0 || height <= 0) return;
+    const sx = width / this.state.screenWidth,
+      sy = height / this.state.screenHeight;
+    const scale = (position: Position) => ({ x: position.x * sx, y: position.y * sy });
+    this.state = {
+      ...this.state,
+      screenWidth: width,
+      screenHeight: height,
+      playerPosition: scale(this.state.playerPosition),
+      enemies: this.state.enemies.map((item) => ({ ...item, position: scale(item.position) })),
+      boosters: this.state.boosters.map((item) => ({ ...item, position: scale(item.position) })),
+      debuffs: this.state.debuffs.map((item) => ({ ...item, position: scale(item.position) })),
+    };
+  }
   setPlayerPosition(x: number, y: number): void {
     this.state.playerPosition = { x, y };
   }

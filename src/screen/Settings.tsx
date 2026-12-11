@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AccountControls } from '../account/AccountControls';
 import { adManager } from '../ads/adManager';
 import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
@@ -15,6 +16,7 @@ import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui';
+import { HelpButton } from '../ui/HelpButton';
 import { usePaywall } from '../ui/Paywall';
 import { advanceDebugUnlockTaps, canAccessDebug } from './onboardingDebug';
 
@@ -92,19 +94,9 @@ export const SettingsScreen: React.FC<SettingsProps> = (props) => {
           style={styles.content}
           contentContainerStyle={styles.contentContainer}
         >
+          <AccountControls />
           <SettingsAudio view={view} />
-          {/* Controls Section */}
-          <View style={[styles.sectionHeader, styles.sectionMargin]}>
-            <Text style={styles.sectionTitle}>{view.t('settings.controls')}</Text>
-            <View style={styles.sectionLine} />
-          </View>
-          <Text style={styles.settingLabel}>{view.t('settings.handedness')}</Text>
-          <SettingsSegmentedControlSection
-            handedness={view.handedness}
-            handleHandednessChange={view.handleHandednessChange}
-            t={view.t}
-          />
-          <Text style={styles.helpText}>{view.t('settings.handednessHelp')}</Text>
+          <SettingsControls view={view} />
 
           {gameServicesAvailable() && <SettingsPurchaseButtonContainer t={view.t} />}
 
@@ -220,6 +212,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     paddingHorizontal: 24,
     paddingTop: 32,
     paddingBottom: 48,
@@ -231,7 +226,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.neonPurple,
-    textTransform: 'uppercase',
+
     letterSpacing: 1,
     marginBottom: 8,
   },
@@ -527,6 +522,29 @@ function SettingsAdPrivacy({ view }: { view: ReturnType<typeof useSettingsScreen
           <Text style={styles.chevron}>→</Text>
         </Pressable>
       )}
+    </>
+  );
+}
+
+function SettingsControls({ view }: { view: ReturnType<typeof useSettingsScreen> }) {
+  return (
+    <>
+      {/* Controls Section */}
+      <View style={[styles.sectionHeader, styles.sectionMargin]}>
+        <Text style={styles.sectionTitle}>{view.t('settings.controls')}</Text>
+        <View style={styles.sectionLine} />
+      </View>
+      <Text style={styles.settingLabel}>{view.t('settings.handedness')}</Text>
+      <SettingsSegmentedControlSection
+        handedness={view.handedness}
+        handleHandednessChange={view.handleHandednessChange}
+        t={view.t}
+      />
+      <HelpButton
+        topic="Handedness"
+        text={view.t('settings.handednessHelp')}
+        testID="settings.help.handedness"
+      />
     </>
   );
 }

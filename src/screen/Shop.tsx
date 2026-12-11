@@ -2,7 +2,15 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   trackItemEquipped,
@@ -54,12 +62,14 @@ function useShopScreen({ navigation }: ShopScreenProps) {
   const isItemEquipped = (item: CosmeticItem): boolean => {
     return equipped[item.category] === item.id;
   };
+  const { width } = useWindowDimensions();
   const renderItem = createShopItemRenderer(
     isOwned,
     isItemEquipped,
     handleEquip,
     handlePurchase,
     t,
+    width >= 900,
   );
   return { t, navigation, selectedCategory, setSelectedCategory, items, renderItem };
 }
@@ -107,6 +117,9 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 1040,
+    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -309,6 +322,7 @@ function createShopItemRenderer(
   handleEquip: (item: CosmeticItem) => void,
   handlePurchase: (item: CosmeticItem) => void,
   t: ReturnType<typeof useTranslation>['t'],
+  wide: boolean,
 ) {
   return (item: CosmeticItem) => {
     const owned = isOwned(item.category, item.id);
@@ -318,8 +332,12 @@ function createShopItemRenderer(
     return (
       <Pressable
         key={item.id}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.name}, ${owned ? t('shop.owned') : `${item.price} diamonds`}`}
+        focusable
         style={[
           styles.itemCard,
+          wide && { width: '18%' },
           itemEquipped && styles.itemCardEquipped,
           owned && !itemEquipped && styles.itemCardOwned,
           isLocked && styles.itemCardLocked,

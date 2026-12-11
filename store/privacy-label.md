@@ -1,8 +1,8 @@
-# Evade 1.1.1 privacy disclosure worksheet
+# Evade 1.2.0 privacy disclosure worksheet
 
 The build contains NSUserTrackingUsageDescription and requests ATT after Google's UMP consent flow and before starting Google Mobile Ads. App Privacy must be updated before submission of this build. ATT refusal does not prevent nonpersonalized ads when UMP permits ad requests. Privacy choices in Settings reopens the required UMP form.
 
-Firebase project: lior-apps. Firebase is used for Analytics and Remote Config only, with no Firebase authentication or database. Remote Config uses Firebase installation identifiers for configuration delivery and analytics-based experiments. Custom events contain run statistics, cosmetic identifiers, interaction and purchase-funnel metadata, never user text or contact details. The plan property is free or removeads. PostHog is no longer an active provider.
+Firebase project: lior-apps. Firebase supports Analytics, Remote Config, optional Authentication and Cloud Firestore account sync. Remote Config uses Firebase installation identifiers for configuration delivery and analytics-based experiments. Custom events contain run statistics, cosmetic identifiers, interaction and purchase-funnel metadata, never user text or contact details. The plan property is free or removeads. PostHog is no longer an active provider.
 
 App Store Connect answers for these SDKs (collected off-device):
 
@@ -13,9 +13,11 @@ App Store Connect answers for these SDKs (collected off-device):
 | Usage Data: Product Interaction, Advertising Data | Analytics, app functionality, third-party advertising | Yes (installation-scoped identifiers) | Yes |
 | Diagnostics: Crash Data, Performance Data, Other Diagnostic Data | Analytics, app functionality, third-party advertising | No | No |
 | Location: Coarse Location (IP-derived by advertising SDK) | Third-party advertising, analytics | Yes (SDK/device identifiers) | Yes |
-| Purchases: Purchase History | Analytics, app functionality | No | No |
+| Purchases: Purchase History | Analytics, app functionality | Yes when signed in | No |
+| Contact Info: Email Address, Name | App functionality | Yes | No |
+| User Content: Gameplay Content | App functionality | Yes | No |
 
-No precise location permission, contacts, photos, email address, name or other user content is collected by these integrations. RevenueCat receives purchase history under its anonymous app identifier for app functionality and analytics. There are no accounts and no custom verification server.
+Optional accounts use Apple on iOS and Google on both platforms. Firebase stores email, provider profile name and user ID. Firestore stores shard grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under users/{uid}/evade/state/records. The app works signed out. Account deletion is in Settings and removes Evade's remote records and the Firebase user while keeping local data. Apple authorization is revoked on iOS during deletion.
 
 Sources reviewed 2026-12-11:
 
@@ -27,6 +29,7 @@ Sources reviewed 2026-12-11:
 
 The native SDK privacy manifests are included by CocoaPods in the archive. This document records the answers required for the new build; no App Store Connect answers were changed.
 
-Android data safety: purchase history is collected by RevenueCat for app functionality and analytics using an anonymous identifier, encrypted in transit, and not used for advertising or tracking. Local progress and transaction grant IDs stay on device. Firebase and Google Mobile Ads disclosures above also apply on Android.
+Android data safety: optional accounts collect email address, name, user IDs, purchase history and gameplay activity for app functionality. RevenueCat uses an anonymous identifier when signed out and the Firebase UID when signed in. Firebase and RevenueCat encrypt data in transit. Account deletion is available in Settings. Apple-linked account deletion needs iOS Apple reauthentication to revoke its authorization. Ads and Analytics disclosures above remain applicable.
 
 RevenueCat: https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy
+Firebase Auth: https://firebase.google.com/docs/auth/ios/apple

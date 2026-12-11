@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
 const vm = require('node:vm');
 
-test('app privacy manifest matches config and declares anonymous purchase history without tracking keys', () => {
+test('app privacy manifest matches config and declares account-linked purchase history without tracking keys', () => {
   const manifest = JSON.parse(
     execFileSync('plutil', ['-convert', 'json', '-o', '-', 'privacy/PrivacyInfo.xcprivacy'], {
       encoding: 'utf8',
@@ -19,7 +19,7 @@ test('app privacy manifest matches config and declares anonymous purchase histor
   const purchase = manifest.NSPrivacyCollectedDataTypes.find(
     (item) => item.NSPrivacyCollectedDataType === 'NSPrivacyCollectedDataTypePurchaseHistory',
   );
-  assert.equal(purchase.NSPrivacyCollectedDataTypeLinked, false);
+  assert.equal(purchase.NSPrivacyCollectedDataTypeLinked, true);
   assert.equal(purchase.NSPrivacyCollectedDataTypeTracking, false);
   assert.deepEqual(purchase.NSPrivacyCollectedDataTypePurposes.sort(), [
     'NSPrivacyCollectedDataTypePurposeAnalytics',

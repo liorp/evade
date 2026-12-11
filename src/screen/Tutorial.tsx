@@ -2,7 +2,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   cancelAnimation,
   Easing,
@@ -27,6 +27,7 @@ import { Player } from '../entity/Player';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
+import { HelpButton } from '../ui/HelpButton';
 import { getNextTutorialStep } from './onboardingDebug';
 
 type RootStackParamList = {
@@ -109,6 +110,9 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
   content: {
     flex: 1,
@@ -410,13 +414,17 @@ function TutorialSafeAreaSection({
           ))}
         </View>
 
-        <View style={styles.body}>
+        <ScrollView contentContainerStyle={styles.body}>
           {renderVisual()}
           <ChromeText size={44} style={styles.title}>
             {t(`tutorial.steps.${step}Title`)}
           </ChromeText>
-          <Text style={styles.description}>{t(`tutorial.steps.${step}Body`)}</Text>
-        </View>
+          <HelpButton
+            topic={t(`tutorial.steps.${step}Title`)}
+            text={t(`tutorial.steps.${step}Body`)}
+            testID={`tutorial.help.${step}`}
+          />
+        </ScrollView>
 
         <View style={styles.footer}>
           <GlassButton

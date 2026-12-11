@@ -4,7 +4,7 @@ import * as StoreReview from 'expo-store-review';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,6 +36,7 @@ import { ContinueModal } from '../game/ContinueModal';
 import { GAME } from '../game/constants';
 import { GameEngine, type GameEventCallback, type GameOverData } from '../game/GameEngine';
 import { GameOverModal } from '../game/GameOverModal';
+import { HardwareInput } from '../game/HardwareInput';
 import type {
   ActiveEffects,
   Booster as BoosterType,
@@ -74,7 +75,12 @@ function usePlayScreen({ navigation }: PlayScreenProps) {
   const continues = useContinueControls(runState, gamePresentationState, handleActualGameOver);
   const retry = useRetryControls(runState, gamePresentationState, navigation);
   const gameAreaContent = (
-    <PlayArena runState={runState} gamePresentationState={gamePresentationState} />
+    <PlayArena
+      runState={runState}
+      gamePresentationState={gamePresentationState}
+      start={touch.handleStart}
+      finish={touch.handleFingerLift}
+    />
   );
   return {
     ...runState,
@@ -93,6 +99,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = (props) => {
   return (
     <PlayContainer
       gesture={view.gesture}
+      setScreenSize={view.setScreenSize}
       gameAreaContent={view.gameAreaContent}
       hasStarted={view.hasStarted}
       isGameOver={view.isGameOver}
@@ -212,7 +219,8 @@ function useEngineLifecycle(
   const { handedness } = runState;
   const engineRef = gamePresentationState.gameEngine;
   useEffect(() => {
-    const engine = new GameEngine(width, height, handedness);
+    const { width, height } = latest.current.gamePresentationState.screenSize;
+    const engine = new GameEngine(width, height, latest.current.runState.handedness);
     engineRef.current = engine;
     engine.setEventCallback((...event) => handleEngineEvent(engine, latest.current, event));
     engine.start();
@@ -224,6 +232,15 @@ function useEngineLifecycle(
       clearInterval(interval);
       engine.stop();
     };
+  }, [engineRef]);
+  useEffect(() => {
+    engineRef.current?.resize(width, height);
+    const position = engineRef.current?.getState().playerPosition;
+    if (position) {
+      latest.current.gamePresentationState.playerX.value = position.x;
+      latest.current.gamePresentationState.playerY.value = position.y;
+    }
+    engineRef.current?.setHandedness(handedness);
   }, [width, height, handedness, engineRef]);
 }
 function handleEngineEvent(
@@ -420,16 +437,17 @@ function useRunState() {
   };
 }
 
+const EMPTY_EFFECTS = {
+  shield: { active: false, endTime: 0 },
+  multiplier: { active: false, endTime: 0, value: 1 },
+  enlarge: { active: false, endTime: 0, scale: 1 },
+};
 function useGamePresentationState() {
   const [enemies, setEnemies] = useState<EnemyType[]>([]);
   const [boosters, setBoosters] = useState<BoosterType[]>([]);
   const [debuffs, setDebuffs] = useState<DebuffType[]>([]);
-  const [activeEffects, setActiveEffects] = useState<ActiveEffects>({
-    shield: { active: false, endTime: 0 },
-    multiplier: { active: false, endTime: 0, value: 1 },
-    enlarge: { active: false, endTime: 0, scale: 1 },
-  });
-  const [screenSize, _setScreenSize] = useState(Dimensions.get('window'));
+  const [activeEffects, setActiveEffects] = useState<ActiveEffects>(EMPTY_EFFECTS);
+  const [screenSize, setScreenSize] = useState({ width: 360, height: 640 });
   const [currentTime, setCurrentTime] = useState(performance.now());
   const [passedBest, setPassedBest] = useState(false);
   const [shardsEarned, setShardsEarned] = useState(0);
@@ -457,6 +475,7 @@ function useGamePresentationState() {
     activeEffects,
     setActiveEffects,
     screenSize,
+    setScreenSize,
     currentTime,
     setCurrentTime,
     passedBest,
@@ -556,7 +575,7 @@ function useTouchControls(runState: RunState, gamePresentationState: GamePresent
       runOnJS(handleFingerLift)();
     });
 
-  return { gesture };
+  return { gesture, handleStart, handleFingerLift };
 }
 
 function useContinueControls(
@@ -648,15 +667,27 @@ function useRetryControls(
 }
 
 function PlayArena({
+  start,
+  finish,
   runState,
   gamePresentationState,
 }: {
   runState: RunState;
   gamePresentationState: GamePresentationState;
+  start: () => void;
+  finish: () => void;
 }) {
   const showModal = runState.isGameOver || runState.showContinueModal;
   return (
     <Animated.View style={styles.gameArea} pointerEvents={showModal ? 'none' : 'auto'}>
+      <HardwareInput
+        start={start}
+        finish={finish}
+        engine={gamePresentationState.gameEngine}
+        x={gamePresentationState.playerX}
+        y={gamePresentationState.playerY}
+        enabled={!showModal}
+      />
       {/* Themed Background */}
       <GameBackground theme={runState.equipped.backgroundTheme} />
 
@@ -739,6 +770,7 @@ function PlayScoreContainer({
 }
 
 function PlayContainer({
+  setScreenSize,
   gesture,
   gameAreaContent,
   hasStarted,
@@ -757,6 +789,7 @@ function PlayContainer({
   handleBackToMenu,
 }: Pick<
   ReturnType<typeof usePlayScreen>,
+  | 'setScreenSize'
   | 'gesture'
   | 'gameAreaContent'
   | 'hasStarted'
@@ -776,16 +809,35 @@ function PlayContainer({
 >) {
   return (
     <View testID="play.screen" style={styles.container}>
-      <GestureHandlerRootView style={StyleSheet.absoluteFill}>
-        <GestureDetector gesture={gesture}>{gameAreaContent}</GestureDetector>
+      <SafeAreaView style={{ flex: 1 }}>
+        <GestureHandlerRootView
+          onLayout={({ nativeEvent: { layout } }) =>
+            setScreenSize((previous) =>
+              previous.width === layout.width && previous.height === layout.height
+                ? previous
+                : { width: layout.width, height: layout.height },
+            )
+          }
+          style={{
+            flex: 1,
+            width: '100%',
+            maxWidth: 720,
+            maxHeight: 960,
+            alignSelf: 'center',
+            marginVertical: 'auto',
+            overflow: 'hidden',
+          }}
+        >
+          <GestureDetector gesture={gesture}>{gameAreaContent}</GestureDetector>
 
-        {/* Start Overlay - only shown before game starts */}
-        {!hasStarted && !isGameOver && (
-          <View style={styles.startOverlay} pointerEvents="none">
-            <ChromeText size={28}>{t('play.touchToStart')}</ChromeText>
-          </View>
-        )}
-      </GestureHandlerRootView>
+          {/* Start Overlay - only shown before game starts */}
+          {!hasStarted && !isGameOver && (
+            <View style={styles.startOverlay} pointerEvents="none">
+              <ChromeText size={28}>{t('play.touchToStart')}</ChromeText>
+            </View>
+          )}
+        </GestureHandlerRootView>
+      </SafeAreaView>
 
       {/* Modals outside GestureHandlerRootView for proper touch handling */}
       <ContinueModal

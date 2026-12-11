@@ -3,6 +3,7 @@ import { isExpoGo, isWeb } from '../utils/environment';
 
 // Defaults from app-machine/firebase/remoteconfig.template.json, including app_evade conditions.
 export const FLAG_DEFAULTS = {
+  ff_accounts: true,
   ads_banner_enabled: true,
   ads_interstitial_enabled: true,
   ads_interstitial_after_tasks: 3,

@@ -33,7 +33,7 @@ function setup({ hydrated = false, lookupCompleted = true } = {}) {
     { exports: state.exports, require: (name) => state.imports[name] ?? {}, console },
   );
   state.exports.default();
-  state.cleanup = state.effects[2]();
+  state.cleanup = state.effects[3]();
   return {
     calls: state.calls,
     cleanup: state.cleanup,

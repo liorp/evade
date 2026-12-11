@@ -52,6 +52,55 @@ test('enemies lock their heading, survive mid-screen, and score removal only bey
 
 test('engine uses debug flags, starts spawning after touch, and awards points on exit', () => {
   const flags = { startAtSeconds: 30, godMode: true, enemySpeedMultiplier: 2 };
+  const { engine, spawn } = makeEngine(flags);
+  engine.start();
+  engine.resume();
+  assert.equal(engine.getState().playTime, 30000);
+  engine.update(5200, 200);
+  assert.equal(engine.getState().enemies.length, 0);
+  engine.update(5300, 100);
+  assert.equal(engine.getState().enemies.length, 1);
+  const state = engine.getState();
+  state.enemies = [
+    {
+      ...state.enemies[0],
+      position: { ...state.playerPosition },
+      spawnTime: 0,
+      heading: 0,
+      speed: 100,
+    },
+  ];
+  engine.update(5400, 100);
+  assert.equal(state.isGameOver, false);
+  assert.equal(state.enemies[0].position.x, state.playerPosition.x + 20);
+  state.enemies[0].position.x = 1000 + constants.GAME.ENEMY_RADIUS;
+  engine.update(5500, 100);
+  assert.equal(state.enemies.length, 0);
+  assert.ok(state.score > 0);
+  assertResizePreservesRun(engine);
+  flags.godMode = false;
+  engine.getState().enemies = [
+    spawn.createEnemy({ ...engine.getState().playerPosition }, 5500, engine.getState().playTime),
+  ];
+  engine.update(5600, 100);
+  assert.equal(engine.getState().isGameOver, true);
+});
+
+function assertResizePreservesRun(engine) {
+  const beforeResize = engine.getState();
+  const score = beforeResize.score;
+  const playTime = beforeResize.playTime;
+  const position = { ...beforeResize.playerPosition };
+  engine.resize(720, 960);
+  assert.equal(engine.getState().score, score);
+  assert.equal(engine.getState().playTime, playTime);
+  assert.equal(engine.getState().hasStarted, true);
+  assert.equal(engine.getState().playerPosition.x, position.x * 0.72);
+  assert.equal(engine.getState().playerPosition.y, position.y * 0.96);
+  engine.resize(1000, 1000);
+}
+
+function makeEngine(flags) {
   const imports = { '../constants': constants };
   const difficulty = load('src/game/systems/difficulty.ts', imports);
   const spawn = load('src/game/systems/spawn.ts', imports);
@@ -77,33 +126,5 @@ test('engine uses debug flags, starts spawning after touch, and awards points on
         })[name],
     },
   );
-  const engine = new exports.GameEngine(1000, 1000, 'right');
-  engine.start();
-  engine.resume();
-  assert.equal(engine.getState().playTime, 30000);
-  engine.update(5200, 200);
-  assert.equal(engine.getState().enemies.length, 0);
-  engine.update(5300, 100);
-  assert.equal(engine.getState().enemies.length, 1);
-  const state = engine.getState();
-  state.enemies = [
-    {
-      ...state.enemies[0],
-      position: { ...state.playerPosition },
-      spawnTime: 0,
-      heading: 0,
-      speed: 100,
-    },
-  ];
-  engine.update(5400, 100);
-  assert.equal(state.isGameOver, false);
-  assert.equal(state.enemies[0].position.x, state.playerPosition.x + 20);
-  state.enemies[0].position.x = 1000 + constants.GAME.ENEMY_RADIUS;
-  engine.update(5500, 100);
-  assert.equal(state.enemies.length, 0);
-  assert.ok(state.score > 0);
-  flags.godMode = false;
-  state.enemies = [spawn.createEnemy({ ...state.playerPosition }, 5500, state.playTime)];
-  engine.update(5600, 100);
-  assert.equal(state.isGameOver, true);
-});
+  return { engine: new exports.GameEngine(1000, 1000, 'right'), spawn };
+}

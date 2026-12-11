@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create, type StoreApi } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { ledgerTotals, record, transaction } from '../account/ledger';
+import { merge, type SyncRecord } from '../account/merge';
 import { trackShardsChanged } from '../analytics';
 import type {
   BackgroundTheme,
@@ -25,6 +27,8 @@ interface PurchaseGrant {
   shards: number;
 }
 interface CommerceData {
+  records: SyncRecord[];
+  legacyGrants: string[];
   balance: number;
   totalEarned: number;
   totalSpent: number;
@@ -36,6 +40,7 @@ interface CommerceData {
 }
 interface CommerceState extends CommerceData {
   ready: boolean;
+  mergeRecords: (remote: SyncRecord[]) => void;
   addShards: (amount: number, source: 'score' | 'ad') => void;
   buyCosmetic: (category: CosmeticCategory, id: string) => boolean;
   equipItem: (category: CosmeticCategory, id: string) => void;
@@ -54,6 +59,8 @@ const legacyCategories = {
   backgroundTheme: 'ownedBackgroundThemes',
 } as const;
 const initial = (): CommerceData => ({
+  records: [],
+  legacyGrants: [],
   balance: 0,
   totalEarned: 0,
   totalSpent: 0,
@@ -86,6 +93,7 @@ const storage = createJSONStorage<CommerceData>(() => ({
     if (current) {
       const snapshot = JSON.parse(current);
       delete snapshot.state.wallet;
+      migrateLedger(snapshot.state);
       return JSON.stringify(snapshot);
     }
     const [shards, cosmetics] = await Promise.all(
@@ -107,15 +115,14 @@ const storage = createJSONStorage<CommerceData>(() => ({
           ]),
         ];
     }
-    return JSON.stringify({
-      state: {
-        ...defaults,
-        ...shards,
-        owned,
-        equipped: { ...defaults.equipped, ...cosmetics?.equipped },
-      },
-      version: 0,
-    });
+    const state = {
+      ...defaults,
+      ...shards,
+      owned,
+      equipped: { ...defaults.equipped, ...cosmetics?.equipped },
+    };
+    migrateLedger(state, true);
+    return JSON.stringify({ state, version: 0 });
   },
   setItem(key, value) {
     // One ordered whole-snapshot write keeps balance, receipts and unlocks together.
@@ -131,6 +138,12 @@ export const useCommerceStore = create<CommerceState>()(
     (set, get) => ({
       ...initial(),
       ready: false,
+      mergeRecords(remote) {
+        set((state) => {
+          const records = merge(state.records, remote).merged;
+          return { records, ...ledgerTotals(records), ...restoreCosmetics(records, state) };
+        });
+      },
       addShards(amount, source) {
         if (!validAmount(amount)) return;
         if (!get().ready) {
@@ -141,34 +154,19 @@ export const useCommerceStore = create<CommerceState>()(
         }
         const previous = get().balance;
         set((state) => ({
-          balance: state.balance + amount,
-          totalEarned: state.totalEarned + amount,
+          ...withTransaction(state, transaction(`tx:${uniqueId()}`, amount, source)),
         }));
         trackShardsChanged({ previous, new: get().balance, reason: 'earned' });
       },
-      buyCosmetic(category, id) {
-        const item = getCosmeticItems(category).find((candidate) => candidate.id === id);
-        if (
-          !get().ready ||
-          !item ||
-          item.price <= 0 ||
-          get().isOwned(category, id) ||
-          get().balance < item.price
-        )
-          return false;
-        const previous = get().balance;
-        set((state) => ({
-          balance: state.balance - item.price,
-          totalSpent: state.totalSpent + item.price,
-          owned: { ...state.owned, [category]: [...state.owned[category], id] },
-          equipped: { ...state.equipped, [category]: id },
-        }));
-        trackShardsChanged({ previous, new: get().balance, reason: 'spent' });
-        return true;
-      },
+      ...cosmeticActions(set, get),
       equipItem(category, id) {
         if (get().ready && get().isOwned(category, id))
-          set((state) => ({ equipped: { ...state.equipped, [category]: id } }));
+          set((state) => ({
+            equipped: { ...state.equipped, [category]: id },
+            records: merge(state.records, [
+              record(`equipped:${category}`, id, nextTimestamp(state.records)),
+            ]).merged,
+          }));
       },
       isOwned: (category, id) => get().owned[category]?.includes(id) ?? false,
       ...rewardedActions(set, get),
@@ -188,7 +186,8 @@ export const useCommerceStore = create<CommerceState>()(
 const hydration = Promise.resolve(useCommerceStore.persist.rehydrate()).then(async () => {
   if (hydrationError || !useCommerceStore.persist.hasHydrated())
     throw new Error('Saved commerce data could not be loaded');
-  useCommerceStore.setState({ ready: true });
+  const state = useCommerceStore.getState();
+  useCommerceStore.setState({ ...restoreCosmetics(state.records, state), ready: true });
   await flushCommerce();
 });
 void hydration.catch(reportPersistenceError);
@@ -209,8 +208,7 @@ function rewardedActions(
       const previous = get().balance;
       const today = new Date().toDateString();
       set((state) => ({
-        balance: state.balance + 10,
-        totalEarned: state.totalEarned + 10,
+        ...withTransaction(state, transaction(`tx:${uniqueId()}`, 10, 'ad')),
         lastRewardedAdDate: today,
         rewardedAdsToday: state.lastRewardedAdDate === today ? state.rewardedAdsToday + 1 : 1,
       }));
@@ -233,14 +231,24 @@ function grantActions(
         !validAmount(grant.shards)
       )
         throw new Error('Invalid purchase grant');
+      const pending = get().legacyGrants.includes(grant.id);
       const duplicate = get().processedGrants.includes(grant.id);
       const previous = get().balance;
-      const credit = !duplicate ? grant.shards : 0;
-      set((state) => ({
-        balance: state.balance + credit,
-        totalEarned: state.totalEarned + credit,
-        processedGrants: duplicate ? state.processedGrants : [...state.processedGrants, grant.id],
-      }));
+      const credit = !duplicate && !pending ? grant.shards : 0;
+      set((state) => {
+        const additions =
+          duplicate && !pending
+            ? []
+            : [transaction(`tx:purchase:${grant.id}`, grant.shards, 'purchase', grant.id)];
+        if (pending)
+          additions.push(transaction(`tx:${uniqueId()}`, -grant.shards, 'legacy-purchase-offset'));
+        const records = merge(state.records, additions).merged;
+        return {
+          records,
+          ...ledgerTotals(records),
+          legacyGrants: state.legacyGrants.filter((id) => id !== grant.id),
+        };
+      });
       await flushCommerce();
       if (credit > 0) trackShardsChanged({ previous, new: previous + credit, reason: 'purchased' });
       return credit;
@@ -250,4 +258,90 @@ function grantActions(
 
 function reportPersistenceError(error: unknown): void {
   console.warn('Progress storage failed', error);
+}
+
+function uniqueId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+function nextTimestamp(records: SyncRecord[]) {
+  return records.reduce((time, r) => Math.max(time, r.updated_at + 1), Date.now());
+}
+function withTransaction(state: CommerceData, entry: SyncRecord) {
+  const records = [...state.records, entry];
+  return {
+    records,
+    ...ledgerTotals(records),
+    processedGrants: [
+      ...new Set([...state.legacyGrants, ...ledgerTotals(records).processedGrants]),
+    ],
+  };
+}
+function migrateLedger(state: CommerceData, legacy = false) {
+  if (!legacy && state.records) return;
+  state.records = [transaction(`tx:${uniqueId()}`, state.balance, 'legacy')];
+  state.legacyGrants = [...(state.processedGrants ?? [])];
+  for (const category of Object.keys(legacyCategories).filter(
+    (key): key is CosmeticCategory => key in legacyCategories,
+  )) {
+    for (const id of state.owned[category])
+      state.records.push(record(`owned:${category}:${id}`, true, 0));
+    state.records.push(record(`equipped:${category}`, state.equipped[category], 0));
+  }
+}
+function restoreCosmetics(records: SyncRecord[], state: CommerceData) {
+  const owned = { ...state.owned };
+  const equipped = { ...state.equipped };
+  for (const category of Object.keys(legacyCategories).filter(
+    (key): key is CosmeticCategory => key in legacyCategories,
+  )) {
+    owned[category] = [
+      ...new Set([
+        ...owned[category],
+        ...getCosmeticItems(category)
+          .filter((item) =>
+            records.some((r) => r.id === `owned:${category}:${item.id}` && !r.deleted),
+          )
+          .map((item) => item.id),
+      ]),
+    ];
+    const entry = records.find((r) => r.id === `equipped:${category}` && !r.deleted);
+    const value: unknown = entry ? JSON.parse(entry.payload) : undefined;
+    if (typeof value === 'string' && owned[category].includes(value))
+      Object.assign(equipped, { [category]: value });
+  }
+  return { owned, equipped };
+}
+
+function cosmeticActions(
+  set: StoreApi<CommerceState>['setState'],
+  get: StoreApi<CommerceState>['getState'],
+): Pick<CommerceState, 'buyCosmetic'> {
+  return {
+    buyCosmetic(category, id) {
+      const item = getCosmeticItems(category).find((candidate) => candidate.id === id);
+      if (
+        !get().ready ||
+        !item ||
+        item.price <= 0 ||
+        get().isOwned(category, id) ||
+        get().balance < item.price
+      )
+        return false;
+      const previous = get().balance;
+      set((state) => ({
+        balance: state.balance - item.price,
+        totalSpent: state.totalSpent + item.price,
+        records: [
+          ...state.records,
+          transaction(`tx:${uniqueId()}`, -item.price, 'spend'),
+          record(`owned:${category}:${id}`, true),
+          record(`equipped:${category}`, id, nextTimestamp(state.records)),
+        ],
+        owned: { ...state.owned, [category]: [...state.owned[category], id] },
+        equipped: { ...state.equipped, [category]: id },
+      }));
+      trackShardsChanged({ previous, new: get().balance, reason: 'spent' });
+      return true;
+    },
+  };
 }

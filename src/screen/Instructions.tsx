@@ -8,6 +8,7 @@ import { ENEMY_THEMES } from '../cosmetics/constants';
 import { getTTLColor } from '../entity/Enemy';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { ChromeText, GlassButton, SynthwaveBackground } from '../ui';
+import { HelpButton } from '../ui/HelpButton';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -60,13 +61,21 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
           {/* Goal */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('instructions.goal')}</Text>
-            <Text style={styles.text}>{t('instructions.goalText')}</Text>
+            <HelpButton
+              topic={t('instructions.goal')}
+              text={t('instructions.goalText')}
+              testID="instructions.help.goalText"
+            />
           </View>
 
           {/* Controls */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('instructions.controlsTitle')}</Text>
-            <Text style={styles.text}>{t('instructions.controlsText')}</Text>
+            <HelpButton
+              topic={t('instructions.controlsTitle')}
+              text={t('instructions.controlsText')}
+              testID="instructions.help.controlsText"
+            />
           </View>
 
           {/* Enemies */}
@@ -104,7 +113,11 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
           {/* Boosters */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('instructions.boosters')}</Text>
-            <Text style={styles.text}>{t('instructions.boostersText')}</Text>
+            <HelpButton
+              topic={t('instructions.boosters')}
+              text={t('instructions.boostersText')}
+              testID="instructions.help.boostersText"
+            />
             <View style={styles.boosterRow}>
               <View style={styles.boosterIcon}>
                 <View style={styles.plusH} />
@@ -131,7 +144,11 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
           {/* Debuffs */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('instructions.debuffs')}</Text>
-            <Text style={styles.text}>{t('instructions.debuffsText')}</Text>
+            <HelpButton
+              topic={t('instructions.debuffs')}
+              text={t('instructions.debuffsText')}
+              testID="instructions.help.debuffsText"
+            />
             <View style={styles.boosterRow}>
               <View style={styles.debuffIcon}>
                 <View style={styles.expandIcon}>
@@ -148,15 +165,11 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
           {/* Tips */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('instructions.tips')}</Text>
-            <Text style={styles.text}>
-              {'\u2022'} {t('instructions.tip1')}
-              {'\n'}
-              {'\u2022'} {t('instructions.tip2')}
-              {'\n'}
-              {'\u2022'} {t('instructions.tip3')}
-              {'\n'}
-              {'\u2022'} {t('instructions.tip4')}
-            </Text>
+            <HelpButton
+              topic={t('instructions.tips')}
+              text={[1, 2, 3, 4].map((n) => t(`instructions.tip${n}`)).join('\n\n')}
+              testID="instructions.help.tips"
+            />
           </View>
 
           <GlassButton
@@ -178,6 +191,9 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',

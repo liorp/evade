@@ -22,6 +22,15 @@ class IAPManager {
     if (!this.connection) this.connection = this.connect();
     return this.connection;
   }
+  async logIn(uid: string): Promise<void> {
+    await this.initialize();
+    const { customerInfo } = await Purchases.logIn(uid);
+    await this.reconcile(customerInfo);
+  }
+  async logOut(): Promise<void> {
+    await this.initialize();
+    await this.reconcile(await Purchases.logOut());
+  }
   private async connect(): Promise<void> {
     Purchases.configure({
       apiKey: Platform.OS === 'ios' ? REVENUECAT_KEYS.rcIosKey : REVENUECAT_KEYS.rcAndroidKey,

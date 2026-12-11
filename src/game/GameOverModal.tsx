@@ -86,7 +86,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 };
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: COLORS.pauseOverlay },
-  content: { flex: 1, padding: 12, justifyContent: 'space-between' },
+  content: {
+    flex: 1,
+    padding: 12,
+    justifyContent: 'space-between',
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+  },
   menu: {
     width: 44,
     minHeight: 44,

@@ -7,6 +7,7 @@ import { COLORS } from '../const/colors';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { GlassButton } from './GlassButton';
+import { HelpButton } from './HelpButton';
 
 export const usePaywall = create<{
   source: string | null;
@@ -36,14 +37,16 @@ export function Paywall() {
       onRequestClose={close}
     >
       <View style={styles.overlay}>
-        <ScrollView contentContainerStyle={styles.sheet}>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.sheet}>
           <Text testID="paywall.title" style={styles.title}>
             {variant === 'b' ? 'Play ad-free' : 'Remove Ads'}
           </Text>
           {variant === 'b' && <RemoveAdsButton price={price} close={close} />}
-          <Text style={styles.body}>
-            One-time purchase removes ads. Your progress and cosmetics stay on this device.
-          </Text>
+          <HelpButton
+            topic="Remove ads"
+            text="A one-time purchase removes ads. Sign in from Settings to keep progress across devices."
+            testID="paywall.help.ads"
+          />
           {variant === 'a' && <RemoveAdsButton price={price} close={close} />}
           <GlassButton
             testID="paywall.restore"
@@ -75,6 +78,7 @@ export function Paywall() {
 }
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.8)', padding: 24 },
+  scroll: { alignSelf: 'center', width: '100%', maxWidth: 480, maxHeight: '90%', flexGrow: 0 },
   sheet: { gap: 16, padding: 24, backgroundColor: COLORS.backgroundDeep },
   title: { color: COLORS.chromeGold, fontSize: 32, fontFamily: 'HazardDisplay' },
   body: { color: COLORS.textPrimary, fontSize: 17 },

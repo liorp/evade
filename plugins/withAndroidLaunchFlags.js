@@ -39,7 +39,7 @@ class EvadeLaunchFlagsModule(context: ReactApplicationContext) : ReactContextBas
   override fun getName() = "EvadeLaunchFlags"
   override fun getConstants(): Map<String, Any> {
     val extras = reactApplicationContext.currentActivity?.intent?.extras ?: return emptyMap()
-    return extras.keySet().filter { it == "uitest" || it.startsWith("rc.") }
+    return extras.keySet().filter { it == "uitest" || it == "account_fixture" || it.startsWith("rc.") }
       .mapNotNull { key -> extras.get(key)?.let { key to it } }.toMap()
   }
 }

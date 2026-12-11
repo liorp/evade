@@ -116,6 +116,9 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -164,7 +167,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: COLORS.neonPurple,
-    textTransform: 'uppercase',
+
     letterSpacing: 1,
   },
   scoreList: {

@@ -55,6 +55,7 @@ test('all shared defaults match the portfolio template', () => {
   assert.equal(
     JSON.stringify(flags.getRemoteFlags()),
     JSON.stringify({
+      ff_accounts: true,
       ads_banner_enabled: true,
       ads_interstitial_enabled: true,
       ads_interstitial_after_tasks: 3,

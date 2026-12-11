@@ -1,6 +1,6 @@
 export default {
   // App title
-  appTitle: 'EVADE',
+  appTitle: 'Evade',
 
   // Common
   common: {
@@ -28,9 +28,9 @@ export default {
 
   // Continue Modal
   continue: {
-    title: 'Continue?',
+    title: 'Continue run',
     watchAd: 'Watch Ad to Continue',
-    decline: 'No Thanks',
+    decline: 'End run',
   },
 
   // Settings Screen
@@ -52,7 +52,7 @@ export default {
     replayTutorial: 'Replay Tutorial',
     adPrivacy: 'Ad Privacy Choices',
     debug: 'Debug',
-    version: 'EVADE v{{version}}',
+    version: 'Evade v{{version}}',
     debugUnlockedTitle: 'Debug Mode Unlocked',
     debugUnlockedMessage: 'The Debug menu is now available in Settings.',
     resetAll: 'Reset All',
@@ -66,7 +66,7 @@ export default {
     title: 'High Scores',
     clearAllScores: 'Clear All Scores',
     clearConfirmTitle: 'Clear All Scores',
-    clearConfirmMessage: 'Are you sure you want to delete all high scores? This cannot be undone.',
+    clearConfirmMessage: 'Delete all saved scores. This cannot be undone.',
     noScoresYet: 'No scores yet.',
     playToSetScore: 'Play a game to set your first high score.',
     rank: '#',
@@ -138,7 +138,7 @@ export default {
       dodgeTitle: 'Dodge the shapes',
       dodgeBody:
         'Shapes fly in and leave off the screen edges. Circle is slow, diamond is medium, triangle is fast.',
-      itemsTitle: 'Boosters vs debuffs',
+      itemsTitle: 'Collect and dodge',
       itemsBody:
         'Collect green boosters for bonus points, shields, and 3x score. Avoid red debuffs, which enlarge you.',
       collectLabel: 'Collect',

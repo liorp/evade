@@ -2,6 +2,8 @@ import { create } from 'zustand';
 export const useStoreProducts = create<{ revision: number }>(() => ({ revision: 0 }));
 export const iapManager = {
   async initialize(): Promise<void> {},
+  async logIn(_uid: string): Promise<void> {},
+  async logOut(): Promise<void> {},
   async purchaseRemoveAds(): Promise<boolean> {
     return false;
   },

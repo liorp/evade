@@ -9,7 +9,8 @@
         "src/config/flags.ts",
         "src/game/systems/collision.ts",
         "src/game/systems/movement.ts",
-        "src/screen/onboardingDebug.ts"
+        "src/screen/onboardingDebug.ts",
+        "src/account/merge.ts"
       ],
       "project": ["src/**/*.{ts,tsx}", "tests/*.cjs", "plugins/*.js", "*.js"],
       "ignoreDependencies": ["@expo/ngrok"]

@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { initializeAccounts } from './account/account';
 import { adManager } from './ads/adManager';
 import {
   initAnalytics,
@@ -124,6 +125,20 @@ function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 
 }
 
 export default function App() {
+  useEffect(() => {
+    let disposed = false;
+    let stop = () => {};
+    void initializeAccounts()
+      .then((cleanup) => {
+        if (disposed) cleanup();
+        else stop = cleanup;
+      })
+      .catch(console.warn);
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, []);
   const navigationRef = useRef(createNavigationContainerRef<RootStackParamList>()).current;
   const lastScreen = useRef<string | undefined>(undefined);
   const onNavigationChange = () => {
@@ -154,6 +169,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <NavigationContainer
+        linking={{ prefixes: ['evade://'], config: { screens: { Settings: 'settings/account' } } }}
         ref={navigationRef}
         onReady={onNavigationChange}
         onStateChange={onNavigationChange}
