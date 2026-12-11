@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { adManager } from './ads/adManager';
@@ -12,12 +12,14 @@ import { initAnalytics, trackAppOpened } from './analytics';
 import { audioManager } from './audio/audioManager';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
+import { DebugScreen } from './screen/Debug';
 import { HighScoresScreen } from './screen/HighScores';
 import { InstructionsScreen } from './screen/Instructions';
 import { MainMenuScreen } from './screen/MainMenu';
 import { PlayScreen } from './screen/Play';
 import { SettingsScreen } from './screen/Settings';
 import { ShopScreen } from './screen/Shop';
+import { TutorialScreen } from './screen/Tutorial';
 import { useAdStore } from './state/adStore';
 import { usePurchaseStore } from './state/purchaseStore';
 import { useSettingsStore } from './state/settingsStore';
@@ -29,9 +31,78 @@ type RootStackParamList = {
   HighScores: undefined;
   Instructions: { fromFirstPlay?: boolean };
   Shop: undefined;
+  Tutorial: { replay?: boolean } | undefined;
+  Debug: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+function AppNavigator() {
+  const [settingsHydrated, setSettingsHydrated] = useState(() =>
+    useSettingsStore.persist.hasHydrated(),
+  );
+
+  useEffect(() => {
+    if (useSettingsStore.persist.hasHydrated()) {
+      setSettingsHydrated(true);
+      return;
+    }
+    return useSettingsStore.persist.onFinishHydration(() => {
+      setSettingsHydrated(true);
+    });
+  }, []);
+
+  if (!settingsHydrated) return null;
+
+  const initialRouteName = useSettingsStore.getState().hasSeenTutorial ? 'MainMenu' : 'Tutorial';
+
+  return (
+    <Stack.Navigator
+      initialRouteName={initialRouteName}
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: COLORS.background },
+      }}
+    >
+      <Stack.Screen
+        name="Tutorial"
+        component={TutorialScreen}
+        options={{ animation: 'fade', gestureEnabled: false }}
+      />
+      <Stack.Screen name="MainMenu" component={MainMenuScreen} options={{ animation: 'fade' }} />
+      <Stack.Screen
+        name="Play"
+        component={PlayScreen}
+        options={{ animation: 'fade', gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="Debug"
+        component={DebugScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="HighScores"
+        component={HighScoresScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="Instructions"
+        component={InstructionsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="Shop"
+        component={ShopScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+    </Stack.Navigator>
+  );
+}
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -116,44 +187,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <NavigationContainer>
         <StatusBar style="light" />
-        <Stack.Navigator
-          initialRouteName="MainMenu"
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: COLORS.background },
-          }}
-        >
-          <Stack.Screen
-            name="MainMenu"
-            component={MainMenuScreen}
-            options={{ animation: 'fade' }}
-          />
-          <Stack.Screen
-            name="Play"
-            component={PlayScreen}
-            options={{ animation: 'fade', gestureEnabled: false }}
-          />
-          <Stack.Screen
-            name="Settings"
-            component={SettingsScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="HighScores"
-            component={HighScoresScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="Instructions"
-            component={InstructionsScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="Shop"
-            component={ShopScreen}
-            options={{ animation: 'slide_from_right' }}
-          />
-        </Stack.Navigator>
+        <AppNavigator />
       </NavigationContainer>
     </GestureHandlerRootView>
   );
