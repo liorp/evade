@@ -1,18 +1,18 @@
 {
-  "status": "draft_pending_store_setup",
+  "status": "ready_for_store_entry",
   "name": "Evade: Shape Dodging",
-  "subtitle": null,
-  "shortDescription": "Hold, drag, and dodge shapes in fast arcade runs.",
-  "description": "Keep moving. Evade is a quick arcade game about dodging shapes as the challenge grows. Hold and drag your player, collect boosters, and try to beat your best score. Earn diamonds by playing and use them to customize your look.\n\nPlay on your own without creating an account. A one-time in-app purchase removes automatic ads. Purchases and native game services depend on the platform.",
-  "keywords": "arcade,dodge,shapes,reflex,survival,casual",
+  "subtitle": "Hold, drag, dodge the shapes",
+  "shortDescription": "Hold, drag and dodge shapes in fast 30-second arcade runs.",
+  "description": "Keep moving. Evade is a fast arcade game you can play in under a minute.\n\nHold your finger on the screen and drag to move. Shapes rush in from the edges: circles, diamonds, triangles, squares, hexagons and stars, each with its own speed. Outlast them as they fly off the screen. Lift your finger and the run is over.\n\n• Instant action: shapes arrive in the first second and the pace keeps climbing\n• Boosters: shields, bonus points and 3x score multipliers\n• Debuffs that make you bigger, so watch what you grab\n• Earn diamonds 💎 every run and spend them on colors, shapes, trails, glows and themes\n• Left- or right-handed layouts\n• Game Center leaderboards\n• Quick intro tutorial, replayable any time\n• No account needed\n\nEvade is free with ads. A one-time purchase removes automatic ads, and diamond packs are available if you want to unlock things faster.",
+  "keywords": "arcade,dodge,shapes,reflex,casual,quick,one finger,hyper casual,survive,avoid,score,offline",
   "category": "Games",
   "secondaryCategory": "Arcade",
   "originalAppleAppId": "689937942",
   "configuredBundleId": "com.liorpolak.evade",
-  "privacyPolicyUrl": null,
-  "supportUrl": null,
-  "supportEmail": null,
-  "releaseNotes": "Updated for modern devices, with refined gameplay and restored platform support.",
+  "privacyPolicyUrl": "https://www.liorp.dev/privacy/",
+  "supportUrl": "https://www.liorp.dev/evade/",
+  "supportEmail": "yellows_drivels.3o@icloud.com",
+  "releaseNotes": "Faster starts and faster shapes that fly off the screen edges. Six enemy shapes with new colors. Shards are now diamonds 💎. New intro tutorial (replay it from Settings), plus ad privacy choices in Settings.",
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
@@ -20,5 +20,24 @@
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "Drag and hold to move. Lifting your finger ends the run. Game services and purchases require configured store sandbox accounts. Do not submit until the attached release status is complete."
+  "reviewNotes": "No login required. Touch and hold anywhere, then drag to move; lifting your finger ends the run. Ads use Google's UMP consent form. Remove Ads can be restored from Settings.",
+  "termsUrl": "https://www.liorp.dev/terms/",
+  "promotionalText": "New: faster runs, six enemy shapes, diamonds 💎 and a quick intro tutorial.",
+  "marketingUrl": "https://www.liorp.dev/evade/",
+  "screenshots": {
+    "iphone_6_9": [
+      "store/screenshots/iphone69-1-play.png",
+      "store/screenshots/iphone69-2-tutorial.png",
+      "store/screenshots/iphone69-3-play.png",
+      "store/screenshots/iphone69-4-menu.png",
+      "store/screenshots/iphone69-5-shop.png"
+    ],
+    "ipad_13": [
+      "store/screenshots/ipad13-1-play.png",
+      "store/screenshots/ipad13-2-tutorial.png",
+      "store/screenshots/ipad13-3-play.png",
+      "store/screenshots/ipad13-4-menu.png",
+      "store/screenshots/ipad13-5-shop.png"
+    ]
+  }
 }
