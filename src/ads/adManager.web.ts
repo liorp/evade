@@ -1,5 +1,7 @@
 // No web ad provider is configured; never grant rewards for simulated ads.
 export const adManager = {
+  privacyOptionsRequired: false,
+  async showPrivacyOptions(): Promise<void> {},
   async initialize(): Promise<void> {},
   async showInterstitial(): Promise<boolean> {
     return false;

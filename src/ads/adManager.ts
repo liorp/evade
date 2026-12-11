@@ -5,6 +5,7 @@ import {
   trackAdRequested,
   trackAdShown,
 } from '../analytics';
+import { getFlags } from '../state/featureFlagStore';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
@@ -20,6 +21,7 @@ interface AdInstance {
 
 class AdManager {
   private adsRemoved = false;
+  privacyOptionsRequired = false;
   private active = false;
   private interstitial: AdInstance | null = null;
   private rewarded: AdInstance | null = null;
@@ -39,6 +41,7 @@ class AdManager {
       return;
     this.active = true;
     const consent = await Ads.AdsConsent.gatherConsent();
+    this.privacyOptionsRequired = String(consent.privacyOptionsRequirementStatus) === 'REQUIRED';
     if (!consent.canRequestAds || !this.active || this.adsRemoved) return;
     await Ads.default().initialize();
     this.loadInterstitial();
@@ -138,7 +141,13 @@ class AdManager {
 
   async showInterstitial(placement: AdPlacement = 'game_over'): Promise<boolean> {
     trackAdRequested({ ad_type: 'interstitial', placement });
-    if (this.adsRemoved || !this.active || !this.isInterstitialLoaded || !this.interstitial) {
+    if (
+      this.adsRemoved ||
+      !getFlags().adsEnabled ||
+      !this.active ||
+      !this.isInterstitialLoaded ||
+      !this.interstitial
+    ) {
       trackAdFailed({ ad_type: 'interstitial', placement, error: 'Ad unavailable' });
       return false;
     }
@@ -162,7 +171,13 @@ class AdManager {
     placement: AdPlacement = 'continue',
   ): Promise<boolean> {
     trackAdRequested({ ad_type: 'rewarded', placement });
-    if (this.adsRemoved || !this.active || !this.isRewardedLoaded || !this.rewarded) {
+    if (
+      this.adsRemoved ||
+      !getFlags().adsEnabled ||
+      !this.active ||
+      !this.isRewardedLoaded ||
+      !this.rewarded
+    ) {
       trackAdFailed({ ad_type: 'rewarded', placement, error: 'Ad unavailable' });
       return false;
     }
@@ -209,6 +224,11 @@ class AdManager {
         finish(false);
       });
     });
+  }
+
+  // Google UMP: users in consent regions must be able to change their ad choices.
+  async showPrivacyOptions(): Promise<void> {
+    await Ads.AdsConsent.showPrivacyOptionsForm();
   }
 
   isInterstitialReady(): boolean {

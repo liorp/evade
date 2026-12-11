@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { adManager } from '../ads/adManager';
 import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
 import { iapManager } from '../iap/iapManager';
@@ -277,6 +278,18 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           <View style={styles.purchaseButtonContainer}>
             <GlassButton title={t('settings.resetAll')} onPress={handleResetAll} variant="danger" />
           </View>
+
+          {adManager.privacyOptionsRequired && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.adPrivacy')}
+              onPress={() => void adManager.showPrivacyOptions().catch(() => {})}
+              style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
+            >
+              <Text style={styles.settingLabel}>{t('settings.adPrivacy')}</Text>
+              <Text style={styles.chevron}>→</Text>
+            </Pressable>
+          )}
 
           <Pressable
             accessibilityRole="button"

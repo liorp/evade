@@ -50,6 +50,7 @@ export default {
     adsRemoved: 'Ads Removed',
     restorePurchases: 'Restore Purchases',
     replayTutorial: 'Replay Tutorial',
+    adPrivacy: 'Ad Privacy Choices',
     debug: 'Debug',
     version: 'EVADE v{{version}}',
     debugUnlockedTitle: 'Debug Mode Unlocked',

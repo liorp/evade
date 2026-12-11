@@ -27,6 +27,7 @@ function setup({ canRequestAds = true, consentError = false, consentWait } = {})
   const exports = {};
   const imports = {
     '../analytics': { trackAdCompleted() {}, trackAdFailed() {}, trackAdShown() {}, trackAdRequested() {} },
+    '../state/featureFlagStore': { getFlags: () => ({ adsEnabled: true }) },
     '../utils/environment': { isWeb: false, isExpoGo: false },
     './constants': { AD_UNIT_IDS: { interstitial: 'test', rewarded: 'test' } },
     'react-native-google-mobile-ads': sdk,

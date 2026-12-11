@@ -22,7 +22,7 @@ const android = {
 };
 const ios = {
   platform: 'ios',
-  productId: 'com.anonymous.evade.shards100',
+  productId: 'com.liorpolak.evade.diamonds100',
   transactionId: '20000000000001',
   purchaseToken: 'untrusted-client-jws',
 };
