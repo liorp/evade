@@ -3,7 +3,6 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { trackSettingChanged } from '../analytics';
 import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
 import { iapManager } from '../iap/iapManager';
@@ -61,38 +60,18 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   };
 
   const handleMusicChange = (value: boolean) => {
-    trackSettingChanged({
-      setting: 'music_enabled',
-      old_value: String(musicEnabled),
-      new_value: String(value),
-    });
     setMusicEnabled(value);
   };
 
   const handleSfxChange = (value: boolean) => {
-    trackSettingChanged({
-      setting: 'sfx_enabled',
-      old_value: String(sfxEnabled),
-      new_value: String(value),
-    });
     setSfxEnabled(value);
   };
 
   const handleHapticsChange = (value: boolean) => {
-    trackSettingChanged({
-      setting: 'haptics_enabled',
-      old_value: String(hapticsEnabled),
-      new_value: String(value),
-    });
     setHapticsEnabled(value);
   };
 
   const handleHandednessChange = (value: 'left' | 'right') => {
-    trackSettingChanged({
-      setting: 'handedness',
-      old_value: handedness,
-      new_value: value,
-    });
     setHandedness(value);
   };
 

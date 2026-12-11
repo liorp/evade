@@ -29,7 +29,7 @@ class IAPManager {
   private pending: {
     productId: string;
     previousTransactions: Set<string>;
-    complete: (success: boolean) => void;
+    complete: (success: boolean, error?: string) => void;
   } | null = null;
   private seenTransactions = new Set<string>();
   private completing = new Map<string, Promise<boolean>>();
@@ -75,9 +75,9 @@ class IAPManager {
           });
         }),
         iap.purchaseErrorListener((error) => {
-          trackIapFailed({ product_id: error.productId ?? '', error: error.message });
-          if (!error.productId || error.productId === this.pending?.productId)
-            this.pending?.complete(false);
+          if (this.pending && (!error.productId || error.productId === this.pending.productId))
+            this.pending.complete(false, error.message);
+          else trackIapFailed({ product_id: error.productId ?? '', error: error.message });
         }),
       ];
       await iap.initConnection();
@@ -251,16 +251,21 @@ class IAPManager {
         const pending = {
           productId,
           previousTransactions: new Set(this.seenTransactions),
-          complete: (success: boolean) => {
+          complete: (success: boolean, error = 'Purchase not completed') => {
             if (this.pending !== pending) return;
             clearTimeout(timeout);
             this.pending = null;
             if (success)
-              trackIapCompleted({ product_id: productId, price: this.getProductPrice(productId) });
+              trackIapCompleted({
+                product_id: productId,
+                price: this.getProductPrice(productId),
+                shards_granted: pack?.shards ?? 0,
+              });
+            else trackIapFailed({ product_id: productId, error });
             resolve(success);
           },
         };
-        const timeout = setTimeout(() => pending.complete(false), 120000);
+        const timeout = setTimeout(() => pending.complete(false, 'Checkout timed out'), 120000);
         this.pending = pending;
         getIAP()
           .requestPurchase({
@@ -280,7 +285,12 @@ class IAPManager {
                   },
             type: 'in-app',
           })
-          .catch(() => pending.complete(false));
+          .catch((error: unknown) =>
+            pending.complete(
+              false,
+              error instanceof Error ? error.message : 'Purchase request failed',
+            ),
+          );
       });
     } finally {
       this.requesting = false;

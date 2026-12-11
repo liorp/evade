@@ -178,6 +178,7 @@ export const useCommerceStore = create<CommerceState>()(
         (get().lastRewardedAdDate !== new Date().toDateString() || get().rewardedAdsToday < 3),
       recordRewardedAd() {
         if (!get().canWatchRewardedAd()) return;
+        const previous = get().balance;
         const today = new Date().toDateString();
         set((state) => ({
           balance: state.balance + 10,
@@ -185,6 +186,7 @@ export const useCommerceStore = create<CommerceState>()(
           lastRewardedAdDate: today,
           rewardedAdsToday: state.lastRewardedAdDate === today ? state.rewardedAdsToday + 1 : 1,
         }));
+        trackShardsChanged({ previous, new: get().balance, reason: 'earned' });
       },
       async applyPurchaseGrant(grant) {
         await waitForCommerce();
@@ -197,6 +199,7 @@ export const useCommerceStore = create<CommerceState>()(
         )
           throw new Error('Invalid purchase grant');
         const duplicate = get().processedGrants.includes(grant.id);
+        const previous = get().balance;
         const credit = !duplicate && !grant.delivered ? grant.shards : 0;
         set((state) => ({
           balance: state.balance + credit,
@@ -204,6 +207,8 @@ export const useCommerceStore = create<CommerceState>()(
           processedGrants: duplicate ? state.processedGrants : [...state.processedGrants, grant.id],
         }));
         await flushCommerce();
+        if (credit > 0)
+          trackShardsChanged({ previous, new: previous + credit, reason: 'purchased' });
       },
       async saveWallet(wallet) {
         await waitForCommerce();

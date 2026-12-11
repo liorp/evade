@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  trackItemEquipped,
   trackItemPreviewed,
   trackItemPurchased,
   trackShopCategoryViewed,
@@ -45,6 +46,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
 
   useEffect(() => {
     trackShopOpened();
+    trackShopCategoryViewed({ category: 'playerColor' });
   }, []);
 
   const items = getCosmeticItems(selectedCategory);
@@ -86,6 +88,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
                 Alert.alert('Save failed', 'Your progress could not be saved. Please try again.');
                 return;
               }
+              trackItemEquipped({ item_id: item.id, category: item.category });
               trackItemPurchased({
                 item_id: item.id,
                 category: item.category,
@@ -100,6 +103,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
 
   const handleEquip = (item: CosmeticItem) => {
     equipItem(item.category, item.id);
+    trackItemEquipped({ item_id: item.id, category: item.category });
   };
 
   const isItemEquipped = (item: CosmeticItem): boolean => {

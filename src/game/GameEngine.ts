@@ -28,11 +28,25 @@ export type GameEventType =
   | 'scoreUpdate'
   | 'stateChange'
   | 'boosterCollected'
-  | 'debuffCollected';
+  | 'debuffCollected'
+  | 'closeDodge';
 export type GameEventCallback = (event: GameEventType, data?: unknown) => void;
 
 export class GameEngine {
   private state: GameState;
+  private runStats = {
+    enemies_dodged: 0,
+    close_dodges: 0,
+    boosters_collected: 0,
+    debuffs_collected: 0,
+  };
+  private nearEnemies = new Set<string>();
+  private dodgedEnemies = new Set<string>();
+
+  getRunStats() {
+    return { ...this.runStats };
+  }
+
   private handedness: Handedness;
   private animationFrameId: number | null = null;
   private lastTimestamp: number = 0;
@@ -92,6 +106,14 @@ export class GameEngine {
   start(): void {
     if (this.state.isRunning) return;
 
+    this.runStats = {
+      enemies_dodged: 0,
+      close_dodges: 0,
+      boosters_collected: 0,
+      debuffs_collected: 0,
+    };
+    this.nearEnemies.clear();
+    this.dodgedEnemies.clear();
     const now = performance.now();
     this.state = {
       ...this.createInitialState(this.state.screenWidth, this.state.screenHeight),
@@ -224,11 +246,32 @@ export class GameEngine {
       }
     }
 
+    // Count a close dodge once, after an enemy leaves the near-collision band alive.
+    const collisionRadius = playerRadius + GAME.ENEMY_RADIUS;
+    for (const enemy of this.state.enemies) {
+      const distance = Math.hypot(
+        enemy.position.x - this.state.playerPosition.x,
+        enemy.position.y - this.state.playerPosition.y,
+      );
+      if (distance >= collisionRadius && distance < collisionRadius + 20)
+        this.nearEnemies.add(enemy.id);
+      else if (
+        distance >= collisionRadius + 20 &&
+        this.nearEnemies.has(enemy.id) &&
+        !this.dodgedEnemies.has(enemy.id)
+      ) {
+        this.dodgedEnemies.add(enemy.id);
+        this.runStats.close_dodges++;
+        this.emit('closeDodge', enemy.speedTier);
+      }
+    }
+
     // 2. Check booster collection
     const collectedBooster = this.checkBoosterCollection();
     if (collectedBooster) {
       this.applyBoosterEffect(collectedBooster, timestamp);
       this.state.boosters = this.state.boosters.filter((b) => b.id !== collectedBooster.id);
+      this.runStats.boosters_collected++;
       this.emit('boosterCollected', collectedBooster.type);
     }
 
@@ -237,6 +280,7 @@ export class GameEngine {
     if (collectedDebuff) {
       this.applyDebuffEffect(collectedDebuff, timestamp);
       this.state.debuffs = this.state.debuffs.filter((d) => d.id !== collectedDebuff.id);
+      this.runStats.debuffs_collected++;
       this.emit('debuffCollected', collectedDebuff.type);
     }
 
@@ -315,7 +359,11 @@ export class GameEngine {
       this.state.screenWidth,
       this.state.screenHeight,
     );
+    this.runStats.enemies_dodged += result.removedCount;
     this.state.enemies = result.enemies;
+    const liveIds = new Set(result.enemies.map((enemy) => enemy.id));
+    for (const id of this.nearEnemies) if (!liveIds.has(id)) this.nearEnemies.delete(id);
+    for (const id of this.dodgedEnemies) if (!liveIds.has(id)) this.dodgedEnemies.delete(id);
 
     // 7. Update score - points per enemy despawned, scaled by elapsed time and enemy count
     if (result.removedCount > 0) {

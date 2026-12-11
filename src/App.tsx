@@ -1,14 +1,24 @@
 import './i18n';
-import { NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { adManager } from './ads/adManager';
-import { initAnalytics, trackAppOpened } from './analytics';
+import {
+  initAnalytics,
+  setUserProperties,
+  trackAppBackgrounded,
+  trackAppForegrounded,
+  trackAppOpened,
+  trackFeatureFlagChanged,
+  trackScreen,
+  trackSettingChanged,
+  trackSoundtrackChanged,
+} from './analytics';
 import { audioManager } from './audio/audioManager';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
@@ -19,6 +29,8 @@ import { PlayScreen } from './screen/Play';
 import { SettingsScreen } from './screen/Settings';
 import { ShopScreen } from './screen/Shop';
 import { useAdStore } from './state/adStore';
+import { type FeatureFlags, useFeatureFlags } from './state/featureFlagStore';
+import { useHighscoreStore } from './state/highscoreStore';
 import { usePurchaseStore } from './state/purchaseStore';
 import { useSettingsStore } from './state/settingsStore';
 
@@ -34,6 +46,15 @@ type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
+  const navigationRef = useRef(createNavigationContainerRef<RootStackParamList>()).current;
+  const lastScreen = useRef<string | undefined>(undefined);
+  const onNavigationChange = () => {
+    const name = navigationRef.getCurrentRoute()?.name;
+    if (name && name !== lastScreen.current) {
+      void trackScreen(name);
+      lastScreen.current = name;
+    }
+  };
   const [fontsLoaded, fontError] = useFonts({
     HazardDisplay: require('../assets/fonts/BarlowCondensed-Bold.ttf'),
   });
@@ -49,6 +70,69 @@ export default function App() {
       });
     };
     setupAnalytics();
+  }, []);
+
+  useEffect(() => {
+    const syncProperties = () => {
+      const settings = useSettingsStore.getState();
+      const best = useHighscoreStore.getState().getBestScore();
+      void setUserProperties({
+        app_version: Constants.expoConfig?.version ?? '1.0.0',
+        platform: Platform.OS,
+        handedness: settings.handedness,
+        soundtrack: settings.soundtrack,
+        has_removed_ads: usePurchaseStore.getState().adsRemoved,
+        high_score_bucket:
+          best === 0 ? '0' : best < 100 ? '1_99' : best < 1000 ? '100_999' : '1000_plus',
+      });
+    };
+    const subscriptions = [
+      useSettingsStore.subscribe((state, previous) => {
+        syncProperties();
+        if (!useSettingsStore.persist.hasHydrated()) return;
+        const keys = [
+          'handedness',
+          'musicEnabled',
+          'soundtrack',
+          'sfxEnabled',
+          'hapticsEnabled',
+          'hasSeenTutorial',
+        ] as const;
+        for (const key of keys) {
+          if (state[key] === previous[key]) continue;
+          const values = { old_value: String(previous[key]), new_value: String(state[key]) };
+          trackSettingChanged({
+            setting: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            ...values,
+          });
+          if (key === 'soundtrack') trackSoundtrackChanged(values);
+        }
+      }),
+      usePurchaseStore.subscribe(syncProperties),
+      useHighscoreStore.subscribe(syncProperties),
+      useFeatureFlags.subscribe((state, previous) => {
+        if (!useFeatureFlags.persist.hasHydrated()) return;
+        for (const key of Object.keys(state) as (keyof FeatureFlags)[]) {
+          if (typeof state[key] === 'function' || state[key] === previous[key]) continue;
+          trackFeatureFlagChanged({
+            flag: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            old_value: previous[key],
+            new_value: state[key],
+          });
+        }
+      }),
+    ];
+    syncProperties();
+    let previous = AppState.currentState;
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'background' && previous !== 'background') trackAppBackgrounded();
+      if (state === 'active' && previous !== 'active') trackAppForegrounded();
+      previous = state;
+    });
+    return () => {
+      subscriptions.forEach((unsubscribe) => unsubscribe());
+      listener.remove();
+    };
   }, []);
 
   useEffect(() => {
@@ -114,7 +198,11 @@ export default function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer>
+      <NavigationContainer
+        ref={navigationRef}
+        onReady={onNavigationChange}
+        onStateChange={onNavigationChange}
+      >
         <StatusBar style="light" />
         <Stack.Navigator
           initialRouteName="MainMenu"
