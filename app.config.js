@@ -1,8 +1,9 @@
 const fs = require('node:fs');
+const path = require('node:path');
 const base = require('./app.json').expo;
 const playGamesAppId = process.env.EXPO_PUBLIC_PLAY_GAMES_APP_ID;
 
-const androidFirebase = '/Users/liorpollak/Web/apps/app-machine/google/evade/google-services.json';
+const androidFirebase = path.join(__dirname, base.android.googleServicesFile);
 const hasAndroidFirebase = fs.existsSync(androidFirebase);
 
 module.exports = {

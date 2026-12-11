@@ -1,6 +1,7 @@
 #import <React/RCTViewManager.h>
 #import <React/RCTView.h>
 #import <GameController/GameController.h>
+#include <math.h>
 
 @interface EvadeInputView : RCTView
 @property(nonatomic, copy) RCTDirectEventBlock onInput;

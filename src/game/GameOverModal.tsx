@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackShare } from '../analytics';
 import { COLORS } from '../const/colors';
@@ -44,42 +44,44 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           outline
         />
       )}
-      <SafeAreaView style={styles.content}>
-        <GlassButton
-          testID="results.menu"
-          title="×"
-          size="large"
-          accessibilityLabel={t('common.menu')}
-          onPress={onMenu}
-          disabled={busy}
-          variant="secondary"
-          style={styles.menu}
-        />
-        <View style={styles.score}>
-          <ChromeText testID="results.score" size={120}>
-            {String(score)}
-          </ChromeText>
-          <Text testID="results.best" style={styles.best}>
-            BEST {Math.max(bestScore, score)}
-          </Text>
-          {isNewBest && <Text style={styles.newBest}>New best</Text>}
-          {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
-        </View>
-        <View style={{ gap: 12 }}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.content}>
           <GlassButton
-            title="Share score"
+            testID="results.menu"
+            title="×"
+            size="large"
+            accessibilityLabel={t('common.menu')}
+            onPress={onMenu}
             disabled={busy}
             variant="secondary"
-            onPress={() => {
-              void Share.share({ message: `I scored ${score} in Evade.` })
-                .then((result) => {
-                  if (result.action === Share.sharedAction) trackShare('share_sheet', 'score');
-                })
-                .catch(console.warn);
-            }}
+            style={styles.menu}
           />
-          <GlassButton title={t('common.retry')} onPress={onRetry} disabled={busy} size="large" />
-        </View>
+          <View style={styles.score}>
+            <ChromeText testID="results.score" size={120}>
+              {String(score)}
+            </ChromeText>
+            <Text testID="results.best" style={styles.best}>
+              Best {Math.max(bestScore, score)}
+            </Text>
+            {isNewBest && <Text style={styles.newBest}>New best</Text>}
+            {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
+          </View>
+          <View style={{ gap: 12 }}>
+            <GlassButton
+              title="Share score"
+              disabled={busy}
+              variant="secondary"
+              onPress={() => {
+                void Share.share({ message: `I scored ${score} in Evade.` })
+                  .then((result) => {
+                    if (result.action === Share.sharedAction) trackShare('share_sheet', 'score');
+                  })
+                  .catch(console.warn);
+              }}
+            />
+            <GlassButton title={t('common.retry')} onPress={onRetry} disabled={busy} size="large" />
+          </View>
+        </ScrollView>
       </SafeAreaView>
     </View>
   );
@@ -87,7 +89,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: COLORS.pauseOverlay },
   content: {
-    flex: 1,
+    flexGrow: 1,
     padding: 12,
     justifyContent: 'space-between',
     width: '100%',

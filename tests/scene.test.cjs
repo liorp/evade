@@ -31,6 +31,13 @@ test('scene adoption preserves Firebase startup, creates a scene window and is r
   assert.ok(output.includes('\n#endif'));
   assert.equal(output.includes('didFinishLaunchingWithOptions#endif'), false);
   assert.ok(output.includes('UIWindow(windowScene: windowScene)'));
+  const sceneURL =
+    'launchOptions: connectionOptions.urlContexts.first.map { [UIApplication.LaunchOptionsKey.url: $0.url] })';
+  assert.ok(output.includes(sceneURL));
+  const previous = {
+    modResults: { language: 'swift', contents: output.replace(sceneURL, 'launchOptions: nil)') },
+  };
+  assert.equal(callbacks.delegate(previous).modResults.contents, output);
   assert.equal(output.split('class SceneDelegate')[0].includes('factory.startReactNative('), false);
   assert.equal((output.match(/factory.startReactNative\(/g) ?? []).length, 1);
   assert.equal(callbacks.delegate(input).modResults.contents, output);

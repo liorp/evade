@@ -81,3 +81,13 @@ test('account deletion removes every known Evade record in batches', async () =>
   assert.equal(s.cloud.size, 0);
   assert.equal(s.calls.filter((c) => c === 'delete-batch').length, 4);
 });
+
+test('deletion preserves the local balance when legacy receipt history is unresolved', async () => {
+  const s = setup([entry('tx:purchase:legacy', 0, '{"amount":100,"grant":"legacy"}')]);
+  await s.store.waitForCommerce();
+  s.store.useCommerceStore.getState().addShards(80, 'score');
+  s.store.useCommerceStore.setState({ legacyGrants: ['legacy'] });
+  await s.deleteRemoteData('uid-a');
+  assert.equal(s.store.useCommerceStore.getState().balance, 80);
+  assert.equal(s.cloud.size, 0);
+});

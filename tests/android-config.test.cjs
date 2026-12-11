@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
@@ -58,9 +59,12 @@ test('Android Firebase config is optional and iOS plugin remains configured', ()
     const module = { exports: {} };
     vm.runInNewContext(source, {
       module,
+      __dirname: path.resolve(__dirname, '..'),
       process: { env: {} },
-      require: (name) =>
-        name === 'node:fs' ? { existsSync: () => present } : require('../app.json'),
+      require: (name) => {
+        if (name === 'node:fs') return { existsSync: () => present };
+        return name === './app.json' ? require('../app.json') : require(name);
+      },
     });
     assert.equal(Boolean(module.exports.android.googleServicesFile), present);
     assert.ok(module.exports.plugins.includes('./plugins/withOptionalFirebase'));

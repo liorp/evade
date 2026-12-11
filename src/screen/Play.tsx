@@ -110,7 +110,17 @@ export const PlayScreen: React.FC<PlayScreenProps> = (props) => {
       handleDeclineContinue={view.handleDeclineContinue}
       score={view.score}
       bestScore={view.bestScore}
-      fatalHazard={view.fatalHazard}
+      fatalHazard={
+        view.fatalHazard?.collisionPosition
+          ? {
+              ...view.fatalHazard,
+              collisionPosition: {
+                x: view.fatalHazard.collisionPosition.x + view.screenSize.x,
+                y: view.fatalHazard.collisionPosition.y + view.screenSize.y,
+              },
+            }
+          : view.fatalHazard
+      }
       passedBest={view.passedBest}
       shardsEarned={view.shardsEarned}
       handleRetry={view.handleRetry}
@@ -447,7 +457,7 @@ function useGamePresentationState() {
   const [boosters, setBoosters] = useState<BoosterType[]>([]);
   const [debuffs, setDebuffs] = useState<DebuffType[]>([]);
   const [activeEffects, setActiveEffects] = useState<ActiveEffects>(EMPTY_EFFECTS);
-  const [screenSize, setScreenSize] = useState({ width: 360, height: 640 });
+  const [screenSize, setScreenSize] = useState({ width: 360, height: 640, x: 0, y: 0 });
   const [currentTime, setCurrentTime] = useState(performance.now());
   const [passedBest, setPassedBest] = useState(false);
   const [shardsEarned, setShardsEarned] = useState(0);
@@ -737,7 +747,7 @@ function PlayScoreContainer({
   gamePresentationState: GamePresentationState;
 }) {
   return (
-    <SafeAreaView style={styles.scoreContainer}>
+    <View style={styles.scoreContainer}>
       <ChromeText size={28}>{runState.score.toString()}</ChromeText>
       {runState.bestScore > 0 && runState.hasStarted && !runState.isGameOver && (
         <Text
@@ -765,7 +775,7 @@ function PlayScoreContainer({
           </View>
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -813,9 +823,12 @@ function PlayContainer({
         <GestureHandlerRootView
           onLayout={({ nativeEvent: { layout } }) =>
             setScreenSize((previous) =>
-              previous.width === layout.width && previous.height === layout.height
+              previous.width === layout.width &&
+              previous.height === layout.height &&
+              previous.x === layout.x &&
+              previous.y === layout.y
                 ? previous
-                : { width: layout.width, height: layout.height },
+                : layout,
             )
           }
           style={{

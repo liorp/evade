@@ -95,9 +95,11 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
               <Text style={styles.colorLabel}>{t('instructions.fast')}</Text>
             </View>
 
-            <Text style={[styles.text, { marginTop: 16, marginBottom: 12 }]}>
-              {t('instructions.colorShowsLifetime')}
-            </Text>
+            <HelpButton
+              topic="Enemy lifetime"
+              text={t('instructions.colorShowsLifetime')}
+              testID="instructions.help.lifetime"
+            />
             <View style={styles.colorRow}>
               <View style={[styles.colorSwatch, { backgroundColor: getTTLColor(1, enemyColor) }]} />
               <Text style={styles.colorLabel}>{t('instructions.new')}</Text>
@@ -110,57 +112,7 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
             </View>
           </View>
 
-          {/* Boosters */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('instructions.boosters')}</Text>
-            <HelpButton
-              topic={t('instructions.boosters')}
-              text={t('instructions.boostersText')}
-              testID="instructions.help.boostersText"
-            />
-            <View style={styles.boosterRow}>
-              <View style={styles.boosterIcon}>
-                <View style={styles.plusH} />
-                <View style={styles.plusV} />
-              </View>
-              <Text style={styles.boosterText}>{t('instructions.bonusPoints')}</Text>
-            </View>
-            <View style={styles.boosterRow}>
-              <View style={styles.boosterIcon}>
-                <View style={styles.shieldOuter}>
-                  <View style={styles.shieldInner} />
-                </View>
-              </View>
-              <Text style={styles.boosterText}>{t('instructions.shield')}</Text>
-            </View>
-            <View style={styles.boosterRow}>
-              <View style={styles.boosterIcon}>
-                <Text style={styles.multiplierIcon}>x3</Text>
-              </View>
-              <Text style={styles.boosterText}>{t('instructions.multiplier')}</Text>
-            </View>
-          </View>
-
-          {/* Debuffs */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('instructions.debuffs')}</Text>
-            <HelpButton
-              topic={t('instructions.debuffs')}
-              text={t('instructions.debuffsText')}
-              testID="instructions.help.debuffsText"
-            />
-            <View style={styles.boosterRow}>
-              <View style={styles.debuffIcon}>
-                <View style={styles.expandIcon}>
-                  <View style={[styles.expandArrow, styles.expandArrowUp]} />
-                  <View style={[styles.expandArrow, styles.expandArrowDown]} />
-                  <View style={[styles.expandArrow, styles.expandArrowLeft]} />
-                  <View style={[styles.expandArrow, styles.expandArrowRight]} />
-                </View>
-              </View>
-              <Text style={styles.boosterText}>{t('instructions.enlarge')}</Text>
-            </View>
-          </View>
+          <InstructionItems t={t} />
 
           {/* Tips */}
           <View style={styles.section}>
@@ -285,7 +237,6 @@ const styles = StyleSheet.create({
   colorLabel: {
     fontSize: 14,
     color: COLORS.text,
-    marginRight: 12,
   },
   // Booster icons
   boosterRow: {
@@ -298,7 +249,6 @@ const styles = StyleSheet.create({
     height: 32,
     backgroundColor: '#44ff44',
     borderRadius: 0,
-    marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -353,7 +303,6 @@ const styles = StyleSheet.create({
     height: 32,
     backgroundColor: '#ff4444',
     borderRadius: 0,
-    marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -395,3 +344,76 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 });
+
+function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) {
+  return (
+    <>
+      {/* Boosters */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t('instructions.boosters')}</Text>
+        <HelpButton
+          topic={t('instructions.boosters')}
+          text={t('instructions.boostersText')}
+          testID="instructions.help.boostersText"
+        />
+        <View style={styles.boosterRow}>
+          <View style={styles.boosterIcon}>
+            <View style={styles.plusH} />
+            <View style={styles.plusV} />
+          </View>
+          <Text style={styles.boosterText}>{t('instructions.bonusPoints')}</Text>
+        </View>
+        <View style={styles.boosterRow}>
+          <View style={styles.boosterIcon}>
+            <View style={styles.shieldOuter}>
+              <View style={styles.shieldInner} />
+            </View>
+          </View>
+          <Text style={styles.boosterText}>{t('instructions.shieldLabel')}</Text>
+          <HelpButton
+            topic={t('instructions.shieldLabel')}
+            text={t('instructions.shield')}
+            testID="instructions.help.shield"
+          />
+        </View>
+        <View style={styles.boosterRow}>
+          <View style={styles.boosterIcon}>
+            <Text style={styles.multiplierIcon}>x3</Text>
+          </View>
+          <Text style={styles.boosterText}>{t('instructions.multiplierLabel')}</Text>
+          <HelpButton
+            topic={t('instructions.multiplierLabel')}
+            text={t('instructions.multiplier')}
+            testID="instructions.help.multiplier"
+          />
+        </View>
+      </View>
+
+      {/* Debuffs */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t('instructions.debuffs')}</Text>
+        <HelpButton
+          topic={t('instructions.debuffs')}
+          text={t('instructions.debuffsText')}
+          testID="instructions.help.debuffsText"
+        />
+        <View style={styles.boosterRow}>
+          <View style={styles.debuffIcon}>
+            <View style={styles.expandIcon}>
+              <View style={[styles.expandArrow, styles.expandArrowUp]} />
+              <View style={[styles.expandArrow, styles.expandArrowDown]} />
+              <View style={[styles.expandArrow, styles.expandArrowLeft]} />
+              <View style={[styles.expandArrow, styles.expandArrowRight]} />
+            </View>
+          </View>
+          <Text style={styles.boosterText}>{t('instructions.enlargeLabel')}</Text>
+          <HelpButton
+            topic={t('instructions.enlargeLabel')}
+            text={t('instructions.enlarge')}
+            testID="instructions.help.enlarge"
+          />
+        </View>
+      </View>
+    </>
+  );
+}

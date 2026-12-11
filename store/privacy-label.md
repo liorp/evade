@@ -13,7 +13,7 @@ App Store Connect answers for these SDKs (collected off-device):
 | Usage Data: Product Interaction, Advertising Data | Analytics, app functionality, third-party advertising | Yes (installation-scoped identifiers) | Yes |
 | Diagnostics: Crash Data, Performance Data, Other Diagnostic Data | Analytics, app functionality, third-party advertising | No | No |
 | Location: Coarse Location (IP-derived by advertising SDK) | Third-party advertising, analytics | Yes (SDK/device identifiers) | Yes |
-| Purchases: Purchase History | Analytics, app functionality | Yes when signed in | No |
+| Purchases: Purchase History | Analytics, app functionality | Yes | No |
 | Contact Info: Email Address, Name | App functionality | Yes | No |
 | User Content: Gameplay Content | App functionality | Yes | No |
 

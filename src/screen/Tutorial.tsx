@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.chromeGold,
   },
   body: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 24,

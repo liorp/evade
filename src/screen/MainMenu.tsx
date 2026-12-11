@@ -37,7 +37,7 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
     <View style={styles.container}>
       <SynthwaveBackground showHazards />
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={[styles.content, wide && styles.wide]}>
+        <ScrollView contentContainerStyle={styles.content}>
           <View style={[styles.menu, { maxWidth: wide ? 1040 : 560 }, wide && styles.wide]}>
             <View style={styles.header}>
               <ChromeText size={64}>{t('appTitle')}</ChromeText>

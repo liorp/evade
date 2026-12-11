@@ -37,7 +37,7 @@ const sceneDelegateClass = `class SceneDelegate: UIResponder, UIWindowSceneDeleg
     factory.startReactNative(
       withModuleName: "main",
       in: nextWindow,
-      launchOptions: nil)
+      launchOptions: connectionOptions.urlContexts.first.map { [UIApplication.LaunchOptionsKey.url: $0.url] })
 
     if !connectionOptions.urlContexts.isEmpty {
       self.scene(scene, openURLContexts: connectionOptions.urlContexts)
@@ -87,7 +87,10 @@ function addInfoPlistSceneManifest(config) {
 
 function patchAppDelegate(contents) {
   if (contents.includes('class SceneDelegate: UIResponder, UIWindowSceneDelegate')) {
-    return contents;
+    return contents.replace(
+      'launchOptions: nil)',
+      'launchOptions: connectionOptions.urlContexts.first.map { [UIApplication.LaunchOptionsKey.url: $0.url] })',
+    );
   }
 
   let nextContents = contents;

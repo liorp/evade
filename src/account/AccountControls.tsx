@@ -25,7 +25,7 @@ export function AccountControls() {
         <HelpButton
           topic="Account"
           testID="settings.help.account"
-          text="Sign in to keep your data on all your devices. Your diamonds, cosmetics, scores and settings sync. Add Google sign-in on your iPhone to use the same account on Android. Deleting your account keeps data on this device."
+          text="Sign in to keep your data on all your devices. Your diamonds, cosmetics, scores and settings sync. Add Google sign-in on your iPhone to use the same account on Android. Deleting your account keeps data on this device. Delete Apple-linked accounts on an iPhone."
         />
       </View>
       {account.uid ? (
