@@ -145,7 +145,8 @@
           "iosUrlScheme": "com.googleusercontent.apps.1059851270990-tnhrh1b15rm74qaubkjj9pp71amsm1dm"
         }
       ],
-      "./plugins/withGameInput"
+      "./plugins/withGameInput",
+      "./plugins/withQuickActions"
     ],
     "updates": {
       "enabled": false

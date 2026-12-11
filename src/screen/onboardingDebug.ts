@@ -81,7 +81,8 @@ export function readDebugEventLog(
         }
         return JSON.stringify(record);
       })();
-      const params = isRecord(record.params) ? record.params : undefined;
+      const rawParams = record.props ?? record.params;
+      const params = isRecord(rawParams) ? rawParams : undefined;
       const timestamp =
         typeof record.timestamp === 'number' || typeof record.timestamp === 'string'
           ? record.timestamp

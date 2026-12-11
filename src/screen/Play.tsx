@@ -48,10 +48,12 @@ import { useAdStore } from '../state/adStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useFeatureFlags } from '../state/featureFlagStore';
 import { useHighscoreStore } from '../state/highscoreStore';
+import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { calculateShardsFromScore, useShardStore } from '../state/shardStore';
 import { ChromeText } from '../ui';
 import { usePaywall } from '../ui/Paywall';
+import { useTrackingExplanation } from '../ui/TrackingExplanation';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -103,6 +105,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = (props) => {
       gameAreaContent={view.gameAreaContent}
       hasStarted={view.hasStarted}
       isGameOver={view.isGameOver}
+      settlingRun={view.settlingRun}
       t={view.t}
       showContinueModal={view.showContinueModal}
       canUseContinue={view.canUseContinue}
@@ -344,6 +347,13 @@ function useRunCompletion(run: RunState, game: GamePresentationState) {
       await adManager.showInterstitial('game_over', run.markAdShown);
     await showPostRunPrompt();
     run.setSettlingRun(false);
+    if (
+      !useSettingsStore.getState().trackingExplained &&
+      !usePurchaseStore.getState().adsRemoved &&
+      !isUITest()
+    ) {
+      useTrackingExplanation.getState().open();
+    }
   };
 }
 function recordFinishedRun(engine: GameEngine, run: RunState, game: GamePresentationState) {
@@ -785,6 +795,7 @@ function PlayContainer({
   gameAreaContent,
   hasStarted,
   isGameOver,
+  settlingRun,
   t,
   showContinueModal,
   canUseContinue,
@@ -804,6 +815,7 @@ function PlayContainer({
   | 'gameAreaContent'
   | 'hasStarted'
   | 'isGameOver'
+  | 'settlingRun'
   | 't'
   | 'showContinueModal'
   | 'canUseContinue'
@@ -862,6 +874,7 @@ function PlayContainer({
 
       <GameOverModal
         visible={isGameOver && !showContinueModal}
+        busy={settlingRun}
         score={score}
         bestScore={bestScore}
         fatalHazard={fatalHazard}

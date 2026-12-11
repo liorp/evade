@@ -28,7 +28,6 @@ interface PurchaseGrant {
 }
 interface CommerceData {
   records: SyncRecord[];
-  legacyGrants: string[];
   balance: number;
   totalEarned: number;
   totalSpent: number;
@@ -50,17 +49,16 @@ interface CommerceState extends CommerceData {
   applyPurchaseGrant: (grant: PurchaseGrant) => Promise<number>;
 }
 const KEY = 'evade-commerce';
-const legacyCategories = {
-  playerColor: 'ownedColors',
-  playerShape: 'ownedShapes',
-  playerTrail: 'ownedTrails',
-  playerGlow: 'ownedGlows',
-  enemyTheme: 'ownedEnemyThemes',
-  backgroundTheme: 'ownedBackgroundThemes',
-} as const;
+const CATEGORIES: CosmeticCategory[] = [
+  'playerColor',
+  'playerShape',
+  'playerTrail',
+  'playerGlow',
+  'enemyTheme',
+  'backgroundTheme',
+];
 const initial = (): CommerceData => ({
   records: [],
-  legacyGrants: [],
   balance: 0,
   totalEarned: 0,
   totalSpent: 0,
@@ -86,43 +84,9 @@ const initial = (): CommerceData => ({
 });
 let writes: Promise<void> = Promise.resolve();
 let hydrationError: unknown;
-const parseLegacy = (raw: string | null) => (raw ? JSON.parse(raw).state : {});
 const storage = createJSONStorage<CommerceData>(() => ({
   async getItem(key) {
-    const current = await AsyncStorage.getItem(key);
-    if (current) {
-      const snapshot = JSON.parse(current);
-      delete snapshot.state.wallet;
-      migrateLedger(snapshot.state);
-      return JSON.stringify(snapshot);
-    }
-    const [shards, cosmetics] = await Promise.all(
-      ['evade-shards', 'evade-cosmetics'].map(async (old) =>
-        parseLegacy(await AsyncStorage.getItem(old)),
-      ),
-    );
-    const defaults = initial();
-    const owned = { ...defaults.owned };
-    for (const category of Object.keys(legacyCategories).filter(
-      (key): key is CosmeticCategory => key in legacyCategories,
-    )) {
-      const previous = cosmetics?.[legacyCategories[category]];
-      if (Array.isArray(previous))
-        owned[category] = [
-          ...new Set([
-            ...owned[category],
-            ...previous.filter((id: unknown) => typeof id === 'string'),
-          ]),
-        ];
-    }
-    const state = {
-      ...defaults,
-      ...shards,
-      owned,
-      equipped: { ...defaults.equipped, ...cosmetics?.equipped },
-    };
-    migrateLedger(state, true);
-    return JSON.stringify({ state, version: 0 });
+    return AsyncStorage.getItem(key);
   },
   setItem(key, value) {
     // One ordered whole-snapshot write keeps balance, receipts and unlocks together.
@@ -231,22 +195,17 @@ function grantActions(
         !validAmount(grant.shards)
       )
         throw new Error('Invalid purchase grant');
-      const pending = get().legacyGrants.includes(grant.id);
       const duplicate = get().processedGrants.includes(grant.id);
       const previous = get().balance;
-      const credit = !duplicate && !pending ? grant.shards : 0;
+      const credit = duplicate ? 0 : grant.shards;
       set((state) => {
-        const additions =
-          duplicate && !pending
-            ? []
-            : [transaction(`tx:purchase:${grant.id}`, grant.shards, 'purchase', grant.id)];
-        if (pending)
-          additions.push(transaction(`tx:${uniqueId()}`, -grant.shards, 'legacy-purchase-offset'));
+        const additions = duplicate
+          ? []
+          : [transaction(`tx:purchase:${grant.id}`, grant.shards, 'purchase', grant.id)];
         const records = merge(state.records, additions).merged;
         return {
           records,
           ...ledgerTotals(records),
-          legacyGrants: state.legacyGrants.filter((id) => id !== grant.id),
         };
       });
       await flushCommerce();
@@ -271,30 +230,13 @@ function withTransaction(state: CommerceData, entry: SyncRecord) {
   return {
     records,
     ...ledgerTotals(records),
-    processedGrants: [
-      ...new Set([...state.legacyGrants, ...ledgerTotals(records).processedGrants]),
-    ],
   };
-}
-function migrateLedger(state: CommerceData, legacy = false) {
-  if (!legacy && state.records) return;
-  state.records = [transaction(`tx:${uniqueId()}`, state.balance, 'legacy')];
-  state.legacyGrants = [...(state.processedGrants ?? [])];
-  for (const category of Object.keys(legacyCategories).filter(
-    (key): key is CosmeticCategory => key in legacyCategories,
-  )) {
-    for (const id of state.owned[category])
-      state.records.push(record(`owned:${category}:${id}`, true, 0));
-    state.records.push(record(`equipped:${category}`, state.equipped[category], 0));
-  }
 }
 function restoreCosmetics(records: SyncRecord[]) {
   const defaults = initial();
   const owned = { ...defaults.owned };
   const equipped = { ...defaults.equipped };
-  for (const category of Object.keys(legacyCategories).filter(
-    (key): key is CosmeticCategory => key in legacyCategories,
-  )) {
+  for (const category of CATEGORIES) {
     owned[category] = [
       ...new Set([
         ...owned[category],

@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.chromeGold,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: COLORS.textPrimary, fontFamily: 'HazardDisplay', fontSize: 32 },
+  title: { color: COLORS.textPrimary, fontFamily: 'HazardDisplay', fontSize: 32, flexShrink: 1 },
   currentBalance: { color: COLORS.chromeGold, fontFamily: 'HazardDisplay', fontSize: 56 },
   rows: { gap: 8 },
   row: { borderWidth: 1, borderColor: COLORS.gridLines, minHeight: 48 },

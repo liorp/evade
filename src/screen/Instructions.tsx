@@ -225,6 +225,7 @@ const styles = StyleSheet.create({
   // Color swatches
   colorRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,

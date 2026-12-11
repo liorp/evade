@@ -16,6 +16,7 @@ import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui';
+import { AboutSection } from '../ui/AboutSection';
 import { HelpButton } from '../ui/HelpButton';
 import { usePaywall } from '../ui/Paywall';
 import { advanceDebugUnlockTaps, canAccessDebug } from './onboardingDebug';
@@ -67,6 +68,8 @@ function useSettingsScreen({ navigation }: SettingsProps) {
     handleSfxChange: settingsStore.setSfxEnabled,
     hapticsEnabled: settingsStore.hapticsEnabled,
     handleHapticsChange: settingsStore.setHapticsEnabled,
+    shakeFeedbackEnabled: settingsStore.shakeFeedbackEnabled,
+    handleShakeFeedbackChange: settingsStore.setShakeFeedbackEnabled,
     handedness: settingsStore.handedness,
     handleHandednessChange: settingsStore.setHandedness,
     adsRemoved,
@@ -169,15 +172,15 @@ export const SettingsScreen: React.FC<SettingsProps> = (props) => {
             </Pressable>
           )}
 
-          <Pressable
-            onPress={view.handleVersionPress}
-            style={styles.versionFooter}
-            accessibilityRole="text"
-          >
-            <Text style={styles.versionText}>
-              {view.t('settings.version', { version: view.appVersion })}
-            </Text>
-          </Pressable>
+          <View style={styles.settingRow}>
+            <Text style={styles.settingLabel}>Shake to send feedback</Text>
+            <NeonToggle
+              value={view.shakeFeedbackEnabled}
+              onValueChange={view.handleShakeFeedbackChange}
+            />
+          </View>
+
+          <AboutSection onVersionPress={view.handleVersionPress} />
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -206,7 +209,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerSpacer: {
-    width: 80,
+    width: 44,
   },
   content: {
     flex: 1,
@@ -246,6 +249,9 @@ const styles = StyleSheet.create({
     borderBottomColor: '#343431',
   },
   settingLabel: {
+    flex: 1,
+    flexShrink: 1,
+    paddingRight: 12,
     fontSize: 16,
     color: COLORS.text,
   },
@@ -505,10 +511,10 @@ function SettingsAdPrivacy({ view }: { view: ReturnType<typeof useSettingsScreen
           onPress={() =>
             void adManager
               .showPrivacyOptions()
-              .catch((error: unknown) =>
+              .catch(() =>
                 Alert.alert(
                   'Privacy options unavailable',
-                  error instanceof Error ? error.message : 'Please try again later.',
+                  'Could not open privacy choices. Try again later.',
                 ),
               )
           }

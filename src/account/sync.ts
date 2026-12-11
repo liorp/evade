@@ -28,10 +28,6 @@ export function startSync(uid: string, report: (message: string | null) => void)
   };
   async function sync() {
     if (stopped) return;
-    if (useCommerceStore.getState().legacyGrants.length) {
-      report('Purchase history is incomplete. Restore purchases before syncing.');
-      return;
-    }
     const snapshot: FirebaseFirestoreTypes.QuerySnapshot = await getDocsFromServer(records);
     if (stopped) return;
     const result = merge(

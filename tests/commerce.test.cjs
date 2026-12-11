@@ -5,25 +5,6 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 const { setup } = require('./fixtures/commerce.cjs');
-test('migrates existing earned shards and cosmetics into one durable snapshot', async () => {
-  const s = setup(
-    new Map([
-      ['evade-shards', JSON.stringify({ state: { balance: 57, totalEarned: 80, totalSpent: 23 } })],
-      [
-        'evade-cosmetics',
-        JSON.stringify({
-          state: { ownedColors: ['green', 'cyan'], equipped: { playerColor: 'cyan' } },
-        }),
-      ],
-    ]),
-  );
-  await s.waitForCommerce();
-  assert.equal(s.useCommerceStore.getState().balance, 57);
-  assert.equal(s.useCommerceStore.getState().isOwned('playerColor', 'cyan'), true);
-  const persisted = JSON.parse(s.saved.get('evade-commerce')).state;
-  assert.equal(persisted.balance, 57);
-  assert.ok(persisted.owned.playerColor.includes('cyan'));
-});
 test('duplicate concurrent grants and earned shards persist once with serialized writes', async () => {
   const s = setup();
   await s.waitForCommerce();
@@ -77,21 +58,7 @@ test('cosmetic debit, ownership and equipment commit in the same snapshot', asyn
   assert.equal(s.useCommerceStore.getState().reset, undefined);
 });
 
-test('RevenueCat upgrade preserves progress and drops the retired wallet token', async () => {
-  const first = setup();
-  await first.waitForCommerce();
-  first.useCommerceStore.getState().addShards(63, 'score');
-  await first.flushCommerce();
-  const snapshot = JSON.parse(first.saved.get('evade-commerce'));
-  snapshot.state.wallet = { id: 'retired', token: 'retired-secret' };
-  const saved = new Map([['evade-commerce', JSON.stringify(snapshot)]]);
-  const next = setup(saved);
-  await next.waitForCommerce();
-  assert.equal(next.useCommerceStore.getState().balance, 63);
-  assert.equal(JSON.parse(next.saved.get('evade-commerce')).state.wallet, undefined);
-});
-
-test('1.2 ledger merge preserves independent earns and spends and deduplicates purchase receipts', async () => {
+test('ledger merge preserves independent earns and spends and deduplicates purchase receipts', async () => {
   const a = setup(),
     b = setup();
   await Promise.all([a.waitForCommerce(), b.waitForCommerce()]);
@@ -107,32 +74,6 @@ test('1.2 ledger merge preserves independent earns and spends and deduplicates p
   await next.waitForCommerce();
   await next.useCommerceStore.getState().applyPurchaseGrant({ id: 'same-payment', shards: 100 });
   assert.equal(next.useCommerceStore.getState().balance, 116);
-});
-test('1.1 upgrade resolves old receipts without changing balance, then deduplicates across devices', async () => {
-  const template = setup();
-  await template.waitForCommerce();
-  template.useCommerceStore.getState().addShards(80, 'score');
-  await template.flushCommerce();
-  const data = JSON.parse(template.saved.get('evade-commerce'));
-  delete data.state.records;
-  delete data.state.legacyGrants;
-  data.state.processedGrants = ['legacy-payment'];
-  const saved = new Map([['evade-commerce', JSON.stringify(data)]]);
-  const a = setup(saved),
-    b = setup(saved);
-  await Promise.all([a.waitForCommerce(), b.waitForCommerce()]);
-  assert.deepEqual(a.useCommerceStore.getState().legacyGrants, ['legacy-payment']);
-  for (const s of [a, b]) {
-    assert.equal(
-      await s.useCommerceStore.getState().applyPurchaseGrant({ id: 'legacy-payment', shards: 100 }),
-      0,
-    );
-    assert.equal(s.useCommerceStore.getState().balance, 80);
-  }
-  a.useCommerceStore.getState().mergeRecords(b.useCommerceStore.getState().records);
-  // Each device had already spent 20. The shared 100 purchase appears once.
-  assert.equal(a.useCommerceStore.getState().balance, 60);
-  assert.equal(a.useCommerceStore.getState().legacyGrants.length, 0);
 });
 
 test('newer cosmetic tombstone removes the unlock and resets equipment without changing shards', async () => {

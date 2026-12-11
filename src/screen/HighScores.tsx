@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   headerSpacer: {
-    width: 100,
+    width: 44,
   },
   content: {
     flex: 1,
@@ -185,13 +185,14 @@ const styles = StyleSheet.create({
   },
   firstPlaceRow: {},
   rankColumn: {
-    width: 60,
+    minWidth: 44,
+    flexShrink: 0,
   },
   scoreColumn: {
     flex: 1,
   },
   dateColumn: {
-    width: 140,
+    flexShrink: 1,
     textAlign: 'right',
   },
   rankText: {

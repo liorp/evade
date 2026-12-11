@@ -64,32 +64,11 @@ test('stopping sync waits for the pending read and never applies or uploads its 
   assert.equal(s.store.useCommerceStore.getState().balance, 0);
   assert.ok(!s.calls.includes('write-record'));
 });
-test('incomplete legacy receipts pause cloud sync and preserve the save', async () => {
-  const s = setup();
-  await s.store.waitForCommerce();
-  s.store.useCommerceStore.setState({ legacyGrants: ['unresolved-receipt'] });
-  const errors = [],
-    sync = s.startSync('uid-a', (e) => errors.push(e));
-  await s.pump();
-  assert.match(errors.at(-1), /Restore purchases/);
-  assert.ok(!s.calls.includes('read-server'));
-  await sync.stop();
-});
 test('account deletion removes every known Evade record in batches', async () => {
   const s = setup(Array.from({ length: 801 }, (_, i) => entry(String(i), 1, '{}')));
   await s.deleteRemoteData('uid-a');
   assert.equal(s.cloud.size, 0);
   assert.equal(s.calls.filter((c) => c === 'delete-batch').length, 4);
-});
-
-test('deletion preserves the local balance when legacy receipt history is unresolved', async () => {
-  const s = setup([entry('tx:purchase:legacy', 0, '{"amount":100,"grant":"legacy"}')]);
-  await s.store.waitForCommerce();
-  s.store.useCommerceStore.getState().addShards(80, 'score');
-  s.store.useCommerceStore.setState({ legacyGrants: ['legacy'] });
-  await s.deleteRemoteData('uid-a');
-  assert.equal(s.store.useCommerceStore.getState().balance, 80);
-  assert.equal(s.cloud.size, 0);
 });
 
 test('account deletion ignores unreadable remote ledger contents and keeps local progress', async () => {

@@ -1,5 +1,9 @@
 import './i18n';
-import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  DarkTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
@@ -38,6 +42,8 @@ import { useHighscoreStore } from './state/highscoreStore';
 import { usePurchaseStore } from './state/purchaseStore';
 import { useSettingsStore } from './state/settingsStore';
 import { Paywall } from './ui/Paywall';
+import { ShakeFeedbackModal } from './ui/ShakeFeedback';
+import { TrackingExplanationModal } from './ui/TrackingExplanation';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -125,6 +131,23 @@ function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 
   );
 }
 
+const DARK_NAV_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme?.colors,
+    background: COLORS.backgroundDeep,
+    card: COLORS.backgroundDeep,
+  },
+};
+
+const LINKING = {
+  prefixes: ['evade://'],
+  config: {
+    initialRouteName: 'MainMenu' as const,
+    screens: { Settings: 'settings/account', Play: 'play' },
+  },
+};
+
 export default function App() {
   useEffect(() => {
     let disposed = false;
@@ -168,12 +191,10 @@ export default function App() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.backgroundDeep }}>
       <NavigationContainer
-        linking={{
-          prefixes: ['evade://'],
-          config: { initialRouteName: 'MainMenu', screens: { Settings: 'settings/account' } },
-        }}
+        theme={DARK_NAV_THEME}
+        linking={LINKING}
         ref={navigationRef}
         onReady={onNavigationChange}
         onStateChange={onNavigationChange}
@@ -181,6 +202,8 @@ export default function App() {
         <StatusBar style="light" />
         <AppNavigator />
         <Paywall />
+        <ShakeFeedbackModal />
+        <TrackingExplanationModal />
       </NavigationContainer>
     </GestureHandlerRootView>
   );
@@ -237,7 +260,8 @@ function useStoreStartup() {
       await iapManager.initialize();
       if (disposed) return;
       adManager.setAdsRemoved(usePurchaseStore.getState().adsRemoved);
-      if (iapManager.entitlementLookupCompleted()) await adManager.initialize();
+      if (iapManager.entitlementLookupCompleted() && useSettingsStore.getState().trackingExplained)
+        await adManager.initialize();
     };
     void initialize().catch((error: unknown) =>
       console.warn('Store/ad initialization failed:', error),

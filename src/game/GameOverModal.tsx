@@ -99,7 +99,8 @@ const styles = StyleSheet.create({
   menu: {
     width: 44,
     minHeight: 44,
-    padding: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
     alignSelf: 'flex-start',
     backgroundColor: COLORS.backgroundDeep,
   },

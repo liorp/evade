@@ -1,10 +1,12 @@
-import { Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
 import { getRemoteFlags } from '../config/flags';
 import { COLORS } from '../const/colors';
 import { GlassButton } from '../ui/GlassButton';
 import { HelpButton } from '../ui/HelpButton';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { deleteAccount, retrySync, signIn, signOutAccount, useAccount } from './account';
+
+const APPLE_SIGN_IN_ENABLED = false;
 
 export function AccountControls() {
   const account = useAccount();
@@ -37,7 +39,9 @@ export function AccountControls() {
       ) : (
         <>
           <Text style={{ color: COLORS.textMuted }}>Keep your data across devices</Text>
-          {Platform.OS === 'ios' && <AppleSignInButton disabled={account.busy} />}
+          {APPLE_SIGN_IN_ENABLED && Platform.OS === 'ios' && (
+            <AppleSignInButton disabled={account.busy} />
+          )}
           <GlassButton
             title="Sign in with Google"
             testID="settings.account.google"
@@ -46,14 +50,22 @@ export function AccountControls() {
           />
         </>
       )}
+      {(account.status === 'SigningIn' || account.status === 'Deleting') && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <ActivityIndicator size="small" color={COLORS.chromeGold} />
+          <Text style={{ color: COLORS.textMuted }}>
+            {account.status === 'Deleting' ? 'Deleting account...' : 'Signing in...'}
+          </Text>
+        </View>
+      )}
       {account.error && (
         <>
-          <HelpButton
-            topic="Account error"
-            text={account.error}
-            testID="settings.help.account-error"
-          />
-          <GlassButton title="Retry sync" variant="secondary" onPress={retrySync} />
+          <Text style={{ color: '#FF4D4D', fontSize: 14 }} testID="settings.account.error">
+            {account.error}
+          </Text>
+          {account.uid !== null && (
+            <GlassButton title="Retry sync" variant="secondary" onPress={retrySync} />
+          )}
         </>
       )}
     </View>

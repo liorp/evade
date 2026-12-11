@@ -78,7 +78,16 @@ function createStartupImports(state) {
       useEffect: (effect) => state.effects.push(effect),
       useRef: (current) => ({ current }),
     },
-    '@react-navigation/native': { createNavigationContainerRef: () => ({}) },
+    '@react-navigation/native': {
+      createNavigationContainerRef: () => ({}),
+      DarkTheme: { colors: {} },
+    },
+    './const/colors': { COLORS: { backgroundDeep: '#0A0A0B' } },
+    './state/settingsStore': {
+      useSettingsStore: Object.assign(() => ({}), {
+        getState: () => ({ trackingExplained: true }),
+      }),
+    },
     'expo-font': { useFonts: () => [false, null] },
     '@react-navigation/native-stack': { createNativeStackNavigator: () => ({}) },
     './state/purchaseStore': { usePurchaseStore: state.purchaseStore },
