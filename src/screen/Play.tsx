@@ -1,5 +1,6 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as Haptics from 'expo-haptics';
+import * as StoreReview from 'expo-store-review';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +19,11 @@ import {
   trackDebuffCollected,
   trackGameEnded,
   trackGameStarted,
+  trackRatingPrompt,
+  trackTaskComplete,
 } from '../analytics';
 import { audioManager } from '../audio/audioManager';
+import { getRemoteFlags, isUITest } from '../config/flags';
 import { COLORS } from '../const/colors';
 import { PLAYER_COLORS } from '../cosmetics/constants';
 import { Booster } from '../entity/Booster';
@@ -47,6 +51,7 @@ import { useHighscoreStore } from '../state/highscoreStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { calculateShardsFromScore, useShardStore } from '../state/shardStore';
 import { ChromeText } from '../ui';
+import { usePaywall } from '../ui/Paywall';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -78,6 +83,8 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   const [score, setScore] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const [isGameOver, setIsGameOver] = useState(false);
+  const [settlingRun, setSettlingRun] = useState(false);
+  const finalizedRun = useRef(false);
   const [showContinueModal, setShowContinueModal] = useState(false);
   const [_pendingGameOver, setPendingGameOver] = useState(false);
   const showHitboxes = useFeatureFlags((state) => state.showHitboxes);
@@ -112,8 +119,12 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
 
   const handleActualGameOver = useCallback(async () => {
     const engine = gameEngine.current;
-    if (!engine) return;
+    if (!engine || finalizedRun.current) return;
+    finalizedRun.current = true;
+    setSettlingRun(true);
     setIsGameOver(true);
+    incrementDeathCount();
+    trackTaskComplete();
     const finalScore = engine.getState().score;
     const highScore = finalScore > useHighscoreStore.getState().getBestScore();
     if (finalScore > 0) {
@@ -149,10 +160,33 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
 
     // Show interstitial if needed
     if (shouldShowInterstitial()) {
-      await adManager.showInterstitial('game_over');
-      markAdShown();
+      await adManager.showInterstitial('game_over', markAdShown);
     }
-  }, [addScore, addShards, shouldShowInterstitial, markAdShown]);
+    const flags = getRemoteFlags();
+    const state = useAdStore.getState();
+    if (
+      !isUITest() &&
+      flags.rating_prompt_after_tasks > 0 &&
+      state.policy.runs >= flags.rating_prompt_after_tasks &&
+      !state.policy.ratingRequested &&
+      (await StoreReview.isAvailableAsync())
+    ) {
+      state.markRatingRequested();
+      try {
+        await StoreReview.requestReview();
+        trackRatingPrompt();
+      } catch (error) {
+        console.warn('Rating request unavailable', error);
+      }
+    } else if (
+      flags.paywall_auto_after_tasks > 0 &&
+      state.policy.runs === flags.paywall_auto_after_tasks &&
+      !state.adsRemoved
+    ) {
+      usePaywall.getState().open('run_complete');
+    }
+    setSettlingRun(false);
+  }, [addScore, addShards, shouldShowInterstitial, markAdShown, incrementDeathCount]);
 
   useEffect(() => {
     const engine = new GameEngine(screenSize.width, screenSize.height, handedness);
@@ -163,7 +197,6 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
         const gameOverData = data as GameOverData;
         setFatalHazard(gameOverData);
         fatalHazardRef.current = gameOverData;
-        incrementDeathCount();
 
         // Play audio and haptics immediately on collision
         if (sfxEnabled) {
@@ -274,7 +307,6 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     handedness,
     handleActualGameOver,
     hapticsEnabled,
-    incrementDeathCount,
     playerX,
     playerY,
     screenSize.height,
@@ -364,6 +396,8 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     });
 
   const handleRetry = () => {
+    if (settlingRun) return;
+    finalizedRun.current = false;
     resetRunState(); // Reset continue used and rewarded watched flags
     setIsGameOver(false);
     setShowContinueModal(false);
@@ -391,6 +425,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   };
 
   const handleBackToMenu = () => {
+    if (settlingRun) return;
     gameEngine.current?.stop();
     navigation.reset({
       index: 0,

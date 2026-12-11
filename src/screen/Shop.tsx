@@ -9,7 +9,6 @@ import {
   trackItemPreviewed,
   trackItemPurchased,
   trackShopCategoryViewed,
-  trackShopOpened,
 } from '../analytics';
 import { COLORS } from '../const/colors';
 import { type CosmeticCategory, type CosmeticItem, getCosmeticItems } from '../cosmetics/constants';
@@ -45,7 +44,6 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
   const { isOwned, equipItem, equipped } = useCosmeticStore();
 
   useEffect(() => {
-    trackShopOpened();
     trackShopCategoryViewed({ category: 'playerColor' });
   }, []);
 

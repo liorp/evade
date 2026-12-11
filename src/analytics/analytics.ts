@@ -2,10 +2,8 @@ import type { SpeedTier } from '../game/types';
 import { debugProvider } from './debug';
 import { firebaseProvider } from './firebase';
 import { getOrCreateUserId } from './identity';
-import { posthogProvider } from './posthog';
 import { type AnalyticsProps, createFanout } from './provider';
 import type {
-  AdCompletedParams,
   AdFailedParams,
   AdShownParams,
   AppOpenedParams,
@@ -24,7 +22,7 @@ import type {
   ShopCategoryViewedParams,
 } from './types';
 
-const providers = [firebaseProvider, posthogProvider, debugProvider];
+const providers = [firebaseProvider, debugProvider];
 let fanout: ReturnType<typeof createFanout> | undefined;
 const dispatch: ReturnType<typeof createFanout> = (method, ...args) => {
   fanout ??= createFanout(providers);
@@ -76,10 +74,6 @@ export function trackAdShown(params: AdShownParams): void {
   void dispatch('track', 'ad_shown', { ...params });
 }
 
-export function trackAdCompleted(params: AdCompletedParams): void {
-  void dispatch('track', 'ad_completed', { ...params });
-}
-
 export function trackAdFailed(params: AdFailedParams): void {
   void dispatch('track', 'ad_failed', { ...params });
 }
@@ -101,10 +95,6 @@ export function trackShardsChanged(params: ShardsChangedParams): void {
 }
 
 // Shop Events
-export function trackShopOpened(): void {
-  void dispatch('track', 'shop_viewed', {});
-}
-
 export function trackShopCategoryViewed(params: ShopCategoryViewedParams): void {
   void dispatch('track', 'shop_category_viewed', { ...params });
 }
@@ -176,4 +166,20 @@ export const trackFeatureFlagChanged = (params: {
   new_value: string | number | boolean;
 }) => {
   void dispatch('track', 'feature_flag_changed', params);
+};
+
+export const trackTaskComplete = () => {
+  void dispatch('track', 'task_complete', { task: 'run' });
+};
+export const trackPaywallView = (source: string, variant: string) => {
+  void dispatch('track', 'paywall_view', { source, variant });
+};
+export const trackRewardedUnlock = (feature: string) => {
+  void dispatch('track', 'rewarded_unlock', { feature });
+};
+export const trackShare = (method: string, content_type: string) => {
+  void dispatch('track', 'share', { method, content_type });
+};
+export const trackRatingPrompt = () => {
+  void dispatch('track', 'rating_prompt', {});
 };

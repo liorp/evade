@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "97866365402",
-    "project_id": "evade-54dfc",
-    "storage_bucket": "evade-54dfc.firebasestorage.app"
+    "project_number": "1059851270990",
+    "project_id": "lior-apps",
+    "storage_bucket": "lior-apps.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:97866365402:android:d87f8d66bc990f678ca8e3",
+        "mobilesdk_app_id": "1:1059851270990:android:aa1f0cafa650535b2fbc1f",
         "android_client_info": {
           "package_name": "com.liorpolak.evade"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD8nldc0UpTjfmt0Fav3PMCLxbETuu_Qtg"
+          "current_key": "AIzaSyBElBpOvn6pHdBjvxxcVOPLk17i8MaDin4"
         }
       ],
       "services": {

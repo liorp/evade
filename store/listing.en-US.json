@@ -12,7 +12,7 @@
   "privacyPolicyUrl": "https://liorp.dev/privacy/#evade",
   "supportUrl": "https://liorp.dev/evade/",
   "supportEmail": "yellows_drivels.3o@icloud.com",
-  "releaseNotes": "Faster starts and faster shapes that fly off the screen edges. Six enemy shapes with new colors. Shards are now diamonds. New intro tutorial (replay it from Settings), plus ad privacy choices in Settings.",
+  "releaseNotes": "Improved ad timing between completed runs, optional rewarded continues, and privacy choices. Added score sharing and improved app analytics to help tune future updates.",
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
@@ -39,5 +39,6 @@
       "store/screenshots/ipad13-4-menu.png",
       "store/screenshots/ipad13-5-shop.png"
     ]
-  }
+  },
+  "version": "1.1.1"
 }

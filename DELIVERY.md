@@ -1,16 +1,46 @@
-# iOS submission handoff — 2026-12-11
+# Evade 1.1.1 (4) — local release preparation, 2026-12-11
 
-Human-only steps remaining, in order:
+Branch `feat/shared-analytics-remote-config` was cut from `feat/diamonds-tutorial-analytics`. The owner reports 1.1.0 (3) is in App Review. This work did not access App Store Connect, upload, publish Remote Config, deploy the backend, push, or change the reviewed build.
 
-1. Restore the public support/privacy pages and verify https://liorp.dev/evade/ and https://liorp.dev/privacy/#evade load. Confirm the support mailbox works. Terms: https://liorp.dev/terms/ .
-2. In App Store Connect, confirm the owned Evade app record uses bundle `com.liorpolak.evade` under team `KQU2J94F2F`; create the record if absent. Complete any account agreements required for submission. No record was changed or reverified today.
-3. Upload the locally exported IPA recorded in `store/release-status.json` using Transporter/Xcode, wait for processing, and select version 1.1.0 (build 2). If build 2 already exists, increment the build number and rebuild/export before uploading.
-4. Test this exact processed build through TestFlight: tutorial, hold/drag/release/retry, cosmetics, music/mute and relaunch. Confirm no ads load and unavailable purchases stay hidden. Earlier physical proof applies only to runtime `50b06e9`, not this candidate. Verify the new screenshots in `store/screenshots/` match this candidate; replace any that do not. iPhone and iPad are both supported.
-5. Enter `store/listing.en-US.json` metadata and screenshots; fill review contact details, age rating, App Privacy (including actual Firebase Analytics collection), encryption/export compliance, content rights, pricing and availability. Review SDK privacy manifests and disclosures. No login is required.
-6. Keep production ad units and purchase providers unconfigured for this submission; real ad and purchase/restore checks remain false and are deferred while these features are unavailable. Do not claim them tested. If enabling monetization, configure the actual products/credentials/ad units and complete sandbox purchase/restore and consent/ad tests in a newly exported build first.
-7. Resolve App Store Connect validation issues, confirm the selected build and public URLs, then press Submit for Review.
+Firebase iOS and Android configuration now use `lior-apps`; both files match `com.liorpolak.evade`, and read-only `firebase apps:list --project lior-apps` confirmed both active registrations. Firebase is used for Analytics and Remote Config. PostHog is no longer an active analytics provider. No Firebase authentication/database was added.
 
-The local checks, signing evidence, artifact hash and unresolved gates are in `store/VERIFICATION.md` and `store/release-status.json`. Nothing was uploaded or submitted today.
+`src/config/flags.ts` owns the shared keys, in-app defaults, input validation, launch activation, background fetch and real-time updates. Defaults match the shared template's `app_evade` conditions as read during this task: first ad after 3 completed runs, session 2 or later, 90-second interval, 8/day. Session count and UTC daily impression budget persist across launches; a continued death does not count as another completed run. The remote clamps retain a 60-second floor and 8/day ceiling. A read-only Firebase CLI fetch returned an empty published template; offline defaults are sufficient. No remote publication was performed.
+
+Overrides: iOS launch arguments `-rc.paywall_variant b`, `-rc.ads_interstitial_after_tasks 3`, etc. (React Native Settings exposes UserDefaults); `setFlagOverrides` supports automated tests and development tools on both platforms. `-uitest YES` skips consent/ads, custom analytics and Remote Config networking. No new `ff_` keys. Banner and default subscription-plan keys are retained for shared-schema compatibility; Evade has no supplied banner unit or subscription products. Its existing Remove Ads purchase keeps its actual StoreKit price. Layout A emphasizes the permanent benefit; B emphasizes price and moves purchase ahead of the description. Both provide restore, close, Terms and Privacy. Automatic paywall defaults to off.
+
+Shared analytics: `task_complete` (`task=run`) once per finalized run; `paywall_view` (`source`, `variant`); `rewarded_unlock` (`feature`) after the reward is earned, the ad closes and the benefit is granted; `share` (`method=share_sheet`, `content_type=score`); `rating_prompt` with no parameters; `plan=free|removeads` follows entitlements. Useful detailed run/tutorial/cosmetic/ad-funnel events remain. Duplicate shop-view and rewarded-completion emissions were removed. Rating uses StoreReview after the shared threshold, once per installation; Apple controls whether the request actually displays a dialog. Screens use the existing React Navigation screen tracking with native automatic screen reporting disabled.
+
+Production iOS AdMob app/interstitial/rewarded IDs come from the supplied `google/ids.json`. Debug builds use Google's platform-specific test IDs. Android production ad units remain disabled because the supplied IDs identify only the iOS app/units. Interstitials are preloaded and presented only after final run completion, with input blocked until dismissal; impressions count only on OPENED, once. Rewarded continues pause the run; diamond rewards stay in the existing secondary balance sheet. UMP completes before ATT, then the ads SDK initializes; denial/errors/ownership/disposal are covered by regressions. Privacy choices remain in Settings.
+
+**ATT is now present:** the final app contains `NSUserTrackingUsageDescription`. App Privacy answers must change for this update. `store/privacy-label.md` records SDK disclosure answers and Remote Config installation identifiers; `site/privacy-section.html` is a prepared local privacy paragraph, not published. App and dependency privacy manifests are packaged.
+
+## Reproduce the native build
+
+```sh
+npm run check
+npm test
+npm --prefix backend run check
+node --test web-deploy/*.test.mjs
+npx expo prebuild --platform ios --clean --no-install
+(cd ios && pod install)
+xcodebuild -workspace ios/evade.xcworkspace -scheme evade -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/ios-1.1.1-build4/DerivedData -archivePath build/ios-1.1.1-build4/Evade.xcarchive DEVELOPMENT_TEAM=KQU2J94F2F CODE_SIGN_STYLE=Automatic IPHONEOS_DEPLOYMENT_TARGET=15.1 archive
+xcodebuild -exportArchive -archivePath build/ios-1.1.1-build4/Evade.xcarchive -exportPath build/ios-1.1.1-build4/export-final -exportOptionsPlist store/ios-ExportOptions.plist
+```
+
+CocoaPods initially hit a sandbox HTTP 403 for Hermes; rerunning with network access succeeded (118 pods). Native SDK privacy manifests are supplied by CocoaPods. Expo's static frameworks configuration includes RNFBApp, RNFBAnalytics and RNFBRemoteConfig. The existing iOS 27 scene plugin is preserved.
+
+Native smoke tests use `tests/ios/Evade.storekit`, a local-only product fixture. After prebuild/pods, run `scripts/prepare-ios-smoke.rb` with the CocoaPods Ruby environment to add a generated `EvadeSmoke` target/scheme; then `xcodebuild test -workspace ios/evade.xcworkspace -scheme EvadeSmoke -configuration Release -destination 'id=<isolated simulator UDID>' -parallel-testing-enabled NO IPHONEOS_DEPLOYMENT_TARGET=15.1 ONLY_ACTIVE_ARCH=YES`. The fixture price is never hard-coded in app UI. Opt into the separate live ad check with `TEST_RUNNER_EVADE_LIVE_AD_SMOKE=1`; UMP must be configured in the AdMob account first.
+
+Final verification/artifact details follow in `store/release-status.json`; logs, archive, exports, source manifest and device evidence are under `build/ios-1.1.1-build4/`.
+
+## Final results for 1.1.1 (4)
+
+- `npm run check`: passed, no lint warnings. App tests: **63 passed, 0 failed**. Backend tests: **21 passed, 0 failed**. Pages routing: **1 passed, 0 failed**. iOS and web production JavaScript exports passed.
+- Native deterministic suite: **1 passed, 1 opt-in test skipped, 0 failed** (`Smoke-final.xcresult`). It exercises hold/drag/release through a finished run, share control, menu/settings, the actual StoreKit fixture price, variant B launch override and dismissal. `store/screenshots/paywall-variant-b.png` and `store/iap-review.png` were exported from the passing test and visually inspected. They use a local StoreKit fixture price, not a quote from the production store.
+- A separate live rewarded-ad UI attempt **failed (1 timeout)**. An isolated native SDK diagnostic then established the exact external cause: **Google UMP domain `com.google.user_messaging_platform`, code 4**, “Failed to read publisher's account configuration; no form(s) configured for the input app ID.” Received ID: `ca-app-pub-4529248472834919~1152044884`. Evidence: `build/ios-1.1.1-build4/AdSmoke/production-consent.log`. SDK initialization is correctly blocked; no ad or reward was claimed. The diagnostic uses the production app ID and Google's sample rewarded unit. An AdMob account owner must configure and publish Evade's UMP message before ads can serve. No AdMob account configuration was changed here.
+- Signed archive and App Store export passed with team **KQU2J94F2F**. Final IPA: `build/ios-1.1.1-build4/app-store/evade.ipa`, **21,027,036 bytes**, SHA256 **`7edcf73455cf18601359c3133580cf2862b516741e70a75630ca946499ce646c`**. Strict deep signature verification passed; signer is **Apple Distribution: Lior Pollak (KQU2J94F2F)**. The distribution profile has no device list and disallows debugging. Embedded bundle/version/build, Firebase project/configuration, production AdMob app and unit IDs, ATT description and 22 privacy manifests were checked. The source manifest matches final runtime inputs and the archive bundle postdates the source edits.
+- The final **development-signed Release archive app** installed and launched successfully on paired iPhone `00008150-00162C1E3E61401C`, taking and releasing the shared app-machine device lock. Evidence: `device-install-current.log`, `device-launch-current.log`, `device-launch-current.json`. This is install/launch evidence for the Release source, not a claim of installing the App Store distribution IPA or completing live ad/purchase flows. The isolated simulator was shut down after testing.
+- Remaining account action: configure/publish the AdMob UMP message, and update App Privacy for ATT/advertising/Remote Config from `store/privacy-label.md` when the owner prepares the next submission. Consumable provider credentials and real paid transactions remain outside this update; their unavailable buttons stay hidden. No App Store Connect access, upload, backend deployment, Remote Config publication or push occurred.
 
 ## Historical delivery evidence
 

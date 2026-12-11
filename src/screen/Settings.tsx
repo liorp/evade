@@ -15,6 +15,7 @@ import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui';
+import { usePaywall } from '../ui/Paywall';
 import { advanceDebugUnlockTaps, canAccessDebug } from './onboardingDebug';
 
 type RootStackParamList = {
@@ -61,14 +62,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
     }
   };
 
-  const handlePurchaseRemoveAds = async () => {
-    const success = await iapManager.purchaseRemoveAds();
-    if (!success)
-      Alert.alert(
-        t('common.error', 'Error'),
-        t('settings.purchaseUnavailable', 'Purchase unavailable or not completed.'),
-      );
-  };
+  const handlePurchaseRemoveAds = () => usePaywall.getState().open('settings');
 
   const handleRestorePurchases = async () => {
     const hasRemoveAds = await iapManager.restorePurchases();

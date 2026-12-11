@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function setup({ canRequestAds = true, consentError = false, consentWait } = {}) {
+function setup({ canRequestAds = true, consentError = false, consentWait, attWait, uiTest = false, flags = { ads_interstitial_enabled: true, ads_rewarded_enabled: true } } = {}) {
   const calls = [];
   const listeners = new Map();
   const ad = {
@@ -21,12 +21,15 @@ function setup({ canRequestAds = true, consentError = false, consentWait } = {})
     default: () => ({ initialize: async () => { calls.push('initialize'); } }),
     InterstitialAd: { createForAdRequest: () => ad },
     RewardedAd: { createForAdRequest: () => ad },
-    AdEventType: { LOADED: 'loaded', CLOSED: 'closed', ERROR: 'error' },
+    AdEventType: { LOADED: 'loaded', CLOSED: 'closed', ERROR: 'error', OPENED: 'opened' },
     RewardedAdEventType: { LOADED: 'loaded', EARNED_REWARD: 'earned' },
   };
   const exports = {};
   const imports = {
-    '../analytics': { trackAdCompleted() {}, trackAdFailed() {}, trackAdShown() {}, trackAdRequested() {} },
+    'react-native': { Platform: { OS: 'ios' } },
+    'expo-tracking-transparency': { requestTrackingPermissionsAsync: async () => { calls.push('att'); await attWait; } },
+    '../config/flags': { isUITest: () => uiTest, getRemoteFlags: () => flags },
+    '../analytics': { trackRewardedUnlock() {}, trackAdCompleted() {}, trackAdFailed() {}, trackAdShown() {}, trackAdRequested() {} },
     '../state/featureFlagStore': { getFlags: () => ({ adsEnabled: true }) },
     '../utils/environment': { isWeb: false, isExpoGo: false },
     './constants': { AD_UNIT_IDS: { interstitial: 'test', rewarded: 'test' } },
@@ -42,7 +45,8 @@ test('rewarded ad applies its one reward only after successful close', async () 
   const { manager, calls, emit } = setup();
   await manager.initialize();
   assert.equal(calls[0], 'consent');
-  assert.equal(calls[1], 'initialize');
+  assert.equal(calls[1], 'att');
+  assert.equal(calls[2], 'initialize');
   emit('loaded');
   let rewards = 0;
   let settled = false;
@@ -118,4 +122,44 @@ test('ownership or disposal during consent prevents later SDK initialization', a
     await initialized;
     assert.deepEqual(calls, ['consent']);
   }
+});
+
+
+test('interstitial counts only actual presentation once, blocks concurrent ads and waits for close', async () => {
+  const { manager, emit } = setup();
+  await manager.initialize(); emit('loaded');
+  let impressions = 0; let settled = false;
+  const shown = manager.showInterstitial('game_over', () => impressions++).then((ok) => { settled = true; return ok; });
+  assert.equal(impressions, 0);
+  assert.equal(await manager.showInterstitial('game_over'), false);
+  assert.equal(await manager.showRewarded(() => assert.fail()), false);
+  emit('opened'); emit('opened');
+  assert.equal(impressions, 1); assert.equal(settled, false);
+  emit('closed'); assert.equal(await shown, true);
+});
+
+test('interstitial rejects placements outside finished-run breaks', async () => {
+  const { manager, emit } = setup(); await manager.initialize(); emit('loaded');
+  assert.equal(await manager.showInterstitial('continue'), false);
+});
+
+
+test('real-time flag kill switches prevent presenting already preloaded ads', async () => {
+  const flags = { ads_interstitial_enabled: true, ads_rewarded_enabled: true };
+  const { manager, emit } = setup({ flags }); await manager.initialize(); emit('loaded');
+  flags.ads_interstitial_enabled = false; flags.ads_rewarded_enabled = false;
+  assert.equal(await manager.showInterstitial(), false);
+  assert.equal(await manager.showRewarded(() => assert.fail()), false);
+  assert.equal(manager.isRewardedReady(), false);
+});
+
+test('UI test mode skips consent, ATT and all SDK activity', async () => {
+  const { manager, calls } = setup({ uiTest: true }); await manager.initialize(); assert.deepEqual(calls, []);
+});
+
+test('disposal during ATT prevents SDK start and preloads', async () => {
+  let complete; const attWait = new Promise((resolve) => { complete = resolve; });
+  const { manager, calls } = setup({ attWait }); const initialized = manager.initialize();
+  await new Promise(setImmediate); manager.destroy(); complete(); await initialized;
+  assert.deepEqual(calls, ['consent', 'att']);
 });

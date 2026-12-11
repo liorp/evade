@@ -1,140 +1,201 @@
 {
   "app": "evade",
-  "status": "not_ready_for_submission",
+  "status": "prepared_locally_not_uploaded",
   "checkedAt": "2026-12-11",
+  "version": "1.1.1",
+  "buildNumber": "4",
+  "runtimeBranch": "feat/shared-analytics-remote-config",
+  "reviewedBuild": {
+    "version": "1.1.0",
+    "buildNumber": "3",
+    "status": "in_app_review",
+    "source": "owner report; App Store Connect was not accessed"
+  },
   "checks": {
-    "original_store_record_confirmed": false,
-    "web_runtime_tested": true,
-    "android_physical_tested": true,
-    "ios_physical_tested": false,
-    "live_purchase_and_restore_tested": false,
-    "production_ad_units_and_consent_tested": false,
-    "privacy_and_support_urls_live": false,
-    "screenshots_from_final_build": false,
-    "store_privacy_and_age_questionnaires_completed": false,
+    "lint_and_typecheck": true,
+    "app_tests": true,
+    "backend_tests": true,
+    "ios_prebuild_and_pods": true,
     "ios_distribution_export_verified": true,
-    "android_upload_signature_verified": true
+    "ios_physical_installed_and_launched": true,
+    "store_privacy_questionnaire_updated": false,
+    "live_purchase_and_restore_tested": false,
+    "production_ad_units_and_consent_tested": false
   },
-  "sources": [
-    "https://developer.apple.com/app-store/review/guidelines/",
-    "https://support.google.com/googleplay/android-developer/answer/9859152"
-  ],
-  "webEvidence": {
-    "viewport": "390x844",
-    "checks": [
-      "menu",
-      "first-play instructions",
-      "hold and drag",
-      "release ends game",
-      "game-over screen",
-      "no uncaught page errors"
-    ],
-    "artifactDirectory": "/private/tmp/app-revival-proof"
-  },
-  "runtimeSource": "ff6b2a406e1f7076f65c1ff51f54effef13337c8",
   "iosArtifact": {
-    "path": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/export/evade.ipa",
-    "bytes": 21112903,
-    "sha256": "cc6bed8d19690945baaafe900c1872243b9028e09850b6ab882c7c0fe107dea3",
+    "path": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/app-store/evade.ipa",
+    "bytes": 21027036,
+    "sha256": "7edcf73455cf18601359c3133580cf2862b516741e70a75630ca946499ce646c",
     "signatureVerified": true,
     "signer": "Apple Distribution: Lior Pollak (KQU2J94F2F)",
     "teamId": "KQU2J94F2F",
     "bundleId": "com.liorpolak.evade",
-    "version": "1.1.0",
-    "buildNumber": "3",
-    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/Evade.xcarchive",
+    "version": "1.1.1",
+    "buildNumber": "4",
+    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/Evade.xcarchive",
     "exportDestination": "export",
     "appStoreDistributionProfileVerified": true,
-    "profileExpiresAt": "2027-12-04T10:23:00Z",
     "uploaded": false,
-    "originalAudioVerified": {
-      "explosion.mp3": {
-        "sha256": "95de9614910fe11ce7d9ca367383e844afccc8af51be46ca6a489c6dd0b3b606",
-        "ipaPath": "assets/assets/audio/explosion.mp3"
-      },
-      "gameover.mp3": {
-        "sha256": "9636f72e8f7dc6d27cda0b6b82ce312342c841c693b6020e62a12b2848ec3991",
-        "ipaPath": "assets/assets/audio/gameover.mp3"
-      }
-    },
-    "sourceManifestSha256": "975398d709d0ebde95b548d0eeee2aeafe0420a8ae0ba57fe7abc75b6c4b187c"
+    "containsNSUserTrackingUsageDescription": true,
+    "privacyManifestCount": 22,
+    "sourceManifestSha256": "24527df25301ee7d0da18ea199623dd23c909cd513dc542355d36c2588a952ad"
   },
-  "physicalEvidence": "build/evidence/physical/proof.json",
-  "releaseBlockers": [
-    "User reports App Store Connect already holds 1.1.0 (2), uploaded 2026-12-11 at 12:52 Asia/Jerusalem before purchase fix 76ba5d7. Build 3 was exported locally only; no App Store Connect access or upload performed in this rebuild.",
-    "Privacy/support URLs supplied but not live; mailbox supplied, delivery not tested.",
-    "Final candidate needs TestFlight physical smoke test and fresh iPhone/iPad screenshots; earlier proof belongs to 50b06e9.",
-    "App Privacy, age rating, export compliance and review/contact metadata require owner completion in App Store Connect.",
-    "Production ad units and consumable provider credentials remain unconfigured; real ad/consent and purchase/restore checks remain false. Candidate hides unavailable purchase buttons and never loads development test ads in Release."
-  ],
-  "publishedToStores": false,
-  "androidArtifact": {
-    "artifact": "/Users/liorpollak/Web/apps/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-upload.aab",
-    "sha256": "02d6c2ae772274f9a748c195d1252c4f769e95542e8a3f2a1ead2e99dc31e257",
-    "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
-    "alias": "evade-upload",
-    "signatureVerified": true,
-    "androidDebugSigner": false,
-    "googlePlayOwnershipVerified": false
-  },
-  "hosting": {
-    "url": "https://evade-game.pages.dev",
-    "project": "evade-game",
-    "platform": "Cloudflare Pages",
-    "oldTelepaWorkersRemoved": true,
-    "deployment": "2d89ad15",
-    "balanceSheetLiveBrowserTested": true
-  },
-  "shardPurchases": {
-    "implementation": "native verified consumables, durable ledger credit then acknowledgment then store finish",
-    "amounts": [
-      100,
-      500,
-      1500
-    ],
-    "balanceEntry": "shared sheet from MainMenu/Shop",
-    "actualPaidTransactionTested": false,
-    "providersConfigured": false
-  },
-  "historicalEvidence": {
-    "runtimeSource": "50b06e9",
-    "checkedAt": "2026-12-04",
-    "iosPhysicalTested": true,
-    "screenshotsFromThatBuild": true,
-    "webAndAndroidChecks": "Preserved historical results; neither platform was rebuilt, installed or tested today."
-  },
-  "monetization": {
-    "productionAdUnitsConfigured": false,
-    "purchaseProviderConfigured": false,
-    "unavailablePurchaseButtonsHidden": true,
-    "releaseUsesDevelopmentTestAds": false,
-    "note": "No .env or .env.local is present. Release ads have no fallback unit IDs. Remove Ads requires store metadata before its button is shown; consumable buttons require provider readiness and priced store products. Restore remains available for existing entitlements. AdMob account deactivated per coordinator; no production ad unit variables supplied for build 3."
-  },
-  "runtimeBranch": "feat/diamonds-tutorial-analytics",
   "verification": {
-    "checkedAt": "2026-12-11",
-    "lintAndTypecheck": "passed",
     "appTests": {
-      "passed": 51,
+      "passed": 63,
       "failed": 0
     },
     "backendTests": {
       "passed": 21,
       "failed": 0
     },
-    "iosProductionJsExport": "passed",
+    "pagesTests": {
+      "passed": 1,
+      "failed": 0
+    },
+    "lintAndTypecheck": "passed without lint warnings",
     "iosArchive": "passed",
     "iosExport": "passed",
     "codesignDeepStrict": "passed",
-    "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3",
-    "listingLimits": {
-      "name": 20,
-      "subtitle": 21,
-      "keywords": 98
+    "iosProductionJsExport": "passed",
+    "webProductionExport": "passed",
+    "nativeUi": {
+      "passed": 1,
+      "skipped": 1,
+      "failed": 0,
+      "suite": "Smoke-final.xcresult",
+      "coverage": "local StoreKit-priced paywall variant b, hold/drag run, finished-run share control, menu/settings navigation, paywall dismissal",
+      "optInSmoke": "TEST_RUNNER_EVADE_LIVE_AD_SMOKE=1 opts into the separate live network/account test; actual attempt failed because UMP has no publisher forms configured."
     },
-    "screenshots": "New files preserved from concurrent commit 6eafae5; exact exported-candidate provenance unverified.",
-    "originalAudioInExportedIpa": "Both replacements match source bytes exactly.",
-    "sourceManifest": "source-manifest.json records build-time SHA-256 hashes; runtime inputs rechecked unchanged before recording."
+    "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4",
+    "liveAdSmoke": {
+      "passed": 0,
+      "failed": 1,
+      "reason": "External AdMob UMP configuration: SDK error 4, no forms configured for production app ID. No consent failure can start the SDK.",
+      "nativeUiAttempt": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/live-ad-final.log",
+      "isolatedSdkDiagnostic": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/AdSmoke/production-consent.log"
+    },
+    "isolatedSimulatorUDID": "EB6F0609-70EF-4986-8910-41C6870FF8DB"
   },
-  "runtimeSourceNote": "Base commit plus iOS build 3 configuration and original replacement sounds committed alongside this record. Includes unavailable-purchase fix 76ba5d7. Coordinator listing/ASC metadata preserved in the same commit."
+  "firebase": {
+    "projectId": "lior-apps",
+    "bundleAndPackage": "com.liorpolak.evade",
+    "iosAppId": "1:1059851270990:ios:94349ee5401ce5db2fbc1f",
+    "androidAppId": "1:1059851270990:android:aa1f0cafa650535b2fbc1f",
+    "readOnlyCliRegistrationVerified": true,
+    "uses": [
+      "Analytics",
+      "Remote Config"
+    ],
+    "publishedRemoteConfigTemplate": "empty as returned by read-only Firebase CLI; in-app defaults apply",
+    "remoteConfigPublished": false,
+    "appSpecificFlagsAdded": []
+  },
+  "monetization": {
+    "productionAdUnitsConfigured": true,
+    "iosProductionAdUnitsConfigured": true,
+    "androidProductionAdUnitsConfigured": false,
+    "androidReason": "Supplied IDs identify iOS app and units; no Android production units supplied",
+    "releaseUsesDevelopmentTestAds": false,
+    "consentOrder": [
+      "UMP",
+      "ATT",
+      "Google Mobile Ads initialization"
+    ],
+    "attPresent": true,
+    "privacyAnswersMustChange": true,
+    "privacyWorksheet": "store/privacy-label.md",
+    "privacyParagraphPrepared": "site/privacy-section.html",
+    "purchaseProviderConfigured": false,
+    "unavailablePurchaseButtonsHidden": true,
+    "interstitialDefaults": {
+      "afterFinishedRuns": 3,
+      "minimumSession": 2,
+      "minimumIntervalSeconds": 90,
+      "dailyCap": 8,
+      "dailyReset": "UTC"
+    },
+    "reservedSharedFlags": [
+      "ads_banner_enabled: no banner unit supplied",
+      "paywall_default_plan: no subscription products in Evade"
+    ],
+    "consentAccountConfigurationReady": false,
+    "umpError": {
+      "domain": "com.google.user_messaging_platform",
+      "code": 4,
+      "message": "Failed to read publisher's account configuration; no form(s) configured for the input app ID.",
+      "appId": "ca-app-pub-4529248472834919~1152044884",
+      "evidence": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/AdSmoke/production-consent.log"
+    }
+  },
+  "physicalEvidence": {
+    "deviceId": "00008150-00162C1E3E61401C",
+    "configuration": "Release, development-signed archive app",
+    "installLog": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/device-install-current.log",
+    "launchLog": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/device-launch-current.log",
+    "launchResult": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/device-launch-current.json",
+    "sharedLockAcquiredAndReleased": true,
+    "appStoreIpaInstalled": false,
+    "note": "The installable development-signed archive and App Store export share the same Release source. App Store distribution IPA cannot be directly installed."
+  },
+  "screenshots": {
+    "paywallVariantB": "store/screenshots/paywall-variant-b.png",
+    "iapReview": "store/iap-review.png",
+    "source": "final passing native UI test, launch override -rc.paywall_variant b, local StoreKit fixture",
+    "fixturePriceNotProductionQuote": true
+  },
+  "releaseBlockers": [
+    "AdMob account owner: configure and publish the required UMP privacy/consent message for Evade app ID ca-app-pub-4529248472834919~1152044884. SDK error 4 currently prevents all ads from initializing.",
+    "Owner must update App Privacy for advertising/ATT and Remote Config using store/privacy-label.md before submitting 1.1.1; no App Store Connect changes were made."
+  ],
+  "publishedToStores": false,
+  "pushed": false,
+  "backendDeployed": false,
+  "historicalEvidence": {
+    "previousRelease": {
+      "path": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/export/evade.ipa",
+      "bytes": 21112903,
+      "sha256": "cc6bed8d19690945baaafe900c1872243b9028e09850b6ab882c7c0fe107dea3",
+      "signatureVerified": true,
+      "signer": "Apple Distribution: Lior Pollak (KQU2J94F2F)",
+      "teamId": "KQU2J94F2F",
+      "bundleId": "com.liorpolak.evade",
+      "version": "1.1.0",
+      "buildNumber": "3",
+      "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/Evade.xcarchive",
+      "exportDestination": "export",
+      "appStoreDistributionProfileVerified": true,
+      "profileExpiresAt": "2027-12-04T10:23:00Z",
+      "uploaded": false,
+      "originalAudioVerified": {
+        "explosion.mp3": {
+          "sha256": "95de9614910fe11ce7d9ca367383e844afccc8af51be46ca6a489c6dd0b3b606",
+          "ipaPath": "assets/assets/audio/explosion.mp3"
+        },
+        "gameover.mp3": {
+          "sha256": "9636f72e8f7dc6d27cda0b6b82ce312342c841c693b6020e62a12b2848ec3991",
+          "ipaPath": "assets/assets/audio/gameover.mp3"
+        }
+      },
+      "sourceManifestSha256": "975398d709d0ebde95b548d0eeee2aeafe0420a8ae0ba57fe7abc75b6c4b187c"
+    },
+    "previousAndroidArtifact": {
+      "artifact": "/Users/liorpollak/Web/apps/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-upload.aab",
+      "sha256": "02d6c2ae772274f9a748c195d1252c4f769e95542e8a3f2a1ead2e99dc31e257",
+      "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
+      "alias": "evade-upload",
+      "signatureVerified": true,
+      "androidDebugSigner": false,
+      "googlePlayOwnershipVerified": false
+    },
+    "previousHosting": {
+      "url": "https://evade-game.pages.dev",
+      "project": "evade-game",
+      "platform": "Cloudflare Pages",
+      "oldTelepaWorkersRemoved": true,
+      "deployment": "2d89ad15",
+      "balanceSheetLiveBrowserTested": true
+    },
+    "note": "Historical platform/hosting evidence is not a claim of a new Android build or backend deployment in this update."
+  }
 }

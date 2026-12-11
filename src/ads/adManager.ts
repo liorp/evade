@@ -1,10 +1,13 @@
+import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import { Platform } from 'react-native';
 import {
   type AdPlacement,
-  trackAdCompleted,
   trackAdFailed,
   trackAdRequested,
   trackAdShown,
+  trackRewardedUnlock,
 } from '../analytics';
+import { getRemoteFlags, isUITest } from '../config/flags';
 import { getFlags } from '../state/featureFlagStore';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
@@ -28,11 +31,13 @@ class AdManager {
   private isInterstitialLoaded = false;
   private isRewardedLoaded = false;
   private showingRewarded = false;
+  private showingInterstitial = false;
   private interstitialUnsubscribers: (() => void)[] = [];
   private rewardedUnsubscribers: (() => void)[] = [];
 
   async initialize(): Promise<void> {
     if (
+      isUITest() ||
       this.adsRemoved ||
       isWeb ||
       isExpoGo ||
@@ -43,7 +48,10 @@ class AdManager {
     const consent = await Ads.AdsConsent.gatherConsent();
     this.privacyOptionsRequired = String(consent.privacyOptionsRequirementStatus) === 'REQUIRED';
     if (!consent.canRequestAds || !this.active || this.adsRemoved) return;
+    if (Platform.OS === 'ios') await requestTrackingPermissionsAsync();
+    if (!this.active || this.adsRemoved) return;
     await Ads.default().initialize();
+    if (!this.active || this.adsRemoved) return;
     this.loadInterstitial();
     this.loadRewarded();
   }
@@ -139,9 +147,16 @@ class AdManager {
     rewarded.load();
   }
 
-  async showInterstitial(placement: AdPlacement = 'game_over'): Promise<boolean> {
+  async showInterstitial(
+    placement: AdPlacement = 'game_over',
+    onShown: () => void = () => {},
+  ): Promise<boolean> {
     trackAdRequested({ ad_type: 'interstitial', placement });
     if (
+      placement !== 'game_over' ||
+      this.showingInterstitial ||
+      this.showingRewarded ||
+      !getRemoteFlags().ads_interstitial_enabled ||
       this.adsRemoved ||
       !getFlags().adsEnabled ||
       !this.active ||
@@ -152,18 +167,34 @@ class AdManager {
       return false;
     }
 
-    trackAdShown({ ad_type: 'interstitial', placement });
-
-    try {
-      await this.interstitial.show();
-      trackAdCompleted({ ad_type: 'interstitial', placement, reward_granted: false });
-      return true;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      trackAdFailed({ ad_type: 'interstitial', placement, error: errorMessage });
-      console.warn('Failed to show interstitial:', error);
-      return false;
-    }
+    this.showingInterstitial = true;
+    this.isInterstitialLoaded = false;
+    const ad = this.interstitial;
+    return new Promise((resolve) => {
+      let finished = false;
+      const cleanup: (() => void)[] = [];
+      const finish = (success: boolean) => {
+        if (finished) return;
+        finished = true;
+        this.showingInterstitial = false;
+        cleanup.forEach((stop) => {
+          stop();
+        });
+        resolve(success);
+      };
+      let opened = false;
+      cleanup.push(
+        ad.addAdEventListener(AdEventType.OPENED, () => {
+          if (opened) return;
+          opened = true;
+          onShown();
+          trackAdShown({ ad_type: 'interstitial', placement });
+        }),
+      );
+      cleanup.push(ad.addAdEventListener(AdEventType.CLOSED, () => finish(true)));
+      cleanup.push(ad.addAdEventListener(AdEventType.ERROR, () => finish(false)));
+      void ad.show().catch(() => finish(false));
+    });
   }
 
   async showRewarded(
@@ -172,6 +203,9 @@ class AdManager {
   ): Promise<boolean> {
     trackAdRequested({ ad_type: 'rewarded', placement });
     if (
+      this.showingRewarded ||
+      this.showingInterstitial ||
+      !getRemoteFlags().ads_rewarded_enabled ||
       this.adsRemoved ||
       !getFlags().adsEnabled ||
       !this.active ||
@@ -198,8 +232,10 @@ class AdManager {
         cleanup.forEach((unsubscribe) => {
           unsubscribe();
         });
-        if (success) onRewarded();
-        trackAdCompleted({ ad_type: 'rewarded', placement, reward_granted: success });
+        if (success) {
+          onRewarded();
+          trackRewardedUnlock(placement);
+        }
         resolve(success);
       };
       cleanup.push(
@@ -236,7 +272,12 @@ class AdManager {
   }
 
   isRewardedReady(): boolean {
-    return this.active && !this.adsRemoved && this.isRewardedLoaded;
+    return (
+      getRemoteFlags().ads_rewarded_enabled &&
+      this.active &&
+      !this.adsRemoved &&
+      this.isRewardedLoaded
+    );
   }
 
   setAdsRemoved(removed: boolean): void {

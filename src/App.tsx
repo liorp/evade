@@ -20,6 +20,7 @@ import {
   trackSoundtrackChanged,
 } from './analytics';
 import { audioManager } from './audio/audioManager';
+import { initializeFlags } from './config/flags';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
 import { DebugScreen } from './screen/Debug';
@@ -35,6 +36,7 @@ import { type FeatureFlags, useFeatureFlags } from './state/featureFlagStore';
 import { useHighscoreStore } from './state/highscoreStore';
 import { usePurchaseStore } from './state/purchaseStore';
 import { useSettingsStore } from './state/settingsStore';
+import { Paywall } from './ui/Paywall';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -141,6 +143,21 @@ export default function App() {
       });
     };
     setupAnalytics();
+    const beginSession = () => useAdStore.getState().beginSession();
+    let stopSessionHydration = () => {};
+    if (useAdStore.persist.hasHydrated()) beginSession();
+    else stopSessionHydration = useAdStore.persist.onFinishHydration(beginSession);
+    let disposed = false;
+    let stop = () => {};
+    void initializeFlags().then((unsubscribe) => {
+      if (disposed) unsubscribe();
+      else stop = unsubscribe;
+    });
+    return () => {
+      disposed = true;
+      stopSessionHydration();
+      stop();
+    };
   }, []);
 
   useEffect(() => {
@@ -152,6 +169,7 @@ export default function App() {
         platform: Platform.OS,
         handedness: settings.handedness,
         soundtrack: settings.soundtrack,
+        plan: usePurchaseStore.getState().adsRemoved ? 'removeads' : 'free',
         has_removed_ads: usePurchaseStore.getState().adsRemoved,
         high_score_bucket:
           best === 0 ? '0' : best < 100 ? '1_99' : best < 1000 ? '100_999' : '1000_plus',
@@ -276,6 +294,7 @@ export default function App() {
       >
         <StatusBar style="light" />
         <AppNavigator />
+        <Paywall />
       </NavigationContainer>
     </GestureHandlerRootView>
   );

@@ -1,0 +1,64 @@
+import XCTest
+import StoreKitTest
+
+final class Smoke: XCTestCase {
+  func testRunAndPaywallVariantB() throws {
+    continueAfterFailure = false
+    let session = try SKTestSession(configurationFileNamed: "Evade")
+    session.disableDialogs = true
+    session.clearTransactions()
+    let app = XCUIApplication(bundleIdentifier: "com.liorpolak.evade")
+    app.launchArguments = ["-uitest", "YES", "-rc.paywall_variant", "b", "-rc.rating_prompt_after_tasks", "0"]
+    app.launch()
+    let skip = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Skip")).firstMatch
+    if skip.waitForExistence(timeout: 10) { skip.tap() }
+    XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 15), app.debugDescription)
+    app.buttons["Play"].tap()
+    let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    center.press(forDuration: 0.2, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5)))
+    XCTAssertTrue(app.buttons["Share score"].waitForExistence(timeout: 8), app.debugDescription)
+    let result = XCTAttachment(screenshot: app.screenshot()); result.name = "finished-run"; result.lifetime = .keepAlways; add(result)
+    app.buttons["Menu"].tap()
+    XCTAssertTrue(app.buttons["SETTINGS"].waitForExistence(timeout: 5))
+    app.buttons["SETTINGS"].tap()
+    app.swipeUp()
+    let remove = app.buttons["Remove Ads"]
+    XCTAssertTrue(remove.waitForExistence(timeout: 10), app.debugDescription)
+    remove.tap()
+    XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Play ad-free")).firstMatch.exists)
+    let b = XCTAttachment(screenshot: app.screenshot()); b.name = "paywall-variant-b"; b.lifetime = .keepAlways; add(b)
+    app.buttons["Close"].tap()
+  }
+  func testRewardedAdSmoke() throws {
+    guard ProcessInfo.processInfo.environment["EVADE_LIVE_AD_SMOKE"] == "1" else {
+      throw XCTSkip("Opt-in network/account smoke: EVADE_LIVE_AD_SMOKE=1; requires live UMP and AdMob serving.")
+    }
+    continueAfterFailure = false
+    let session = try SKTestSession(configurationFileNamed: "Evade")
+    session.disableDialogs = true
+    session.clearTransactions()
+    let app = XCUIApplication(bundleIdentifier: "com.liorpolak.evade")
+    app.launchArguments = ["-rc.rating_prompt_after_tasks", "0", "-rc.ads_interstitial_enabled", "false"]
+    app.launch()
+    let skip = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Skip")).firstMatch
+    if skip.waitForExistence(timeout: 8) { skip.tap() }
+    // UMP may show its own explainer before the OS tracking prompt.
+    if app.buttons["Continue"].waitForExistence(timeout: 10) { app.buttons["Continue"].tap() }
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    if springboard.buttons["Ask App Not to Track"].waitForExistence(timeout: 8) { springboard.buttons["Ask App Not to Track"].tap() }
+    XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 15), app.debugDescription)
+    let balance = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Diamonds:")).firstMatch
+    XCTAssertTrue(balance.waitForExistence(timeout: 5))
+    balance.tap()
+    let watch = app.buttons["Watch ad · +10"]
+    XCTAssertTrue(watch.waitForExistence(timeout: 5))
+    let ready = expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: watch)
+    wait(for: [ready], timeout: 40)
+    watch.tap()
+    XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+    let ad = XCTAttachment(screenshot: app.screenshot()); ad.name = "rewarded-test-ad"; ad.lifetime = .keepAlways; add(ad)
+    app.terminate()
+  }
+
+}

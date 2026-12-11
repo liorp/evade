@@ -1,7 +1,8 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { trackShare } from '../analytics';
 import { COLORS } from '../const/colors';
 import { Enemy } from '../entity/Enemy';
 import { ChromeText, GlassButton } from '../ui';
@@ -9,6 +10,7 @@ import type { GameOverData } from './GameEngine';
 
 interface GameOverModalProps {
   visible: boolean;
+  busy?: boolean;
   score: number;
   bestScore: number;
   isNewBest: boolean;
@@ -20,6 +22,7 @@ interface GameOverModalProps {
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
   visible,
+  busy = false,
   score,
   bestScore,
   isNewBest,
@@ -47,6 +50,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           size="large"
           accessibilityLabel={t('common.menu')}
           onPress={onMenu}
+          disabled={busy}
           variant="secondary"
           style={styles.menu}
         />
@@ -56,7 +60,21 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           {isNewBest && <Text style={styles.newBest}>NEW BEST</Text>}
           {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} 💎</Text>}
         </View>
-        <GlassButton title={t('common.retry')} onPress={onRetry} size="large" />
+        <View style={{ gap: 12 }}>
+          <GlassButton
+            title="Share score"
+            disabled={busy}
+            variant="secondary"
+            onPress={() => {
+              void Share.share({ message: `I scored ${score} in Evade. Can you beat it?` })
+                .then((result) => {
+                  if (result.action === Share.sharedAction) trackShare('share_sheet', 'score');
+                })
+                .catch(console.warn);
+            }}
+          />
+          <GlassButton title={t('common.retry')} onPress={onRetry} disabled={busy} size="large" />
+        </View>
       </SafeAreaView>
     </View>
   );
