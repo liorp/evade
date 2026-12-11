@@ -1,3 +1,49 @@
+# App Review release 1.1.2 (7), December 11, 2026
+
+This section supersedes prior release evidence below. Work is confined to the `release/1.1.2` worktree. Android versionCode is 7 in config. Only iOS is built in this run. No upload, submission, review reply, backend deployment, push or physical-device run is authorized or performed.
+
+Game Center leaderboard: **High Score**, vendor ID **`com.liorpolak.evade.highscore`**, App Store Connect resource **`76f3d0f6-3b61-47f6-a838-5004c0099289`**. Integer points, highest first, best score retained. English localization is High Score with `point` / `points`. App ID `6846003344` has Game Center enabled. Bundle resource `JWCMSA36JC` has GAME_CENTER capability. The existing Expo game-services plugin writes `com.apple.developer.game-center = true`. `.env.production` supplies the public vendor ID to the shipping JS bundle. `store/game-center.json` records the identifiers for attaching this leaderboard to review. Creation, localization, capability and read-back evidence are in `build/release-1.1.2/`. These are the only App Store Connect changes made. The leaderboard is not submitted or approved. Sandbox authentication is the verification boundary.
+
+Found and fixed: the Scores button's unconfigured placeholder, generic Game Center sign-in failure text, and a disabled rewarded-ad button with an unexplained unavailable label. Added a store-price failure message and removed the misleading failure alert after canceling payment. Shortened the paywall and Restore text. Corrected the reset label to match which data is cleared. Frame inspection also exposed a hanging GameKit sign-in retry after startup authentication failed. iOS now reads the authentication already performed by GameKit and immediately shows the signed-out instruction. Android keeps its interactive sign-in. Configured online controls are shown only when the platform has a board. Purchase cancellation preserves balances and ownership and shows no failure alert. Other purchase errors retain their alerts. Existing game progress, prices, products and cosmetics are preserved.
+
+`tests/ios/ReviewTour.swift` adds one shipping-path UI test. `scripts/prepare-ios-smoke.rb` creates the native ReviewTour target, Release scheme and recording test plan after Expo prebuild. The plan retains successful recordings and attachments. ReviewTour supplies no launch arguments, test data or StoreKit override. It rejects optional tracking/consent, dismisses account sign-in without entering credentials, uses the actual drag control, shows results, Scores and Game Center, cosmetics, the three store-priced diamond packs, a canceled Apple checkout, the Remove Ads price, Restore and Settings. Accounts and user-generated content do not exist in this release. The Debug screen is intentionally hidden from the shipping flow.
+
+Recreate the native test targets after prebuild and pod install:
+
+```sh
+GEM_HOME=/opt/homebrew/Cellar/cocoapods/1.17.0_1/libexec /opt/homebrew/opt/ruby/bin/ruby scripts/prepare-ios-smoke.rb
+```
+
+Physical iPhone command, deliberately not run here. Run from this worktree. The factory script locks the shared phone, removes this app for a first launch, runs the Release ReviewTour with four build jobs and the 300-second timeout, retains xcresult attachments and exports the recording. Removing the app clears this installation's local progress.
+
+```sh
+zsh /Users/liorpollak/Web/apps/app-machine/review_video.sh "$PWD/ios" "$PWD/build/review-iphone.mp4"
+```
+
+Equivalent explicit test command for the paired iPhone, without the factory's first-launch reset or recording export:
+
+```sh
+xcodebuild -workspace ios/evade.xcworkspace -scheme ReviewTour -configuration Release -destination 'id=00008150-00162C1E3E61401C' -derivedDataPath build/review-device -jobs 4 -parallel-testing-enabled NO -allowProvisioningUpdates DEVELOPMENT_TEAM=KQU2J94F2F -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300 -resultBundlePath build/review-device.xcresult test
+```
+
+This temporary worktree is reachable through both `/tmp` and `/private/tmp`. Xcode resolves the former while Metro indexes the latter. The local native build environment sets `ENTRY_FILE=src/index.ts` so bundling uses the project-relative entry. It also sets `EXTRA_PACKAGER_ARGS="--max-workers 4"` to limit Metro workers. This is a build-path setting only.
+
+Release verification: `npm run check` passed Biome, strict TypeScript and Knip; 65 unit tests passed, zero failed/skipped. Final Release simulator Maestro: **4/4 passed in 68 seconds**. Native run/paywall and StoreKit recovery: **2/2 passed**, zero failed, 55.774-second test session (`build/release-1.1.2/StoreKit-final.xcresult`). Detailed results are recorded in `store/release-status.json`. The unit tests mock purchases; the native StoreKit tests use a local session established before app launch. Only ReviewTour follows the real store path.
+
+ReviewTour passed 1/1 in **127.660 seconds**, with no launch arguments or StoreKit override. `build/release-1.1.2/ReviewTour-final2.xcresult` retains its screen recording and attachments. Exported with `xcrun xcresulttool export attachments --path build/release-1.1.2/ReviewTour-final2.xcresult --output-path build/release-1.1.2/tour-release`. The copied recording is `build/release-1.1.2/review-tour.mp4`, **125.485 seconds**. Eight ffmpeg-extracted frames were individually inspected under `store/review-tour/`; timestamps and subjects are in `frames.json`. They show the first-launch tutorial, actual moving player, results (score 16), signed-out Game Center response, three real diamond prices, Apple account prompt, Remove Ads price and Settings. Separate retained attachments show instructions, cosmetics and Restore. Prices loaded from the store were Remove Ads **$2.99**, 100 diamonds **$0.99**, 500 **$3.99**, 1500 **$9.99**. `store/iap-review.png` is the final Remove Ads capture.
+
+Simulator limitations: this simulator has no signed-in Game Center or Apple account. GameKit reported an unauthenticated local player; the online button's immediate signed-out guidance is verified, but an authenticated leaderboard dashboard/sign-in sheet was not observed. Checkout reached Apple's “Sign in to Apple Account” prompt and was canceled without credentials; payment confirmation was not reached. Restore returned its result after canceling account prompts. The consent driver handles both visible UMP forms and no-form launches; actual prompts depend on region and persisted SDK consent. The final run followed the shipping launch without injected consent state. No claim of a physical-device recording or authenticated sandbox score submission is made. The dedicated `am-evade-review` simulator was shut down after testing; no other simulator was stopped.
+
+Signed App Store IPA: `build/ios-1.1.2-build7/app-store/evade.ipa` (26,911,576 bytes), SHA-256 `3c839aceb54ef6656a633f7ec79e69f33ff9d66d2f9128556c5f121301a96df8`. Version 1.1.2, build 7, team KQU2J94F2F. Archive/export used automatic signing and `-allowProvisioningUpdates`; no upload. `build/ios-1.1.2-build7/ipa-verification.json` verifies signature, App Store distribution profile, bundled leaderboard ID, Game Center entitlement and **23/23** privacy manifests with **zero ITMS-91064-invalid tracking/domain pairs**. The app manifest preserves its collected-data declarations. Production source in this IPA matches the final simulator build.
+
+Exact final simulator command (after `build-for-testing` with the same workspace/scheme/configuration/destination/derivedDataPath and `-jobs 4 ONLY_ACTIVE_ARCH=YES DEVELOPMENT_TEAM=KQU2J94F2F`):
+
+```sh
+xcodebuild -workspace ios/evade.xcworkspace -scheme ReviewTour -configuration Release -destination 'id=AE7C6F85-5234-46ED-B02E-FC2A3642B81E' -derivedDataPath build/review -jobs 4 -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300 -resultBundlePath build/release-1.1.2/ReviewTour-final2.xcresult test-without-building
+```
+
+---
+
 # RevenueCat migration — 1.1.1 (6), December 11, 2026
 
 Runtime source: `ffa2f03` on `feat/shared-analytics-remote-config`. No push, store upload or submission. This section supersedes the legacy purchase/backend instructions below.

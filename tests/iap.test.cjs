@@ -23,6 +23,7 @@ function setup({
   noProducts = false,
   failRestore = false,
   platform = 'ios',
+  cancelPurchase = false,
 } = {}) {
   const store = commerce(saved);
   const info = {
@@ -51,6 +52,7 @@ function setup({
       },
     }),
     purchasePackage: async (pack) => {
+      if (cancelPurchase) throw { userCancelled: true };
       state.packages.push(pack.identifier);
       state.info = {
         ...info,
@@ -167,4 +169,13 @@ test('unknown packages and transactions are ignored; absent products cannot star
 test('Restore reports no entitlement or connection failure clearly', async () => {
   assert.match(await setup().manager.restorePurchases(), /No Remove Ads purchase found/);
   assert.match(await setup({ failRestore: true }).manager.restorePurchases(), /Could not restore/);
+});
+
+test('canceling Apple payment leaves balances and ownership unchanged', async () => {
+  const s = setup({ cancelPurchase: true });
+  assert.equal(await s.manager.purchaseShards(catalog.SHARDS_100.productId), null);
+  assert.equal(await s.manager.purchaseRemoveAds(), null);
+  assert.equal(s.store.useCommerceStore.getState().balance, 0);
+  assert.equal(s.state.owned, false);
+  assert.equal(s.events.filter(([name]) => name === 'completed').length, 0);
 });

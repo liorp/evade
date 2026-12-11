@@ -1,0 +1,156 @@
+import XCTest
+
+final class ReviewTour: XCTestCase {
+  private let app = XCUIApplication(bundleIdentifier: "com.liorpolak.evade")
+  private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+  private func capture(_ name: String) {
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = name
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  private func privacyAndAlerts() {
+    for surface in [springboard, app] {
+      let button = surface.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Ask App Not to Track", "Not Now", "Cancel", "Don't Allow"])).firstMatch
+      if button.exists && button.isHittable { button.tap() }
+      let cancel = surface.navigationBars.buttons["Cancel"].firstMatch
+      if cancel.exists && cancel.isHittable { cancel.tap() }
+    }
+    // UMP is region-dependent. Restrict consent controls to a visible form.
+    // shortcut: UMP preloads at (-1, -1), revisit if the SDK changes this layout.
+    for form in app.webViews.allElementsBoundByIndex where form.exists && form.isHittable && form.frame.minX >= 0 && form.frame.minY >= 0 {
+      let choice = form.buttons.matching(NSPredicate(format: "label IN %@", ["Reject all", "Reject All", "Do not consent", "Manage options", "Manage Options"])).firstMatch
+      let explainer = form.staticTexts["Our app wants to stay free for you"]
+      if !choice.exists && explainer.exists {
+        let next = form.buttons["Continue"].firstMatch
+        if next.exists && next.isHittable { next.tap(); return }
+      }
+      if choice.exists && choice.isHittable {
+        let manage = choice.label.lowercased() == "manage options"
+        choice.tap()
+        if manage {
+          for toggle in form.switches.allElementsBoundByIndex where toggle.value as? String == "1" {
+            toggle.tap()
+          }
+          for label in ["Reject all", "Reject All", "Object to all", "Confirm choices", "Confirm Choices", "Save and exit"] {
+            let button = form.buttons[label].firstMatch
+            if button.exists && button.isHittable { button.tap() }
+          }
+        }
+        return
+      }
+    }
+  }
+
+  private func tap(_ label: String, timeout: TimeInterval = 10) {
+    privacyAndAlerts()
+    let button = app.buttons[label].firstMatch
+    XCTAssertTrue(button.waitForExistence(timeout: timeout), app.debugDescription)
+    button.tap()
+    Thread.sleep(forTimeInterval: 1)
+  }
+
+  func testReviewTour() throws {
+    continueAfterFailure = false
+    addUIInterruptionMonitor(withDescription: "System privacy and account alerts") { alert in
+      for label in ["Ask App Not to Track", "Not Now", "Cancel", "Don't Allow"] {
+        if alert.buttons[label].exists { alert.buttons[label].tap(); return true }
+      }
+      return false
+    }
+    // No launch flags, StoreKit configuration or seeded app data. This is the shipping path.
+    app.launch()
+    capture("launched")
+    for _ in 0..<3 { privacyAndAlerts(); Thread.sleep(forTimeInterval: 1) }
+    let skip = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Skip")).firstMatch
+    for step in 1...8 {
+      if !skip.exists { break }
+      capture("tutorial-\(step)")
+      tap(app.buttons["Start"].exists ? "Start" : "Next")
+    }
+    tap("HOW TO", timeout: 30)
+    capture("instructions")
+    Thread.sleep(forTimeInterval: 2)
+    tap("Back")
+    tap("menu.play", timeout: 30)
+    let field = app.otherElements["play.screen"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    // A sustained drag keeps the finger down. Releasing ends a run in Evade.
+    let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    let corner = field.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85))
+    start.press(forDuration: 0.05, thenDragTo: corner, withVelocity: XCUIGestureVelocity(rawValue: 180), thenHoldForDuration: 13)
+    capture("dodging")
+    let decline = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "No Thanks")).firstMatch
+    if decline.waitForExistence(timeout: 3) { decline.tap() }
+    XCTAssertTrue(app.buttons["results.menu"].waitForExistence(timeout: 15), app.debugDescription)
+    capture("game-over")
+    Thread.sleep(forTimeInterval: 3)
+    tap("results.menu")
+    tap("SCORES")
+    capture("high-scores")
+    tap("Online leaderboard")
+    Thread.sleep(forTimeInterval: 3)
+    let signedOut = app.alerts["Online leaderboard"]
+    let dashboard = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close"])).firstMatch
+    let signIn = app.navigationBars.buttons["Cancel"].firstMatch
+    XCTAssertTrue(signedOut.exists || dashboard.exists || signIn.exists, app.debugDescription)
+    capture("game-center")
+    privacyAndAlerts()
+    for label in ["Cancel", "Done", "Close", "OK"] {
+      if app.buttons[label].firstMatch.exists { app.buttons[label].firstMatch.tap() }
+    }
+    tap("Back")
+    tap("SHOP")
+    capture("cosmetics")
+    Thread.sleep(forTimeInterval: 3)
+    let balance = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Diamonds:")).firstMatch
+    XCTAssertTrue(balance.waitForExistence(timeout: 10))
+    balance.tap()
+    let buy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy 100 diamonds for ")).firstMatch
+    XCTAssertTrue(buy.waitForExistence(timeout: 35), app.debugDescription)
+    for count in [100, 500, 1500] {
+      XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy \(count) diamonds for ")).firstMatch.exists)
+    }
+    capture("three-store-prices")
+    Thread.sleep(forTimeInterval: 3)
+    buy.tap()
+    let paymentCancel = springboard.buttons["Cancel"].firstMatch
+    let appCancel = app.buttons["Cancel"].firstMatch
+    let payment = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      paymentCancel.exists || appCancel.exists
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [payment], timeout: 15), .completed, app.debugDescription)
+    capture("apple-payment")
+    Thread.sleep(forTimeInterval: 2)
+    privacyAndAlerts()
+    if app.buttons["OK"].exists { app.buttons["OK"].tap() }
+    tap("Close diamonds")
+    XCTAssertFalse(app.buttons["Close diamonds"].exists)
+    tap("Back")
+    tap("menu.settings")
+    app.swipeUp()
+    tap("settings.paywall", timeout: 20)
+    let removeAds = app.buttons["paywall.purchase"]
+    XCTAssertTrue(removeAds.waitForExistence(timeout: 10))
+    XCTAssertNotNil(removeAds.label.rangeOfCharacter(from: .decimalDigits))
+    capture("remove-ads-price")
+    Thread.sleep(forTimeInterval: 3)
+    tap("paywall.close")
+    XCTAssertFalse(app.buttons["paywall.close"].exists)
+    tap("settings.restore")
+    let restored = app.alerts["Restore Purchases"]
+    for _ in 0..<15 {
+      privacyAndAlerts()
+      if restored.exists { break }
+      Thread.sleep(forTimeInterval: 1)
+    }
+    XCTAssertTrue(restored.exists, app.debugDescription)
+    capture("restore")
+    restored.buttons["OK"].tap()
+    app.swipeDown()
+    capture("settings")
+    Thread.sleep(forTimeInterval: 3)
+  }
+}

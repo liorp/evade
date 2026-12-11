@@ -72,7 +72,7 @@ class IAPManager {
       });
     return this.reconciliation;
   }
-  private async purchase(productId: string): Promise<boolean> {
+  private async purchase(productId: string): Promise<boolean | null> {
     await this.initialize();
     const pack = this.packages.find(
       (item) => item.product.identifier === productId && item.product.priceString,
@@ -93,6 +93,13 @@ class IAPManager {
       }
       return true;
     } catch (error) {
+      if (
+        error &&
+        typeof error === 'object' &&
+        'userCancelled' in error &&
+        error.userCancelled === true
+      )
+        return null;
       trackIapFailed({
         product_id: productId,
         error: error instanceof Error ? error.message : String(error),
@@ -102,10 +109,10 @@ class IAPManager {
       this.requesting = false;
     }
   }
-  purchaseRemoveAds(): Promise<boolean> {
+  purchaseRemoveAds(): Promise<boolean | null> {
     return this.purchase(IAP_PRODUCTS.REMOVE_ADS);
   }
-  purchaseShards(productId: string): Promise<boolean> {
+  purchaseShards(productId: string): Promise<boolean | null> {
     return this.purchase(productId);
   }
   async restorePurchases(): Promise<string> {
@@ -116,7 +123,7 @@ class IAPManager {
       await this.reconcile(info);
       return info.entitlements.active.remove_ads
         ? 'Ads Removed restored.'
-        : 'Restore complete. No Remove Ads purchase found. Purchased diamonds available to this installation have been reconciled.';
+        : 'No Remove Ads purchase found. Available diamond purchases were restored.';
     } catch {
       return 'Could not restore purchases. Check your connection and store account, then try again.';
     }

@@ -4,13 +4,14 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function sheet(platform) {
+function sheet(platform, adReady = true) {
+  let stateIndex = 0;
   const events = [];
   const node = (type, props) => ({ type, props });
   const imports = {
     'react/jsx-runtime': { jsx: node, jsxs: node, Fragment: 'Fragment' },
     react: {
-      useState: (value) => [value, () => {}],
+      useState: (value) => [++stateIndex === 4 ? adReady : value, () => {}],
       useRef: (value) => ({ current: value }),
       useEffect() {},
     },
@@ -61,7 +62,7 @@ function sheet(platform) {
   return {
     events,
     modal: find((item) => item.type === 'Modal', root).props,
-    watch: find((item) => item.props?.title === 'Watch ad · +10', root).props,
+    watch: find((item) => item.props?.title === 'Watch ad · +10', root)?.props,
   };
 }
 
@@ -83,4 +84,8 @@ test('Android rewarded presentation uses its post-interaction path only once', (
   assert.deepEqual(s.events, ['ad']);
   s.modal.onDismiss();
   assert.deepEqual(s.events, ['ad']);
+});
+
+test('rewarded action is hidden until an ad is ready', () => {
+  assert.equal(sheet('ios', false).watch, undefined);
 });

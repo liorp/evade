@@ -12,7 +12,7 @@
   "privacyPolicyUrl": "https://liorp.dev/privacy/#evade",
   "supportUrl": "https://liorp.dev/evade/",
   "supportEmail": "yellows_drivels.3o@icloud.com",
-  "releaseNotes": "Updated purchases and Restore Purchases. Purchased diamonds recover after an interrupted purchase. Existing game progress stays on this device.",
+  "releaseNotes": "Added the Game Center high score leaderboard. Improved purchase cancellation and store messages.",
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
@@ -20,7 +20,7 @@
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. RevenueCat handles Remove Ads and the 100, 500 and 1500 diamond packs using store-localized prices. Purchase controls appear only when their package and price are available. Restore Purchases is in Settings. No production ad units are configured. Native leaderboards require a configured leaderboard ID.",
+  "reviewNotes": "Evade works without an account and has no user-generated content. Play uses touch and drag. Lifting your finger ends the run. Open Scores, then Online leaderboard for Game Center. The leaderboard ID is com.liorpolak.evade.highscore (High Score). It is available in Game Center sandbox during review. Shop sells cosmetics for diamonds. Tap the diamond balance for the 100, 500 and 1500 diamond packs. Settings opens Remove Ads and Restore Purchases. Prices load from the App Store through RevenueCat.",
   "termsUrl": "https://liorp.dev/terms/",
   "promotionalText": "New: faster runs, six enemy shapes, diamonds and a quick intro tutorial.",
   "marketingUrl": "https://liorp.dev/evade/",
@@ -40,7 +40,7 @@
       "store/screenshots/ipad13-5-shop.png"
     ]
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "consumables": [
     {
       "productId": "com.liorpolak.evade.diamonds100",

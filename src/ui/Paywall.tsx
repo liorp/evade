@@ -41,9 +41,7 @@ export function Paywall() {
             {variant === 'b' ? 'Play ad-free' : 'Remove Ads'}
           </Text>
           {variant === 'b' && <RemoveAdsButton price={price} close={close} />}
-          <Text style={styles.body}>
-            One-time purchase removes ads. Your progress and cosmetics stay on this device.
-          </Text>
+          <Text style={styles.body}>One-time purchase removes ads.</Text>
           {variant === 'a' && <RemoveAdsButton price={price} close={close} />}
           <GlassButton
             testID="paywall.restore"
@@ -89,7 +87,7 @@ function RemoveAdsButton({ price, close }: { price: string | undefined; close: (
       onPress={() => {
         void iapManager.purchaseRemoveAds().then((ok) => {
           if (ok) close();
-          else Alert.alert('Purchase not completed');
+          else if (ok === false) Alert.alert('Purchase not completed', 'Try again.');
         });
       }}
     />

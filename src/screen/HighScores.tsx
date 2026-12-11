@@ -1,7 +1,7 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
 import { gameServicesAvailable, showLeaderboard } from '../services/gameServices';
@@ -79,15 +79,17 @@ export const HighScoresScreen: React.FC<HighScoresProps> = (props) => {
                     Alert.alert(
                       t('highScores.onlineLeaderboard', 'Online leaderboard'),
                       t(
-                        'highScores.onlineUnavailable',
-                        'Online leaderboard is not configured yet.',
+                        'highScores.gameSignInRequired',
+                        Platform.OS === 'ios'
+                          ? 'Sign in to Game Center.'
+                          : 'Sign in to Play Games.',
                       ),
                     );
                 })
                 .catch(() =>
                   Alert.alert(
                     t('common.error', 'Error'),
-                    t('highScores.onlineUnavailable', 'Online leaderboard unavailable.'),
+                    t('highScores.onlineUnavailable', 'Could not open scores. Try again.'),
                   ),
                 );
             }}

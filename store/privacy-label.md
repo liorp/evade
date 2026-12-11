@@ -1,4 +1,4 @@
-# Evade 1.1.1 privacy disclosure worksheet
+# Evade 1.1.2 privacy disclosure worksheet
 
 The build contains NSUserTrackingUsageDescription and requests ATT after Google's UMP consent flow and before starting Google Mobile Ads. App Privacy must be updated before submission of this build. ATT refusal does not prevent nonpersonalized ads when UMP permits ad requests. Privacy choices in Settings reopens the required UMP form.
 
@@ -15,7 +15,7 @@ App Store Connect answers for these SDKs (collected off-device):
 | Location: Coarse Location (IP-derived by advertising SDK) | Third-party advertising, analytics | Yes (SDK/device identifiers) | Yes |
 | Purchases: Purchase History | Analytics, app functionality | No | No |
 
-No precise location permission, contacts, photos, email address, name or other user content is collected by these integrations. RevenueCat receives purchase history under its anonymous app identifier for app functionality and analytics. There are no accounts and no custom verification server.
+No precise location permission, contacts, photos, email address, name or other user content is collected by these integrations. RevenueCat receives purchase history under its anonymous app identifier for app functionality and analytics. There are no app accounts and no custom verification server. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
 
 Sources reviewed 2026-12-11:
 

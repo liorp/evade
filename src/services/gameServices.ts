@@ -9,13 +9,20 @@ const leaderboardId =
     : process.env.EXPO_PUBLIC_PLAY_GAMES_LEADERBOARD_ID;
 
 export function gameServicesAvailable(): boolean {
-  return isNative && (Platform.OS === 'ios' || !!process.env.EXPO_PUBLIC_PLAY_GAMES_APP_ID);
+  return (
+    isNative &&
+    !!leaderboardId &&
+    (Platform.OS === 'ios' || !!process.env.EXPO_PUBLIC_PLAY_GAMES_APP_ID)
+  );
 }
 
 export async function signInToGames(): Promise<string | null> {
   if (!gameServicesAvailable()) return null;
   try {
-    const state = await gameServices.authentication.signIn();
+    // shortcut: use GameKit's startup state, restore retries when the SDK fixes refusal.
+    const state = await (Platform.OS === 'ios'
+      ? gameServices.authentication.getState()
+      : gameServices.authentication.signIn());
     trackGameCenterSignIn({ success: state.status === 'authenticated' });
     return state.status === 'authenticated' ? (state.player?.displayName ?? 'Player') : null;
   } catch (error) {
