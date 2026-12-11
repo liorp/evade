@@ -4,8 +4,8 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function setup({ hydrated = false, lookupCompleted = true } = {}) {
-  const state = { hydrated, lookupCompleted };
+function setup({ hydrated = false, lookupCompleted = true, trackingExplained = true } = {}) {
+  const state = { hydrated, lookupCompleted, trackingExplained };
   state.effects = [];
   state.calls = [];
   state.hydrate = undefined;
@@ -85,7 +85,7 @@ function createStartupImports(state) {
     './const/colors': { COLORS: { backgroundDeep: '#0A0A0B' } },
     './state/settingsStore': {
       useSettingsStore: Object.assign(() => ({}), {
-        getState: () => ({ trackingExplained: true }),
+        getState: () => ({ trackingExplained: state.trackingExplained }),
       }),
     },
     'expo-font': { useFonts: () => [false, null] },
@@ -116,3 +116,11 @@ function createStartupImports(state) {
     },
   };
 }
+
+test('a deferred tracking decision keeps ads off after startup', async () => {
+  const state = setup({ hydrated: true, trackingExplained: false });
+  state.finishLookup();
+  await flush();
+  assert(!state.calls.includes('ads'));
+  state.cleanup();
+});

@@ -65,14 +65,14 @@ function useShopScreen({ navigation }: ShopScreenProps) {
   const isItemEquipped = (item: CosmeticItem): boolean => {
     return equipped[item.category] === item.id;
   };
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const renderItem = createShopItemRenderer(
     isOwned,
     isItemEquipped,
     handleEquip,
     handlePurchase,
     t,
-    width >= 900,
+    Math.min(width, 1040) / fontScale,
   );
   return { t, navigation, selectedCategory, setSelectedCategory, items, renderItem };
 }
@@ -185,7 +185,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   itemCard: {
-    width: '30%',
     minHeight: 180,
     backgroundColor: '#151516',
     borderRadius: 0,
@@ -312,8 +311,9 @@ function createShopItemRenderer(
   handleEquip: (item: CosmeticItem) => void,
   handlePurchase: (item: CosmeticItem) => void,
   t: ReturnType<typeof useTranslation>['t'],
-  wide: boolean,
+  availableWidth: number,
 ) {
+  const cardWidth = shopCardWidth(availableWidth);
   return (item: CosmeticItem) => {
     const owned = isOwned(item.category, item.id);
     const itemEquipped = isItemEquipped(item);
@@ -327,7 +327,7 @@ function createShopItemRenderer(
         focusable
         style={[
           styles.itemCard,
-          wide && { width: '18%' },
+          { width: cardWidth },
           itemEquipped && styles.itemCardEquipped,
           owned && !itemEquipped && styles.itemCardOwned,
           isLocked && styles.itemCardLocked,
@@ -436,4 +436,11 @@ function PlayerPreview({ item }: { item: CosmeticItem }) {
       />
     </View>
   );
+}
+
+function shopCardWidth(width: number) {
+  if (width >= 900) return '18%';
+  if (width >= 360) return '30%';
+  if (width >= 230) return '47%';
+  return '100%';
 }

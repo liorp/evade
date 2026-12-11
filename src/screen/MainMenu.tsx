@@ -45,7 +45,9 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
             <SynthwaveBackground showHazards={width <= height && fontScale <= 1.5} />
           </View>
           <View style={[styles.bottom, wide && styles.wideBottom]}>
-            <Text style={styles.best}>Best {bestScore}</Text>
+            <Text maxFontSizeMultiplier={2} style={styles.best}>
+              Best {bestScore}
+            </Text>
             <View style={styles.secondaryRow}>
               <View style={pair}>
                 <GlassButton
@@ -111,7 +113,6 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'space-between', padding: 12, paddingTop: 24 },
   header: {
     flexShrink: 1,
-    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

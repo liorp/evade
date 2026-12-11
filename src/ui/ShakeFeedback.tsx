@@ -48,7 +48,14 @@ export function ShakeFeedbackModal() {
           contentContainerStyle={{ gap: 12 }}
           testID="feedback.sheet"
         >
-          <Text style={styles.title}>Send feedback?</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={2}
+            style={styles.title}
+          >
+            Send feedback?
+          </Text>
           <Text style={styles.body}>
             Open your mail app to send feedback to {BUILD_INFO.supportEmail}.
           </Text>

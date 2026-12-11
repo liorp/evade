@@ -12,6 +12,7 @@ interface ChromeTextProps {
 export const ChromeText: React.FC<ChromeTextProps> = ({ children, size = 48, style, testID }) => (
   <Text
     testID={testID}
+    maxFontSizeMultiplier={size >= 44 ? 1.25 : 1.8}
     numberOfLines={1}
     adjustsFontSizeToFit
     minimumFontScale={0.25}

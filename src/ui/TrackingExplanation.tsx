@@ -27,7 +27,7 @@ export function TrackingExplanationModal() {
   };
 
   const handleNotNow = () => {
-    useSettingsStore.setState({ trackingDeferred: true });
+    useSettingsStore.setState({ trackingExplained: false, trackingDeferred: true });
     close();
   };
 
@@ -35,7 +35,14 @@ export function TrackingExplanationModal() {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleNotNow}>
       <SafeAreaView style={styles.overlay}>
         <View style={styles.sheet} testID="tracking.explanation">
-          <Text style={styles.title}>Ad preferences</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={2}
+            style={styles.title}
+          >
+            Ad preferences
+          </Text>
           <ScrollView style={{ flexShrink: 1 }}>
             <Text style={styles.body}>
               Allow tracking to help measure ad performance. You can play without tracking.

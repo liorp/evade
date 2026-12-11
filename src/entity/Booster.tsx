@@ -73,7 +73,11 @@ export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew 
         );
       case 'multiplier':
         // Clear "x3" text
-        return <Text style={styles.multiplierText}>x3</Text>;
+        return (
+          <Text allowFontScaling={false} style={styles.multiplierText}>
+            x3
+          </Text>
+        );
       default:
         return <Text style={styles.iconText}>?</Text>;
     }

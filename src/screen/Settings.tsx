@@ -53,7 +53,12 @@ export function SettingsScreen({ navigation }: SettingsProps) {
           onPress={() => navigation.goBack()}
           variant="secondary"
         />
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          accessibilityRole="header"
+          style={styles.title}
+        >
           {t('settings.title')}
         </Text>
         <View style={{ width: 48 }} />

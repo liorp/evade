@@ -21,7 +21,7 @@ export function PriceRecovery() {
   }, [attempt]);
   return finished === attempt ? (
     <>
-      <Text style={{ color: COLORS.text }} testID="store.error">
+      <Text maxFontSizeMultiplier={2} style={{ color: COLORS.text }} testID="store.error">
         Could not load prices. Check your connection and try again.
       </Text>
       <GlassButton title="Retry" testID="store.retry" onPress={() => retry(attempt + 1)} />

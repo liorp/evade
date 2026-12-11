@@ -90,3 +90,64 @@ test('Android rewarded presentation uses its post-interaction path only once', (
 test('rewarded action is hidden until an ad is ready', () => {
   assert.equal(sheet('ios', false).watch, undefined);
 });
+
+test('store errors and the eight-second timeout both surface Retry', async () => {
+  let timeout;
+  let finished = -1;
+  let attempt = 0;
+  let calls = 0;
+  const jsx = (_type, props) => props;
+  const imports = {
+    'react/jsx-runtime': { jsx, jsxs: jsx },
+    react: {
+      useState: (value) =>
+        value === 0
+          ? [
+              attempt,
+              (next) => {
+                attempt = next;
+              },
+            ]
+          : [
+              finished,
+              (next) => {
+                finished = next;
+              },
+            ],
+      useEffect: (effect) => {
+        if (calls === attempt) effect();
+      },
+    },
+    'react-native': { Text: 'Text' },
+    '../const/colors': { COLORS: {} },
+    './GlassButton': { GlassButton: 'GlassButton' },
+    '../iap/iapManager': {
+      iapManager: {
+        initialize: () =>
+          ++calls === 1 ? new Promise(() => {}) : Promise.reject(new Error('offline')),
+      },
+    },
+  };
+  const exports = {};
+  const source = ts.transpileModule(readFileSync('src/ui/PriceRecovery.tsx', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  vm.runInNewContext(source, {
+    exports,
+    require: (name) => imports[name],
+    setTimeout(callback, delay) {
+      assert.equal(delay, 8000);
+      timeout = callback;
+    },
+  });
+  const render = () => exports.PriceRecovery().children;
+  assert.match(render(), /Loading/);
+  timeout();
+  const retry = render()[1];
+  assert.equal(retry.title, 'Retry');
+  retry.onPress();
+  assert.match(render(), /Loading/);
+  await new Promise(setImmediate);
+  assert.equal(render()[1].title, 'Retry');
+  assert.equal(calls, 2);
+});

@@ -189,9 +189,11 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   scoreColumn: {
+    minWidth: 70,
     flex: 1,
   },
   dateColumn: {
+    maxWidth: '50%',
     flexShrink: 1,
     textAlign: 'right',
   },
@@ -242,6 +244,7 @@ function HighScoresScoreList({ scores }: Pick<ReturnType<typeof useHighScoresScr
             ]}
           >
             <Text
+              maxFontSizeMultiplier={2}
               style={[
                 styles.rankText,
                 styles.rankColumn,
@@ -252,11 +255,16 @@ function HighScoresScoreList({ scores }: Pick<ReturnType<typeof useHighScoresScr
               {rank}
             </Text>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={2}
               style={[styles.scoreText, styles.scoreColumn, rank === 1 && styles.firstPlaceScore]}
             >
               {entry.score}
             </Text>
-            <Text style={[styles.dateText, styles.dateColumn]}>{formatDate(entry.date)}</Text>
+            <Text maxFontSizeMultiplier={1.8} style={[styles.dateText, styles.dateColumn]}>
+              {formatDate(entry.date)}
+            </Text>
           </View>
         );
       })}
@@ -278,9 +286,15 @@ function HighScoresContent({
       ) : (
         <>
           <View style={styles.tableHeader}>
-            <Text style={[styles.headerText, styles.rankColumn]}>{t('highScores.rank')}</Text>
-            <Text style={[styles.headerText, styles.scoreColumn]}>{t('highScores.score')}</Text>
-            <Text style={[styles.headerText, styles.dateColumn]}>{t('highScores.date')}</Text>
+            <Text maxFontSizeMultiplier={1.65} style={[styles.headerText, styles.rankColumn]}>
+              {t('highScores.rank')}
+            </Text>
+            <Text maxFontSizeMultiplier={1.65} style={[styles.headerText, styles.scoreColumn]}>
+              {t('highScores.score')}
+            </Text>
+            <Text maxFontSizeMultiplier={1.65} style={[styles.headerText, styles.dateColumn]}>
+              {t('highScores.date')}
+            </Text>
           </View>
           <HighScoresScoreList scores={scores} />
         </>

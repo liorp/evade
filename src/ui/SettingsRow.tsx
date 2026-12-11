@@ -81,8 +81,14 @@ export function Row({
         </Svg>
       </View>
       <View style={styles.labels}>
-        <Text style={[styles.label, danger && { color: tint }]}>{title}</Text>
-        {value && <Text style={styles.value}>{value}</Text>}
+        <Text maxFontSizeMultiplier={2} style={[styles.label, danger && { color: tint }]}>
+          {title}
+        </Text>
+        {value && (
+          <Text maxFontSizeMultiplier={2} style={styles.value}>
+            {value}
+          </Text>
+        )}
       </View>
       {onToggle && (
         <Switch

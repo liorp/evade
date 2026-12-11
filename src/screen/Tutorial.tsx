@@ -299,7 +299,14 @@ function createTutorialVisual(
           <View style={styles.stage} accessible={false}>
             <View style={styles.itemsSplit}>
               <View style={styles.itemsColumn}>
-                <Text style={styles.collectLabel}>{t('tutorial.steps.collectLabel')}</Text>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={1.6}
+                  style={styles.collectLabel}
+                >
+                  {t('tutorial.steps.collectLabel')}
+                </Text>
                 <View style={styles.entityRow}>
                   <Booster x={34} y={48} type="plus" ttlPercent={1} />
                   <Booster x={100} y={48} type="shield" ttlPercent={1} />
@@ -308,7 +315,14 @@ function createTutorialVisual(
               </View>
               <View style={styles.itemsDivider} />
               <View style={styles.itemsColumnNarrow}>
-                <Text style={styles.avoidLabel}>{t('tutorial.steps.avoidLabel')}</Text>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={1.6}
+                  style={styles.avoidLabel}
+                >
+                  {t('tutorial.steps.avoidLabel')}
+                </Text>
                 <View style={styles.entitySingle}>
                   <Debuff x={36} y={48} type="enlarge" ttlPercent={1} />
                 </View>

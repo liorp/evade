@@ -50,6 +50,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       ]}
     >
       <Text
+        maxFontSizeMultiplier={size === 'large' ? 1.6 : 2}
         style={[
           styles.text,
           size === 'large' && styles.largeText,

@@ -31,7 +31,14 @@ export function HelpButton({
       >
         <SafeAreaView style={styles.backdrop}>
           <View accessibilityViewIsModal style={styles.sheet}>
-            <Text style={styles.title}>{topic}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={2}
+              style={styles.title}
+            >
+              {topic}
+            </Text>
             <ScrollView style={{ flexShrink: 1 }}>
               <Text style={styles.text}>{text}</Text>
             </ScrollView>

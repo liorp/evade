@@ -118,7 +118,14 @@ export function ShardBalance() {
         }}
         style={styles.balance}
       >
-        <Text style={styles.balanceText}>{diamondSheet.balance} +</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={2}
+          style={styles.balanceText}
+        >
+          {diamondSheet.balance} +
+        </Text>
       </Pressable>
       <Modal
         visible={diamondSheet.visible}
@@ -140,7 +147,13 @@ export function ShardBalance() {
             style={[styles.sheet, { paddingBottom: Math.max(16, diamondSheet.insets.bottom) }]}
           >
             <View style={styles.header}>
-              <Text accessibilityRole="header" style={styles.title}>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.6}
+                accessibilityRole="header"
+                style={styles.title}
+              >
                 Diamonds
               </Text>
               <GlassButton
@@ -150,15 +163,7 @@ export function ShardBalance() {
                 onPress={() => diamondSheet.setVisible(false)}
               />
             </View>
-            <DiamondOffers
-              balance={diamondSheet.balance}
-              checkoutEnabled={diamondSheet.checkoutEnabled}
-              buy={diamondSheet.buy}
-              busy={diamondSheet.busy}
-              watchAd={diamondSheet.watchAd}
-              dailyLimit={diamondSheet.dailyLimit}
-              adReady={diamondSheet.adReady}
-            />
+            <DiamondOffers {...diamondSheet} />
           </View>
         </View>
       </Modal>
@@ -166,7 +171,7 @@ export function ShardBalance() {
   );
 }
 const styles = StyleSheet.create({
-  balance: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  balance: { maxWidth: '40%', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   balanceText: { color: COLORS.chromeGold, fontSize: 13, fontWeight: '700' },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.65)' },
   sheet: {
@@ -191,7 +196,6 @@ function DiamondOffers({
   balance,
   checkoutEnabled,
   buy,
-
   busy,
   watchAd,
   dailyLimit,
@@ -202,7 +206,14 @@ function DiamondOffers({
 >) {
   return (
     <ScrollView contentContainerStyle={styles.rows}>
-      <Text style={styles.currentBalance}>{balance}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.25}
+        style={styles.currentBalance}
+      >
+        {balance}
+      </Text>
       {!checkoutEnabled && <PriceRecovery />}
       {SHARD_PACKS.filter(
         (pack) => checkoutEnabled && iapManager.canPurchaseShards(pack.productId),
