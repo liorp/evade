@@ -128,7 +128,9 @@ export function ShardBalance() {
             </View>
             <ScrollView contentContainerStyle={styles.rows}>
               <Text style={styles.currentBalance}>{balance}</Text>
-              {SHARD_PACKS.map((pack) => {
+              {SHARD_PACKS.filter(
+                (pack) => checkoutEnabled && iapManager.canPurchaseShards(pack.productId),
+              ).map((pack) => {
                 const price = iapManager.getProductPrice(pack.productId);
                 return (
                   <GlassButton

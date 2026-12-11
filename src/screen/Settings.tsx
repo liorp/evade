@@ -248,7 +248,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
             <View style={styles.sectionLine} />
           </View>
 
-          {!adsRemoved && (
+          {!adsRemoved && iapManager.getRemoveAdsPrice() && (
             <View style={styles.purchaseButtonContainer}>
               <GlassButton
                 title={t('settings.removeAds', 'Remove Ads')}
