@@ -55,14 +55,20 @@ function timestamp() {
     .getState()
     .records.reduce((time, r) => Math.max(time, r.updated_at + 1), Date.now());
 }
-function put(id: string, value: unknown) {
-  useCommerceStore.getState().mergeRecords([record(id, value, timestamp())]);
+function put(id: string, value: unknown, updated_at = timestamp()) {
+  useCommerceStore.getState().mergeRecords([record(id, value, updated_at)]);
 }
 function captureProgress() {
   const state = useCommerceStore.getState();
   for (const key of keys)
     if (!state.records.some((r) => r.id === `setting:${key}`))
-      put(`setting:${key}`, useSettingsStore.getState()[key]);
+      put(
+        `setting:${key}`,
+        useSettingsStore.getState()[key],
+        useSettingsStore.getState()[key] === useSettingsStore.getInitialState()[key]
+          ? 0
+          : timestamp(),
+      );
   for (const entry of useHighscoreStore.getState().scores) {
     const id = `score:${entry.date}:${entry.score}`;
     if (!state.records.some((r) => r.id === id)) put(id, entry);

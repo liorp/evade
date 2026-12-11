@@ -46,3 +46,16 @@ test('a deleted setting returns to its default without clearing other progress',
   assert.equal(s.useCommerceStore.getState().balance, 0);
   s.stop();
 });
+
+test('fresh device defaults do not overwrite existing account preferences', async () => {
+  const s = await progress();
+  const records = s.useCommerceStore.getState().records;
+  const music = records.find((r) => r.id === 'setting:musicEnabled');
+  assert.equal(music.updated_at, 0);
+  s.applyProgress([
+    ...records.filter((r) => r.id !== music.id),
+    { ...music, updated_at: 50, payload: 'false' },
+  ]);
+  assert.equal(s.settings.getState().musicEnabled, false);
+  s.stop();
+});
