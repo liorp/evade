@@ -4,9 +4,12 @@ import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trackShare } from '../analytics';
 import { COLORS } from '../const/colors';
+import type { EnemyTheme } from '../cosmetics/constants';
 import { Enemy } from '../entity/Enemy';
 import { ChromeText, GlassButton } from '../ui';
 import type { GameOverData } from './GameEngine';
+
+export type FatalHazard = GameOverData & { theme: EnemyTheme };
 
 interface GameOverModalProps {
   visible: boolean;
@@ -15,7 +18,7 @@ interface GameOverModalProps {
   bestScore: number;
   isNewBest: boolean;
   shardsEarned: number;
-  fatalHazard: GameOverData | null;
+  fatalHazard: FatalHazard | null;
   onRetry: () => void;
   onMenu: () => void;
 }
@@ -35,13 +38,12 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   if (!visible) return null;
   return (
     <View testID="results.screen" style={styles.overlay}>
-      {fatalHazard?.collisionPosition && fatalHazard.enemySpeedTier && (
+      {fatalHazard?.collisionPosition && fatalHazard.enemy && (
         <Enemy
           x={fatalHazard.collisionPosition.x}
           y={fatalHazard.collisionPosition.y}
-          speedTier={fatalHazard.enemySpeedTier}
-          ttlPercent={1}
-          outline
+          {...fatalHazard.enemy}
+          theme={fatalHazard.theme}
         />
       )}
       <SafeAreaView style={{ flex: 1 }}>

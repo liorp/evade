@@ -23,12 +23,12 @@ final class Smoke: XCTestCase {
     app.buttons["results.menu"].tap()
     XCTAssertTrue(app.buttons["menu.settings"].waitForExistence(timeout: 5))
     app.buttons["menu.settings"].tap()
-    app.swipeUp()
     let remove = app.buttons["settings.paywall"]
     XCTAssertTrue(remove.waitForExistence(timeout: 10), app.debugDescription)
     remove.tap()
     XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5), app.debugDescription)
     XCTAssertTrue(app.staticTexts["paywall.title"].exists)
+    XCTAssertTrue(app.buttons["paywall.purchase"].waitForExistence(timeout: 10))
     let b = XCTAttachment(screenshot: app.screenshot()); b.name = "paywall-variant-b"; b.lifetime = .keepAlways; add(b)
     app.buttons["Close"].tap()
   }
@@ -82,9 +82,13 @@ final class Smoke: XCTestCase {
     let purchased = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["paywall.close"])
     XCTAssertEqual(XCTWaiter.wait(for: [purchased], timeout: 30), .completed)
     XCTAssertFalse(entry.exists)
+    for _ in 0..<6 {
+      if app.buttons["settings.restore"].isHittable { break }
+      app.swipeUp()
+    }
     app.buttons["settings.restore"].tap()
     XCTAssertTrue(app.alerts["Restore Purchases"].waitForExistence(timeout: 30))
-    XCTAssertTrue(app.alerts["Restore Purchases"].staticTexts["Ads Removed restored."].exists, app.debugDescription)
+    XCTAssertTrue(app.alerts["Restore Purchases"].staticTexts["Remove Ads restored."].exists, app.debugDescription)
     app.alerts["Restore Purchases"].buttons["OK"].tap()
   }
   @available(iOS 17.0, *)

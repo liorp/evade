@@ -17,9 +17,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
       "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "infoPlist": {
-        "NSUserTrackingUsageDescription": "Your permission helps support Evade with advertising.",
+        "NSUserTrackingUsageDescription": "Allow tracking to help measure ad performance. You can play without tracking.",
         "FirebaseAutomaticScreenReportingEnabled": false,
         "ITSAppUsesNonExemptEncryption": false,
         "UISupportedInterfaceOrientations": [
@@ -105,7 +105,7 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "googleServicesFile": "./src/firebase/google-services.json",
-      "versionCode": 8
+      "versionCode": 9
     },
     "web": {
       "favicon": "./assets/favicon.png"

@@ -1,12 +1,10 @@
-import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { getRemoteFlags } from '../config/flags';
 import { COLORS } from '../const/colors';
-import { GlassButton } from '../ui/GlassButton';
 import { HelpButton } from '../ui/HelpButton';
+import { Row } from '../ui/SettingsRow';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { deleteAccount, retrySync, signIn, signOutAccount, useAccount } from './account';
-
-const APPLE_SIGN_IN_ENABLED = false;
 
 export function AccountControls() {
   const account = useAccount();
@@ -21,34 +19,22 @@ export function AccountControls() {
       ],
     );
   return (
-    <View style={{ gap: 12, marginBottom: 24 }} testID="settings.account">
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: COLORS.text, fontSize: 18 }}>Account</Text>
+    <View testID="settings.account">
+      <Row icon="account" title="Account" value={account.uid ? 'Signed in' : undefined}>
         <HelpButton
           topic="Account"
           testID="settings.help.account"
-          text="Sign in to keep your data on all your devices. Your diamonds, cosmetics, scores and settings sync. Add Google sign-in on your iPhone to use the same account on Android. Deleting your account keeps data on this device. Delete Apple-linked accounts on an iPhone."
+          text="Sign in with Google to sync your progress across devices. Your diamonds, cosmetics, scores and settings sync. Deleting your account keeps data on this device."
         />
-      </View>
-      {account.uid ? (
-        <SignedInControls
-          providers={account.providers}
-          busy={account.busy}
-          confirmDelete={confirmDelete}
+      </Row>
+      {!account.uid && (
+        <Row
+          icon="account"
+          title="Sign in with Google"
+          testID="settings.account.google"
+          disabled={account.busy}
+          onPress={() => void signIn('google')}
         />
-      ) : (
-        <>
-          <Text style={{ color: COLORS.textMuted }}>Keep your data across devices</Text>
-          {APPLE_SIGN_IN_ENABLED && Platform.OS === 'ios' && (
-            <AppleSignInButton disabled={account.busy} />
-          )}
-          <GlassButton
-            title="Sign in with Google"
-            testID="settings.account.google"
-            disabled={account.busy}
-            onPress={() => void signIn('google')}
-          />
-        </>
       )}
       {(account.status === 'SigningIn' || account.status === 'Deleting') && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -63,10 +49,15 @@ export function AccountControls() {
           <Text style={{ color: '#FF4D4D', fontSize: 14 }} testID="settings.account.error">
             {account.error}
           </Text>
-          {account.uid !== null && (
-            <GlassButton title="Retry sync" variant="secondary" onPress={retrySync} />
-          )}
+          {account.uid !== null && <Row icon="account" title="Retry sync" onPress={retrySync} />}
         </>
+      )}
+      {account.uid && (
+        <SignedInControls
+          providers={account.providers}
+          busy={account.busy}
+          confirmDelete={confirmDelete}
+        />
       )}
     </View>
   );
@@ -82,47 +73,30 @@ function SignedInControls({
 }) {
   return (
     <>
-      <Text style={{ color: COLORS.textMuted }}>Signed in</Text>
       {!providers.includes('google.com') && (
-        <GlassButton
+        <Row
+          icon="account"
           title="Add Google sign-in"
           disabled={busy}
           testID="settings.account.link-google"
           onPress={() => void signIn('google', true)}
         />
       )}
-      <GlassButton
+      <Row
+        icon="account"
         title="Sign out"
-        variant="secondary"
         disabled={busy}
         testID="settings.account.sign-out"
         onPress={() => void signOutAccount()}
       />
-      <GlassButton
+      <Row
+        icon="delete"
         title="Delete account"
-        variant="danger"
+        danger
         disabled={busy}
         testID="settings.account.delete"
         onPress={confirmDelete}
       />
     </>
-  );
-}
-
-function AppleSignInButton({ disabled }: { disabled: boolean }) {
-  const {
-    AppleButton,
-  }: typeof import('@invertase/react-native-apple-authentication') = require('@invertase/react-native-apple-authentication');
-  return (
-    <View pointerEvents={disabled ? 'none' : 'auto'} accessibilityState={{ disabled }}>
-      <AppleButton
-        testID="settings.account.apple"
-        buttonStyle={AppleButton.Style.WHITE}
-        buttonType={AppleButton.Type.SIGN_IN}
-        cornerRadius={0}
-        style={{ width: '100%', height: 48 }}
-        onPress={() => void signIn('apple')}
-      />
-    </View>
   );
 }

@@ -1,15 +1,17 @@
 import type React from 'react';
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolateColor,
   type SharedValue,
   useAnimatedStyle,
+  useFrameCallback,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { Polygon } from 'react-native-svg';
 import {
   PLAYER_COLORS,
   type PlayerColorId,
@@ -25,7 +27,7 @@ interface PlayerProps {
   hasShield?: boolean;
   showHitbox?: boolean;
   scale?: number;
-  // Cosmetic props
+  preview?: boolean;
   shape?: PlayerShape;
   colorId?: PlayerColorId;
   trail?: PlayerTrail;
@@ -40,7 +42,6 @@ function usePlayer({
   scale = 1,
   shape = 'circle',
   colorId = 'green',
-  trail = 'none',
   glow = 'none',
 }: PlayerProps) {
   const colorData = PLAYER_COLORS[colorId];
@@ -90,7 +91,6 @@ function usePlayer({
     };
   });
   const renderShape = createPlayerShape(playerColor, shape);
-  const showTrail = trail !== 'none';
   return {
     animatedStyle,
     hasShield,
@@ -98,7 +98,6 @@ function usePlayer({
     isEnlarged,
     enlargeIndicatorStyle,
     glow,
-    showTrail,
     glowStyle,
     renderShape,
     showHitbox,
@@ -114,24 +113,26 @@ export const Player: React.FC<PlayerProps> = (props) => {
     isEnlarged,
     enlargeIndicatorStyle,
     glow,
-    showTrail,
     glowStyle,
     renderShape,
     showHitbox,
   } = context;
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]}>
-      {/* Shield */}
-      {hasShield && <Animated.View style={[styles.shield, shieldStyle]} />}
-      {/* Enlarge indicator */}
-      {isEnlarged && <Animated.View style={[styles.enlargeIndicator, enlargeIndicatorStyle]} />}
-      {/* Glow */}
-      {(glow !== 'none' || showTrail) && <Animated.View style={[styles.glow, glowStyle]} />}
-      {/* Player shape */}
-      {renderShape()}
-      {showHitbox && <View pointerEvents="none" style={styles.hitbox} />}
-    </Animated.View>
+    <>
+      {props.trail && props.trail !== 'none' && <Trail {...props} trail={props.trail} />}
+      <Animated.View style={[styles.container, animatedStyle]}>
+        {/* Shield */}
+        {hasShield && <Animated.View style={[styles.shield, shieldStyle]} />}
+        {/* Enlarge indicator */}
+        {isEnlarged && <Animated.View style={[styles.enlargeIndicator, enlargeIndicatorStyle]} />}
+        {/* Glow */}
+        {glow !== 'none' && <Animated.View style={[styles.glow, glowStyle]} />}
+        {/* Player shape */}
+        {renderShape()}
+        {showHitbox && <View pointerEvents="none" style={styles.hitbox} />}
+      </Animated.View>
+    </>
   );
 };
 
@@ -198,17 +199,9 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },
-  hexagon: {
-    borderRadius: GAME.PLAYER_RADIUS * 0.3,
-    transform: [{ rotate: '30deg' }],
-  },
-  star: {
-    borderRadius: GAME.PLAYER_RADIUS * 0.2,
-    transform: [{ rotate: '45deg' }],
-  },
 });
 
-function createPlayerShape(playerColor: string, shape: string) {
+function createPlayerShape(playerColor: string, shape: PlayerShape) {
   return () => {
     const baseStyle = {
       width: GAME.PLAYER_RADIUS * 2,
@@ -226,9 +219,19 @@ function createPlayerShape(playerColor: string, shape: string) {
           </View>
         );
       case 'hexagon':
-        return <View style={[baseStyle, styles.hexagon]} />;
       case 'star':
-        return <View style={[baseStyle, styles.star]} />;
+        return (
+          <Svg width={baseStyle.width} height={baseStyle.height} viewBox="0 0 100 100">
+            <Polygon
+              fill={playerColor}
+              points={
+                shape === 'hexagon'
+                  ? '50,0 93,25 93,75 50,100 7,75 7,25'
+                  : '50,0 64,31 98,35 73,58 79,91 50,75 21,91 27,58 2,35 36,31'
+              }
+            />
+          </Svg>
+        );
       default:
         return <View style={[baseStyle, styles.circle]} />;
     }
@@ -259,4 +262,97 @@ function useGlowAnimation(
       glowPulse.value = 1;
     }
   }, [glow, glowPulse, rgbProgress]);
+}
+
+const samples = [6, 5, 4, 3, 2, 1];
+const rainbow = ['#ff4055', '#ffa629', '#ffeb3b', '#45ee83', '#38baff', '#aa64ff'];
+const fire = ['#fff7a3', '#ffc628', '#ff911b', '#ff5b14', '#ff3512', '#f02000'];
+
+type TrailKind = Exclude<PlayerTrail, 'none'>;
+type Point = { x: number; y: number };
+
+const Trail = memo(function Trail({
+  x,
+  y,
+  trail,
+  shape = 'circle',
+  colorId = 'green',
+  preview,
+}: PlayerProps & { trail: TrailKind }) {
+  const history = useSharedValue<Point[]>(
+    preview
+      ? [1, 2, 3, 4, 5, 6].map((step) => ({
+          x: GAME.PLAYER_RADIUS - step * 17,
+          y: GAME.PLAYER_RADIUS + step * 6,
+        }))
+      : [],
+  );
+  const last = useSharedValue<Point | null>(null);
+  const sampledAt = useSharedValue(0);
+  useFrameCallback(({ timestamp }) => {
+    if (timestamp - sampledAt.value < 32) return;
+    sampledAt.value = timestamp;
+    const point = last.value;
+    if (point && point.x === x.value && point.y === y.value) {
+      if (history.value.length) history.value = history.value.slice(0, -1);
+      return;
+    }
+    if (point) history.value = [point, ...history.value.slice(0, 5)];
+    last.value = { x: x.value, y: y.value };
+  }, !preview);
+
+  const color = PLAYER_COLORS[colorId].hex;
+  return samples.map((step) => (
+    <TrailMark key={step} history={history} step={step} trail={trail}>
+      {trail === 'ghost' ? (
+        createPlayerShape(color, shape)()
+      ) : (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { borderRadius: GAME.PLAYER_RADIUS, backgroundColor: trailColor(trail, step, color) },
+          ]}
+        />
+      )}
+    </TrailMark>
+  ));
+});
+
+function trailColor(trail: TrailKind, step: number, color: string) {
+  if (trail === 'rainbow') return rainbow[step - 1];
+  if (trail === 'fire') return fire[step - 1];
+  return color;
+}
+
+function TrailMark({
+  history,
+  step,
+  trail,
+  children,
+}: {
+  history: SharedValue<Point[]>;
+  step: number;
+  trail: TrailKind;
+  children: React.ReactNode;
+}) {
+  const particle = trail === 'particle';
+  const opacity = (trail === 'ghost' ? 0.52 : 1) * (1 - step * 0.11);
+  const scale = particle ? 0.24 - step * 0.022 : 0.94 - step * 0.11;
+  const scatter = particle ? 12 * (-1) ** step : 0;
+  const position = useAnimatedStyle(() => {
+    const point = history.value[step - 1];
+    return {
+      opacity: point ? opacity : 0,
+      transform: [
+        { translateX: (point?.x ?? 0) - GAME.PLAYER_RADIUS },
+        { translateY: (point?.y ?? 0) - GAME.PLAYER_RADIUS + scatter },
+        { scale },
+      ],
+    };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[styles.container, position]}>
+      {children}
+    </Animated.View>
+  );
 }

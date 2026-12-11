@@ -11,7 +11,7 @@ function sheet(platform, adReady = true) {
   const imports = {
     'react/jsx-runtime': { jsx: node, jsxs: node, Fragment: 'Fragment' },
     react: {
-      useState: (value) => [++stateIndex === 4 ? adReady : value, () => {}],
+      useState: (value) => [++stateIndex === 3 ? adReady : value, () => {}],
       useRef: (value) => ({ current: value }),
       useEffect() {},
     },
@@ -42,6 +42,7 @@ function sheet(platform, adReady = true) {
     '../state/shardStore': {
       useShardStore: () => ({ balance: 0, canWatchRewardedAd: () => true, recordRewardedAd() {} }),
     },
+    './PriceRecovery': { PriceRecovery: 'PriceRecovery' },
     './GlassButton': { GlassButton: 'GlassButton' },
   };
   const exports = {};

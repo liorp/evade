@@ -21,7 +21,7 @@ import type { Booster, Debuff, Enemy, GameState, Handedness, Position } from './
 export interface GameOverData {
   score: number;
   collisionPosition?: Position;
-  enemySpeedTier?: Enemy['speedTier'];
+  enemy?: Pick<Enemy, 'shape' | 'speedTier' | 'colorVariant'> & { ttlPercent: number };
 }
 
 type GameEvent =
@@ -229,7 +229,7 @@ export class GameEngine {
     const playerRadius = this.state.activeEffects.enlarge.active
       ? GAME.PLAYER_RADIUS * this.state.activeEffects.enlarge.scale
       : GAME.PLAYER_RADIUS;
-    if (this.resolveCollision(playerRadius)) return;
+    if (this.resolveCollision(playerRadius, timestamp)) return;
     this.trackCloseDodges(playerRadius);
     this.collectItems(timestamp);
     this.spawnEnemies(timestamp, difficulty);
@@ -238,7 +238,7 @@ export class GameEngine {
     this.moveEnemies(timestamp, deltaTime, difficulty);
   }
 
-  private resolveCollision(playerRadius: number): boolean {
+  private resolveCollision(playerRadius: number, timestamp: number): boolean {
     const collidedEnemy = checkCollision(
       this.state.playerPosition,
       this.state.enemies,
@@ -264,7 +264,12 @@ export class GameEngine {
         const gameOverData: GameOverData = {
           score: this.state.score,
           collisionPosition: collidedEnemy.position,
-          enemySpeedTier: collidedEnemy.speedTier,
+          enemy: {
+            speedTier: collidedEnemy.speedTier,
+            shape: collidedEnemy.shape,
+            colorVariant: collidedEnemy.colorVariant,
+            ttlPercent: Math.max(0, 1 - (timestamp - collidedEnemy.spawnTime) / GAME.ENEMY_MAX_TTL),
+          },
         };
         this.emit('gameOver', gameOverData);
         return true;

@@ -10,6 +10,7 @@ import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { GlassButton } from './GlassButton';
 import { HelpButton } from './HelpButton';
+import { PriceRecovery } from './PriceRecovery';
 
 export const usePaywall = create<{
   source: string | null;
@@ -18,7 +19,7 @@ export const usePaywall = create<{
 }>((set) => ({
   source: null,
   open: (source) => {
-    if (iapManager.isAvailable()) set({ source });
+    if (source === 'settings' || iapManager.isAvailable()) set({ source });
   },
   close: () => set({ source: null }),
 }));
@@ -35,32 +36,35 @@ export function Paywall() {
     if (source && price && !owned) trackPaywallView(source, variant);
   }, [source, variant, price, owned]);
   return (
-    <Modal
-      visible={!!source && !owned && !!price}
-      transparent
-      animationType="fade"
-      onRequestClose={close}
-    >
+    <Modal visible={!!source && !owned} transparent animationType="fade" onRequestClose={close}>
       <SafeAreaView style={styles.overlay}>
         <View style={styles.sheet} accessibilityViewIsModal>
           <PaywallHeader close={close} />
           <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-            {badge && (
-              <Text testID="paywall.sale" style={styles.badge}>
-                {badge}
-              </Text>
-            )}
-            {variant === 'b' && (
-              <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-            )}
-            <HelpButton
-              topic="Remove ads"
-              text="A one-time purchase removes ads. Sign in from Settings to keep progress across devices."
-              testID="paywall.help.ads"
-            />
-            {variant === 'a' && (
-              <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-            )}
+            <View style={styles.card}>
+              {price && badge && (
+                <Text testID="paywall.sale" style={styles.badge}>
+                  {badge}
+                </Text>
+              )}
+              {price ? (
+                <>
+                  <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ color: COLORS.text, flex: 1 }}>
+                      ✓ {variant === 'b' ? 'No recurring charges' : 'One-time purchase'}
+                    </Text>
+                    <HelpButton
+                      topic="Remove ads"
+                      text="A one-time purchase removes ads. Sign in from Settings to keep progress across devices."
+                      testID="paywall.help.ads"
+                    />
+                  </View>
+                </>
+              ) : (
+                <PriceRecovery />
+              )}
+            </View>
             <GlassButton
               testID="paywall.restore"
               title="Restore Purchases"
@@ -127,6 +131,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.backgroundDeep,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  card: { backgroundColor: COLORS.backgroundPanel, borderRadius: 12, padding: 12, gap: 6 },
   scroll: { flexGrow: 0 },
   content: { gap: 8 },
   title: { flexShrink: 1, color: COLORS.chromeGold, fontSize: 20, fontWeight: '600' },
@@ -139,16 +144,15 @@ function RemoveAdsButton({
   busy,
   setBusy,
 }: {
-  price: string | undefined;
+  price: string;
   close: () => void;
   busy: boolean;
   setBusy: (b: boolean) => void;
 }) {
-  if (!price) return null;
   return (
     <GlassButton
       testID="paywall.purchase"
-      title={price ? `Remove Ads · ${price}` : 'Remove Ads'}
+      title={`Remove Ads · ${price}`}
       disabled={busy}
       onPress={() => {
         if (busy) return;

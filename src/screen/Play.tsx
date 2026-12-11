@@ -35,7 +35,7 @@ import { Player } from '../entity/Player';
 import { ContinueModal } from '../game/ContinueModal';
 import { GAME } from '../game/constants';
 import { GameEngine, type GameEventCallback, type GameOverData } from '../game/GameEngine';
-import { GameOverModal } from '../game/GameOverModal';
+import { type FatalHazard, GameOverModal } from '../game/GameOverModal';
 import { HardwareInput } from '../game/HardwareInput';
 import type {
   ActiveEffects,
@@ -287,7 +287,7 @@ function showGameDeath(
   { runState: run, gamePresentationState: game, handleActualGameOver }: LiveGame,
   data: GameOverData,
 ) {
-  run.setFatalHazard(data);
+  run.setFatalHazard({ ...data, theme: run.equipped.enemyTheme });
   game.fatalHazardRef.current = data;
   if (run.sfxEnabled) void audioManager.playGameOver();
   if (run.hapticsEnabled) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -349,6 +349,7 @@ function useRunCompletion(run: RunState, game: GamePresentationState) {
     run.setSettlingRun(false);
     if (
       !useSettingsStore.getState().trackingExplained &&
+      !useSettingsStore.getState().trackingDeferred &&
       !usePurchaseStore.getState().adsRemoved &&
       !isUITest()
     ) {
@@ -363,15 +364,14 @@ function recordFinishedRun(engine: GameEngine, run: RunState, game: GamePresenta
     run.addScore(score);
     void submitGameScore(score);
   }
-  const tier = game.fatalHazardRef.current?.enemySpeedTier;
-  const shapes = { slow: 'circle', medium: 'diamond', fast: 'triangle' } as const;
+  const enemy = game.fatalHazardRef.current?.enemy;
   trackGameEnded({
     score,
     duration_ms: Math.round(engine.getState().playTime),
     ...engine.getRunStats(),
     death_cause: game.fatalHazardRef.current?.collisionPosition ? 'collision' : 'finger_lift',
-    death_tier: tier ?? 'none',
-    death_shape: tier ? shapes[tier] : 'none',
+    death_tier: enemy?.speedTier ?? 'none',
+    death_shape: enemy?.shape ?? 'none',
     continues_used: game.didUseContinueRef.current ? 1 : 0,
     high_score: highScore,
   });
@@ -413,7 +413,7 @@ function useRunState() {
   const { equipped } = useCosmeticStore();
   const { addShards } = useShardStore();
   const bestScore = getBestScore();
-  const [fatalHazard, setFatalHazard] = useState<GameOverData | null>(null);
+  const [fatalHazard, setFatalHazard] = useState<FatalHazard | null>(null);
   const [score, setScore] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const [isGameOver, setIsGameOver] = useState(false);

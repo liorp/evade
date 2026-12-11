@@ -53,6 +53,12 @@ final class ReviewTour: XCTestCase {
     privacyAndAlerts()
     let button = app.buttons[label].firstMatch
     XCTAssertTrue(button.waitForExistence(timeout: timeout), app.debugDescription)
+    if label.hasPrefix("settings.") || label == "Replay Tutorial" {
+      for _ in 0..<6 {
+        if button.isHittable { break }
+        if button.frame.midY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
+      }
+    }
     button.tap()
     Thread.sleep(forTimeInterval: 1)
   }
@@ -106,9 +112,9 @@ final class ReviewTour: XCTestCase {
     for step in 1...8 {
       if !skip.exists { break }
       capture("tutorial-\(step)")
-      tap(app.buttons["Start"].exists ? "Start" : "Next")
+      tap("tutorial.next")
     }
-    tap("HOW TO", timeout: 30)
+    tap("menu.instructions", timeout: 30)
     capture("instructions")
     for topic in ["goalText", "controlsText", "duration", "boostersText", "shield", "multiplier", "debuffsText", "enlarge", "tips"] {
       help("instructions.help.\(topic)")
@@ -131,7 +137,7 @@ final class ReviewTour: XCTestCase {
     capture("game-over")
     Thread.sleep(forTimeInterval: 3)
     tap("results.menu")
-    tap("SCORES")
+    tap("menu.scores")
     capture("high-scores")
     tap("Online leaderboard")
     Thread.sleep(forTimeInterval: 3)
@@ -145,7 +151,7 @@ final class ReviewTour: XCTestCase {
       if app.buttons[label].firstMatch.exists { app.buttons[label].firstMatch.tap() }
     }
     tap("Back")
-    tap("SHOP")
+    tap("menu.shop")
     capture("cosmetics")
     Thread.sleep(forTimeInterval: 3)
     let balance = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Diamonds:")).firstMatch
@@ -178,7 +184,7 @@ final class ReviewTour: XCTestCase {
     tap("settings.help.account")
     capture("account-help")
     tap("Done")
-    app.swipeUp()
+    app.swipeDown()
     tap("settings.paywall", timeout: 20)
     let removeAds = app.buttons["paywall.purchase"]
     XCTAssertTrue(removeAds.waitForExistence(timeout: 10))
@@ -214,9 +220,9 @@ final class ReviewTour: XCTestCase {
       capture("tutorial-replay-\(step)")
       let topic = ["move", "dodge", "items", "diamonds"][step - 1]
       help("tutorial.help.\(topic)")
-      tap(step == 4 ? "Start" : "Next")
+      tap("tutorial.next")
     }
-    tap("menu.settings")
+    XCTAssertTrue(app.buttons["settings.back"].exists)
     capture("settings")
     Thread.sleep(forTimeInterval: 3)
   }

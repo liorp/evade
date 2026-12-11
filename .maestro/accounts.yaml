@@ -3,6 +3,10 @@ appId: ${APP_ID}
 - runFlow: smoke.yaml
 - tapOn:
     id: menu.settings
+- scrollUntilVisible:
+    element:
+      id: settings.account.google
+    direction: DOWN
 - assertVisible:
     id: settings.account.google
 - takeScreenshot: 05-accounts
@@ -21,6 +25,10 @@ appId: ${APP_ID}
       account_fixture: signed-in
 - tapOn:
     id: menu.settings
+- scrollUntilVisible:
+    element:
+      id: settings.account.delete
+    direction: DOWN
 - tapOn:
     id: settings.account.delete
 - assertVisible: 'Remove your account and synced data. Data on this device stays.'

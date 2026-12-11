@@ -27,7 +27,7 @@ export function TrackingExplanationModal() {
   };
 
   const handleNotNow = () => {
-    setTrackingExplained(true);
+    useSettingsStore.setState({ trackingDeferred: true });
     close();
   };
 
@@ -38,7 +38,7 @@ export function TrackingExplanationModal() {
           <Text style={styles.title}>Ad preferences</Text>
           <ScrollView style={{ flexShrink: 1 }}>
             <Text style={styles.body}>
-              Evade shows ads to stay free. Your choice does not change any game features.
+              Allow tracking to help measure ad performance. You can play without tracking.
             </Text>
           </ScrollView>
           <GlassButton testID="tracking.continue" title="Continue" onPress={handleContinue} />

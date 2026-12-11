@@ -125,3 +125,27 @@ function makeEngine(flags) {
   );
   return { engine: new exports.GameEngine(1000, 1000, 'right'), spawn };
 }
+
+test('fatal collision preserves the actual shape, variant and remaining color lifetime', () => {
+  const { engine, spawn } = makeEngine({ startAtSeconds: 0, enemySpeedMultiplier: 1 });
+  engine.start();
+  engine.resume();
+  const state = engine.getState();
+  let result;
+  engine.setEventCallback((event, data) => {
+    if (event === 'gameOver') result = data;
+  });
+  state.enemies = [
+    {
+      ...spawn.createEnemy({ ...state.playerPosition }, 5000, 0),
+      shape: 'star',
+      speedTier: 'fast',
+      colorVariant: 2,
+    },
+  ];
+  engine.update(5200, 200);
+  assert.equal(result.enemy.shape, 'star');
+  assert.equal(result.enemy.speedTier, 'fast');
+  assert.equal(result.enemy.colorVariant, 2);
+  assert.equal(result.enemy.ttlPercent, 1 - 200 / constants.GAME.ENEMY_MAX_TTL);
+});

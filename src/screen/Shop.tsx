@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   trackItemEquipped,
@@ -20,6 +21,8 @@ import {
 } from '../analytics';
 import { COLORS } from '../const/colors';
 import { type CosmeticCategory, type CosmeticItem, getCosmeticItems } from '../cosmetics/constants';
+import { Player } from '../entity/Player';
+import { GAME } from '../game/constants';
 import { flushCommerce } from '../state/commerceStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
 import { useShardStore } from '../state/shardStore';
@@ -214,19 +217,6 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
   },
-  placeholderPreview: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#343431',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  placeholderText: {
-    color: COLORS.textPrimary,
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
   itemName: {
     color: COLORS.textPrimary,
     fontSize: 12,
@@ -331,7 +321,7 @@ function createShopItemRenderer(
 
     return (
       <Pressable
-        key={item.id}
+        key={item.category + item.id}
         accessibilityRole="button"
         accessibilityLabel={`${item.name}, ${owned ? t('shop.owned') : `${item.price} diamonds`}`}
         focusable
@@ -349,9 +339,7 @@ function createShopItemRenderer(
           {item.preview ? (
             <View style={[styles.colorPreview, { backgroundColor: item.preview }]} />
           ) : (
-            <View style={styles.placeholderPreview}>
-              <Text style={styles.placeholderText}>{item.name[0]}</Text>
-            </View>
+            <PlayerPreview item={item} />
           )}
         </View>
 
@@ -400,6 +388,7 @@ function ShopTabsWrapper({
         {CATEGORIES.map((cat) => (
           <Pressable
             key={cat.key}
+            testID={`shop.${cat.key}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: selectedCategory === cat.key }}
             style={[styles.tab, selectedCategory === cat.key && styles.tabActive]}
@@ -414,6 +403,37 @@ function ShopTabsWrapper({
           </Pressable>
         ))}
       </ScrollView>
+    </View>
+  );
+}
+
+function PlayerPreview({ item }: { item: CosmeticItem }) {
+  const equipped = useCosmeticStore((state) => state.equipped);
+  const look = { ...equipped, [item.category]: item.id };
+  const center = useSharedValue<number>(GAME.PLAYER_RADIUS);
+  const trail = look.playerTrail !== 'none';
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        width: GAME.PLAYER_RADIUS * 2,
+        height: GAME.PLAYER_RADIUS * 2,
+        transform: [
+          { translateX: trail ? 14 : 0 },
+          { translateY: trail ? -6 : 0 },
+          { scale: trail ? 0.4 : 0.48 },
+        ],
+      }}
+    >
+      <Player
+        preview
+        x={center}
+        y={center}
+        shape={look.playerShape}
+        colorId={look.playerColor}
+        trail={look.playerTrail}
+        glow={look.playerGlow}
+      />
     </View>
   );
 }

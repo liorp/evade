@@ -19,13 +19,14 @@ import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { useShardStore } from '../state/shardStore';
 import { GlassButton } from './GlassButton';
 import { HelpButton } from './HelpButton';
+import { PriceRecovery } from './PriceRecovery';
 
 function useDiamondSheet() {
   useStoreProducts();
   const { balance, canWatchRewardedAd, recordRewardedAd } = useShardStore();
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
-  const [storeLoaded, setStoreLoaded] = useState(false);
+
   const [busy, setBusy] = useState(false);
   const [adReady, setAdReady] = useState(false);
   const pendingAd = useRef<(() => void) | null>(null);
@@ -34,7 +35,7 @@ function useDiamondSheet() {
     pendingAd.current = null;
     start?.();
   };
-  useStoreAvailability(visible, setStoreLoaded, setAdReady);
+  useStoreAvailability(visible, setAdReady);
   const buy = createDiamondCheckout(busy, setBusy);
   const watchAd = () => {
     if (busy || !canWatchRewardedAd() || !adManager.isRewardedReady()) return;
@@ -60,9 +61,9 @@ function useDiamondSheet() {
     visible,
     afterDismiss,
     insets,
-    checkoutEnabled: storeLoaded && iapManager.canPurchaseShards(),
+    checkoutEnabled: iapManager.canPurchaseShards(),
     buy,
-    storeLoaded,
+
     busy,
     watchAd,
     dailyLimit: !canWatchRewardedAd(),
@@ -87,23 +88,19 @@ function createDiamondCheckout(busy: boolean, setBusy: (busy: boolean) => void) 
 
 function useStoreAvailability(
   visible: boolean,
-  setStoreLoaded: (value: boolean) => void,
+
   setAdReady: (value: boolean) => void,
 ) {
   useEffect(() => {
     if (!visible) return;
-    let active = true;
-    void iapManager.initialize().then(() => {
-      if (active) setStoreLoaded(true);
-    });
+
     const refresh = () => setAdReady(adManager.isRewardedReady());
     refresh();
     const timer = setInterval(refresh, 1000);
     return () => {
-      active = false;
       clearInterval(timer);
     };
-  }, [visible, setStoreLoaded, setAdReady]);
+  }, [visible, setAdReady]);
 }
 
 export function ShardBalance() {
@@ -157,7 +154,6 @@ export function ShardBalance() {
               balance={diamondSheet.balance}
               checkoutEnabled={diamondSheet.checkoutEnabled}
               buy={diamondSheet.buy}
-              storeLoaded={diamondSheet.storeLoaded}
               busy={diamondSheet.busy}
               watchAd={diamondSheet.watchAd}
               dailyLimit={diamondSheet.dailyLimit}
@@ -195,28 +191,19 @@ function DiamondOffers({
   balance,
   checkoutEnabled,
   buy,
-  storeLoaded,
+
   busy,
   watchAd,
   dailyLimit,
   adReady,
 }: Pick<
   ReturnType<typeof useDiamondSheet>,
-  | 'balance'
-  | 'checkoutEnabled'
-  | 'buy'
-  | 'storeLoaded'
-  | 'busy'
-  | 'watchAd'
-  | 'dailyLimit'
-  | 'adReady'
+  'balance' | 'checkoutEnabled' | 'buy' | 'busy' | 'watchAd' | 'dailyLimit' | 'adReady'
 >) {
   return (
     <ScrollView contentContainerStyle={styles.rows}>
       <Text style={styles.currentBalance}>{balance}</Text>
-      {!storeLoaded && (
-        <Text style={styles.notice}>Loading store prices. Close this sheet to keep playing.</Text>
-      )}
+      {!checkoutEnabled && <PriceRecovery />}
       {SHARD_PACKS.filter(
         (pack) => checkoutEnabled && iapManager.canPurchaseShards(pack.productId),
       ).map((pack) => {
@@ -227,7 +214,7 @@ function DiamondOffers({
             title={`${pack.shards} diamonds${price ? ` · ${price}` : ''}`}
             accessibilityLabel={`Buy ${pack.shards} diamonds${price ? ` for ${price}` : ''}`}
             onPress={() => void buy(pack.productId)}
-            disabled={!storeLoaded || busy || !iapManager.canPurchaseShards(pack.productId)}
+            disabled={busy || !iapManager.canPurchaseShards(pack.productId)}
             variant="secondary"
             style={styles.row}
           />
@@ -237,11 +224,6 @@ function DiamondOffers({
         <GlassButton title="Watch ad · +10" onPress={watchAd} disabled={busy} style={styles.row} />
       )}
       {dailyLimit && <Text style={styles.notice}>Daily ad limit reached.</Text>}
-      {storeLoaded && !checkoutEnabled && (
-        <Text style={styles.notice}>
-          Could not load prices. Check your connection and reopen the store.
-        </Text>
-      )}
       {checkoutEnabled && (
         <HelpButton
           topic="Diamonds"

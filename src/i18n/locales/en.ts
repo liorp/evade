@@ -15,7 +15,7 @@ export default {
   // Main Menu
   mainMenu: {
     highScores: 'Scores',
-    howToPlay: 'How to',
+    howToPlay: 'How to play',
     settings: 'Settings',
     shop: 'Shop',
   },
@@ -106,7 +106,7 @@ export default {
     tip1: 'Stay near the center for more escape routes',
     tip2: 'Yellow enemies are about to disappear',
     tip3: 'Prioritize shield boosters when surrounded',
-    tip4: 'Faster enemies give more points',
+    tip4: 'Dodge more shapes to earn more points.',
     startPlaying: 'Start playing',
     gotIt: 'Got it',
   },
@@ -134,7 +134,7 @@ export default {
   tutorial: {
     skip: 'Skip',
     next: 'Next',
-    done: 'Start',
+    done: 'Done',
     stepCounter: '{{current}} / {{total}}',
     steps: {
       moveTitle: 'Hold and drag',
@@ -148,8 +148,8 @@ export default {
       collectLabel: 'Collect',
       avoidLabel: 'Avoid',
       diamondsTitle: 'Earn diamonds',
-      diamondsBody:
-        'Earn diamonds on every run and spend them in the Shop on colors, shapes, trails, and themes.',
+      diamondsExample: '100 points = 1 diamond',
+      diamondsBody: 'Earn 1 diamond for every 100 points. Spend diamonds on cosmetics in the Shop.',
     },
   },
 

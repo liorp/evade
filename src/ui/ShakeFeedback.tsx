@@ -1,4 +1,13 @@
-import { Linking, Modal, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import {
+  Alert,
+  Clipboard,
+  Linking,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { BUILD_INFO, formatVersionLine } from '../config/buildInfo';
@@ -27,10 +36,6 @@ export function openFeedbackSheet(): void {
   useFeedbackSheet.getState().open();
 }
 
-function openFeedbackMail(): void {
-  void Linking.openURL(buildFeedbackMailto());
-}
-
 export function ShakeFeedbackModal() {
   const { visible, close } = useFeedbackSheet();
   const setShakeFeedbackEnabled = useSettingsStore((s) => s.setShakeFeedbackEnabled);
@@ -51,8 +56,17 @@ export function ShakeFeedbackModal() {
             testID="feedback.send"
             title="Send"
             onPress={() => {
-              close();
-              openFeedbackMail();
+              void Linking.openURL(buildFeedbackMailto())
+                .then(close)
+                .catch(() =>
+                  Alert.alert('Could not open Mail.', `Email ${BUILD_INFO.supportEmail}.`, [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                      text: 'Copy email',
+                      onPress: () => Clipboard.setString(BUILD_INFO.supportEmail),
+                    },
+                  ]),
+                );
             }}
           />
           <GlassButton

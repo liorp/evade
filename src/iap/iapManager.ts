@@ -16,7 +16,7 @@ class IAPManager {
   private packages: PurchasesPackage[] = [];
   private entitlementChecked = false;
   private requesting = false;
-  private reconciliation: Promise<void> = Promise.resolve();
+  private reconciliation = Promise.resolve(0);
 
   async initialize(): Promise<void> {
     if (isWeb || isExpoGo || !['ios', 'android'].includes(Platform.OS)) return;
@@ -70,11 +70,12 @@ class IAPManager {
     }
     useStoreProducts.setState((state) => ({ revision: state.revision + 1 }));
   }
-  private reconcile(info: CustomerInfo): Promise<void> {
+  private reconcile(info: CustomerInfo): Promise<number> {
     this.reconciliation = this.reconciliation
       .catch((error: unknown) => console.warn('Retrying purchase delivery', error))
       .then(async () => {
         await waitForCommerce();
+        let credited = 0;
         usePurchaseStore.getState().setAdsRemoved(!!info.entitlements.active.remove_ads);
         this.entitlementChecked = true;
         for (const transaction of info.nonSubscriptionTransactions) {
@@ -85,10 +86,12 @@ class IAPManager {
             shards: pack.shards,
           });
           if (credit > 0) {
+            credited += credit;
             trackIapCompleted({ product_id: pack.productId, shards_granted: credit });
             logStoreTransaction(pack.productId, transaction.transactionIdentifier);
           }
         }
+        return credited;
       });
     return this.reconciliation;
   }
@@ -141,10 +144,10 @@ class IAPManager {
       await this.initialize();
       if (!this.connection) return 'Restore Purchases requires the iOS or Android app.';
       const info = await Purchases.restorePurchases();
-      await this.reconcile(info);
-      return info.entitlements.active.remove_ads
-        ? 'Ads Removed restored.'
-        : 'No Remove Ads purchase found. Available diamond purchases were restored.';
+      const credited = await this.reconcile(info);
+      const restored = info.entitlements.active.remove_ads ? 'Remove Ads restored.' : '';
+      if (credited) return [restored, `${credited} diamonds credited.`].filter(Boolean).join('\n');
+      return restored || 'No purchases found.';
     } catch {
       return 'Could not restore purchases. Check your connection and store account, then try again.';
     }

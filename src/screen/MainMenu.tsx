@@ -1,6 +1,5 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,45 +25,47 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
   const { t } = useTranslation();
   const { width, height, fontScale } = useWindowDimensions();
   const wide = width >= 700 && width > height;
+  const pair = { ...styles.pair, flexBasis: 160 * fontScale + 40 };
   const bestScore = useHighscoreStore((state) => state.getBestScore());
 
-  const handlePlay = useCallback(() => {
+  function openScreen(screen: Exclude<keyof RootStackParamList, 'MainMenu' | 'Instructions'>) {
     void audioManager.playMusic();
-    navigation.navigate('Play');
-  }, [navigation]);
+    navigation.navigate(screen);
+  }
 
   return (
-    <View style={styles.container}>
-      <SynthwaveBackground showHazards={fontScale <= 1.5} />
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={[styles.menu, { maxWidth: wide ? 1040 : 560 }, wide && styles.wide]}>
-            <View style={styles.header}>
-              <ChromeText size={64}>{t('appTitle')}</ChromeText>
-              <ShardBalance />
-            </View>
-            <View style={styles.bottom}>
-              <Text style={styles.best}>Best {bestScore}</Text>
-              <View style={styles.secondaryRow}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={[styles.menu, { maxWidth: wide ? 1040 : 560 }, wide && styles.wide]}>
+          <View style={styles.header}>
+            <ChromeText size={64}>{t('appTitle')}</ChromeText>
+            <ShardBalance />
+          </View>
+          <View style={styles.art}>
+            <SynthwaveBackground showHazards={width <= height && fontScale <= 1.5} />
+          </View>
+          <View style={[styles.bottom, wide && styles.wideBottom]}>
+            <Text style={styles.best}>Best {bestScore}</Text>
+            <View style={styles.secondaryRow}>
+              <View style={pair}>
                 <GlassButton
+                  testID="menu.shop"
                   title={t('mainMenu.shop')}
-                  onPress={() => {
-                    void audioManager.playMusic();
-                    navigation.navigate('Shop');
-                  }}
+                  onPress={() => openScreen('Shop')}
                   variant="secondary"
                   style={styles.secondaryButton}
                 />
                 <GlassButton
+                  testID="menu.scores"
                   title={t('mainMenu.highScores')}
-                  onPress={() => {
-                    void audioManager.playMusic();
-                    navigation.navigate('HighScores');
-                  }}
+                  onPress={() => openScreen('HighScores')}
                   variant="secondary"
                   style={styles.secondaryButton}
                 />
+              </View>
+              <View style={pair}>
                 <GlassButton
+                  testID="menu.instructions"
                   title={t('mainMenu.howToPlay')}
                   onPress={() => {
                     void audioManager.playMusic();
@@ -76,32 +77,28 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
                 <GlassButton
                   testID="menu.settings"
                   title={t('mainMenu.settings')}
-                  onPress={() => {
-                    void audioManager.playMusic();
-                    navigation.navigate('Settings');
-                  }}
+                  onPress={() => openScreen('Settings')}
                   variant="secondary"
                   style={styles.secondaryButton}
                 />
               </View>
-              <GlassButton
-                testID="menu.play"
-                title={t('common.play')}
-                onPress={handlePlay}
-                variant="primary"
-                size="large"
-              />
             </View>
+            <GlassButton
+              testID="menu.play"
+              title={t('common.play')}
+              onPress={() => openScreen('Play')}
+              variant="primary"
+              size="large"
+            />
           </View>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.backgroundDeep },
-  safeArea: { flex: 1 },
   menu: {
     flex: 1,
     justifyContent: 'space-between',
@@ -113,13 +110,17 @@ const styles = StyleSheet.create({
   wide: { flexDirection: 'row', alignItems: 'center', gap: 48 },
   content: { flexGrow: 1, justifyContent: 'space-between', padding: 12, paddingTop: 24 },
   header: {
+    flexShrink: 1,
     flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  bottom: { gap: 16, flexShrink: 1, minWidth: 300 },
+  art: { flex: 1, alignSelf: 'stretch', overflow: 'hidden' },
+  bottom: { gap: 16, flexShrink: 1, width: '100%', maxWidth: 560 },
+  wideBottom: { width: '50%' },
   best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'], marginBottom: 20 },
   secondaryRow: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  secondaryButton: { paddingHorizontal: 8, flexGrow: 1, minWidth: 88 },
+  pair: { flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 8 },
+  secondaryButton: { paddingHorizontal: 8, flex: 1 },
 });

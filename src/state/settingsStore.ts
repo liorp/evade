@@ -13,6 +13,7 @@ interface SettingsState {
   hasSeenTutorial: boolean;
   shakeFeedbackEnabled: boolean;
   trackingExplained: boolean;
+  trackingDeferred: boolean;
   setHandedness: (handedness: Handedness) => void;
   setMusicEnabled: (enabled: boolean) => void;
   setSoundtrack: (soundtrack: SoundtrackId) => void;
@@ -35,6 +36,7 @@ export const useSettingsStore = create<SettingsState>()(
       hasSeenTutorial: false,
       shakeFeedbackEnabled: true,
       trackingExplained: false,
+      trackingDeferred: false,
       setHandedness: (handedness) => set({ handedness }),
       setMusicEnabled: (musicEnabled) => set({ musicEnabled }),
       setSoundtrack: (soundtrack) => set({ soundtrack }),
@@ -42,7 +44,8 @@ export const useSettingsStore = create<SettingsState>()(
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
       setHasSeenTutorial: (hasSeenTutorial) => set({ hasSeenTutorial }),
       setShakeFeedbackEnabled: (shakeFeedbackEnabled) => set({ shakeFeedbackEnabled }),
-      setTrackingExplained: (trackingExplained) => set({ trackingExplained }),
+      setTrackingExplained: (trackingExplained) =>
+        set({ trackingExplained, trackingDeferred: false }),
       reset: () =>
         set({
           handedness: 'right',

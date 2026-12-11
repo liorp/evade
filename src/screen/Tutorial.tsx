@@ -216,6 +216,9 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   diamondsStage: {
+    height: 'auto',
+    minHeight: STAGE_HEIGHT,
+    paddingVertical: 16,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 16,
@@ -237,7 +240,7 @@ const styles = StyleSheet.create({
     color: COLORS.chromeGold,
     fontSize: 14,
     fontWeight: '700',
-    letterSpacing: 1,
+    textAlign: 'center',
   },
   title: {
     textAlign: 'center',
@@ -318,7 +321,7 @@ function createTutorialVisual(
           <View style={[styles.stage, styles.diamondsStage]} accessible={false}>
             <View style={styles.diamondGlyph} />
             <View style={styles.diamondBadge}>
-              <Text style={styles.diamondBadgeText}>+10 → {t('mainMenu.shop')}</Text>
+              <Text style={styles.diamondBadgeText}>{t('tutorial.steps.diamondsExample')}</Text>
             </View>
           </View>
         );
@@ -395,7 +398,8 @@ function TutorialSafeAreaSection({
             {t('tutorial.stepCounter', { current: stepIndex + 1, total: STEPS.length })}
           </Text>
           <GlassButton
-            title={t('tutorial.skip').toUpperCase()}
+            testID="tutorial.skip"
+            title={t('tutorial.skip')}
             onPress={() => {
               trackTutorialSkipped({ step: stepIndex });
               finish();
@@ -428,6 +432,7 @@ function TutorialSafeAreaSection({
 
         <View style={styles.footer}>
           <GlassButton
+            testID="tutorial.next"
             title={isLastStep ? t('tutorial.done') : t('tutorial.next')}
             onPress={handleNext}
             variant="primary"

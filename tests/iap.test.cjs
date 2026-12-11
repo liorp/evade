@@ -142,7 +142,7 @@ test('entitlements update on launch, purchase, listener revocation and Restore',
   assert.equal(s.state.owned, false);
   assert.equal(await s.manager.purchaseRemoveAds(), true);
   assert.equal(s.state.owned, true);
-  assert.match(await s.manager.restorePurchases(), /Ads Removed restored/);
+  assert.match(await s.manager.restorePurchases(), /Remove Ads restored/);
 });
 test('unknown packages and transactions are ignored; absent products cannot start checkout', async () => {
   const s = setup({ noProducts: true, transactions: [transaction('foreign', 'foreign')] });
@@ -154,7 +154,7 @@ test('unknown packages and transactions are ignored; absent products cannot star
   assert.equal(s.store.useCommerceStore.getState().balance, 0);
 });
 test('Restore reports no entitlement or connection failure clearly', async () => {
-  assert.match(await setup().manager.restorePurchases(), /No Remove Ads purchase found/);
+  assert.match(await setup().manager.restorePurchases(), /No purchases found/);
   assert.match(await setup({ failRestore: true }).manager.restorePurchases(), /Could not restore/);
 });
 
@@ -242,4 +242,12 @@ test('a failed product fetch can retry without reconfiguring the SDK', async () 
   await s.manager.initialize();
   assert.equal(s.manager.isAvailable(), true);
   assert.equal(s.configure.length, 1);
+});
+
+test('restore only reports new diamond credits', async () => {
+  const s = setup();
+  await s.manager.initialize();
+  s.info.nonSubscriptionTransactions.push(transaction());
+  assert.equal(await s.manager.restorePurchases(), '100 diamonds credited.');
+  assert.equal(await s.manager.restorePurchases(), 'No purchases found.');
 });

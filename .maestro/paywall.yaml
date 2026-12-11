@@ -3,35 +3,33 @@ appId: ${APP_ID}
 - runFlow: smoke.yaml
 - tapOn:
     id: menu.settings
-- scrollUntilVisible:
-    element:
-      id: settings.restore
-    direction: DOWN
-- assertVisible:
-    id: settings.restore
+- tapOn:
+    id: settings.paywall
+- extendedWaitUntil:
+    visible:
+      id: 'paywall.purchase|store.retry'
+    timeout: 12000
 - runFlow:
     when:
       visible:
-        id: settings.paywall
+        id: store.retry
     commands:
+      - assertVisible:
+          id: store.error
       - tapOn:
-          id: settings.paywall
+          id: store.retry
       - extendedWaitUntil:
           visible:
-            id: paywall.close
-          timeout: 10000
-      - assertVisible:
-          id: paywall.purchase
-      - assertVisible:
-          id: paywall.restore
-      - assertVisible:
-          id: paywall.privacy
-      - assertVisible:
-          id: paywall.terms
-      - takeScreenshot: 18-paywall
-      - tapOn:
-          id: paywall.close
-- assertNotVisible:
-    id: paywall.unavailable
+            id: 'paywall.purchase|store.retry'
+          timeout: 12000
+- assertVisible:
+    id: paywall.restore
+- assertVisible:
+    id: paywall.privacy
+- assertVisible:
+    id: paywall.terms
+- takeScreenshot: 18-paywall
+- tapOn:
+    id: paywall.close
 - assertVisible:
     id: settings.back

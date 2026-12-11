@@ -1,3 +1,5 @@
+import type { EnemyShape } from '../game/types';
+
 // Shared event payloads for every analytics provider.
 
 export type AdType = 'interstitial' | 'rewarded';
@@ -26,7 +28,7 @@ export interface GameEndedParams {
   boosters_collected: number;
   debuffs_collected: number;
   death_cause: 'collision' | 'finger_lift';
-  death_shape: 'circle' | 'diamond' | 'triangle' | 'none';
+  death_shape: EnemyShape | 'none';
   death_tier: 'slow' | 'medium' | 'fast' | 'none';
   continues_used: number;
   high_score: boolean;
