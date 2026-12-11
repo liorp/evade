@@ -2,6 +2,16 @@
 
 Base: `a6d6ec6`, branch `feat/shared-analytics-remote-config`. Checked 2026-12-11.
 
+## Completed Samsung follow-up (base 9a19654)
+
+This section supersedes the earlier blocked attempt below. `keytool -list -v` confirmed the project's `android/app/debug.keystore`, alias `androiddebugkey`, uses certificate SHA-256 `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`. The freshly pulled installed APK and a release copy signed with this key matched exactly. `adb -s R9ZL50GXW9W install -r` succeeded without uninstalling or clearing app data.
+
+The saved upload APK predates the Maestro selectors. Rebuilt current Release source, signed a separate device copy with the same project key, verified its certificate again, and upgraded in place again. Final device APK: `build/android-followup-project-key/evade-current-device.apk`; SHA-256 `5bd418add2ea3dc093fae54da0f787d1ccc2889ab7220b7869abf9abc799a970`. A fresh pull after testing has the identical file hash and certificate. The original upload APK/AAB hashes below remain unchanged.
+
+All four shared Maestro flows passed on Samsung `R9ZL50GXW9W`: smoke, core-flow, settings and paywall. Coverage includes starting/touching/ending a real run, numeric results, returning to menu, settings, and paywall controls/dismissal. UI-test mode suppressed audio and network/account flows; no live purchase or ad claims. Preserved BEST 21 across the upgrades. Inspected four native 720×1600 captures in `store/screenshots/android/`: `01-menu.png`, `02-play.png` (ready to start), `03-results.png`, `04-settings.png`.
+
+Reviewed final logcat and the crash buffer: no fatal exceptions/signals, React Native JS errors or Evade ANRs; crash buffer empty. The only AndroidRuntime line is a normal VM exit with code 0. Evidence: `build/maestro-android-followup-current/` and `build/android-followup-project-key/`. Acquired the shared phone lock before device work and released it after verification. `make check` passed: 68 app tests, 21 backend tests, lint, strict TypeScript and Knip.
+
 ## Samsung: stopped before installation
 
 Acquired `~/Web/app-machine/.android.lock` after waiting and retrying individual `mkdir` commands. Pulled the currently installed base APK from Samsung `R9ZL50GXW9W`, package `com.liorpolak.evade`; `dumpsys package` reported version 1.0.0 / versionCode 1 and signature hash `51ed3f60`.

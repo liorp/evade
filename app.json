@@ -16,15 +16,13 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
       "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
-      "buildNumber": "4",
+      "buildNumber": "5",
       "infoPlist": {
         "NSUserTrackingUsageDescription": "Your permission helps support Evade with advertising.",
         "FirebaseAutomaticScreenReportingEnabled": false,
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
-        "NSPrivacyTracking": true,
-        "NSPrivacyTrackingDomains": [],
         "NSPrivacyCollectedDataTypes": [
           {
             "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
