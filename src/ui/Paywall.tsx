@@ -43,12 +43,7 @@ export function Paywall() {
     >
       <SafeAreaView style={styles.overlay}>
         <View style={styles.sheet} accessibilityViewIsModal>
-          <View style={styles.header}>
-            <Text testID="paywall.title" accessibilityRole="header" style={styles.title}>
-              Remove Ads
-            </Text>
-            <GlassButton testID="paywall.close" title="Close" variant="secondary" onPress={close} />
-          </View>
+          <PaywallHeader close={close} />
           <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
             {badge && (
               <Text testID="paywall.sale" style={styles.badge}>
@@ -98,6 +93,24 @@ export function Paywall() {
     </Modal>
   );
 }
+function PaywallHeader({ close }: { close: () => void }) {
+  return (
+    <View style={styles.header}>
+      <Text
+        testID="paywall.title"
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.25}
+        style={styles.title}
+      >
+        Remove Ads
+      </Text>
+      <GlassButton testID="paywall.close" title="Close" variant="secondary" onPress={close} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,

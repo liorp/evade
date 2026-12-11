@@ -56,6 +56,8 @@ final class Smoke: XCTestCase {
     let buy = app.buttons["paywall.purchase"]
     XCTAssertTrue(buy.waitForExistence(timeout: 10))
     XCTAssertTrue(buy.isHittable)
+    XCTAssertLessThanOrEqual(buy.frame.maxY, app.frame.maxY - 16, "The entire purchase button must fit at rest")
+    XCTAssertGreaterThanOrEqual(buy.frame.minY, app.frame.minY + 16)
     XCTAssertTrue(app.staticTexts["paywall.sale"].exists)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "removeads-sale-injected"
