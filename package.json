@@ -51,6 +51,7 @@
     "expo-tracking-transparency": "~6.0.8",
     "firebase": "^12.7.0",
     "i18next": "^25.7.3",
+    "prop-types": "^15.8.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-i18next": "^16.5.0",

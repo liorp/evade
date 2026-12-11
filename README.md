@@ -2,7 +2,7 @@
 
 React Native and Expo arcade game for iPhone, iPad, Android phones and tablets.
 
-Run `npm install`, `npm start`, `npm run check` and `npm test`. Native projects are generated with `npx expo prebuild --no-install`; install iOS pods before building. See AGENTS.md for development commands and DELIVERY.md for verified release evidence.
+Run `npm install`, `npm start`, `npm run check` and `npm test`. The Apple button SDK imports `prop-types` without declaring it. Keep that runtime dependency and its narrow Knip exception. Native projects are generated with `npx expo prebuild --no-install`; install iOS pods before building. See AGENTS.md for development commands and DELIVERY.md for verified release evidence.
 
 Version 1.2.0 adds optional Apple and Google accounts from Settings. Signed-out play uses the same local stores. Firebase Auth identifies accounts. Firestore documents live under `users/{uid}/evade/state/records/{encoded-record-id}`. No custom backend is deployed.
 

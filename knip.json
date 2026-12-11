@@ -13,7 +13,7 @@
         "src/account/merge.ts"
       ],
       "project": ["src/**/*.{ts,tsx}", "tests/*.cjs", "plugins/*.js", "*.js"],
-      "ignoreDependencies": ["@expo/ngrok"]
+      "ignoreDependencies": ["@expo/ngrok", "prop-types"]
     }
   }
 }

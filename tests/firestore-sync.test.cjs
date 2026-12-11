@@ -91,3 +91,12 @@ test('deletion preserves the local balance when legacy receipt history is unreso
   assert.equal(s.store.useCommerceStore.getState().balance, 80);
   assert.equal(s.cloud.size, 0);
 });
+
+test('account deletion ignores unreadable remote ledger contents and keeps local progress', async () => {
+  const s = setup([entry('tx:corrupt', 0, 'not-json')]);
+  await s.store.waitForCommerce();
+  s.store.useCommerceStore.getState().addShards(23, 'score');
+  await s.deleteRemoteData('uid-a');
+  assert.equal(s.cloud.size, 0);
+  assert.equal(s.store.useCommerceStore.getState().balance, 23);
+});

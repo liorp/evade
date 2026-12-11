@@ -8,7 +8,7 @@ import {
   runTransaction,
   writeBatch,
 } from '@react-native-firebase/firestore';
-import { flushCommerce, useCommerceStore, waitForCommerce } from '../state/commerceStore';
+import { flushCommerce, useCommerceStore } from '../state/commerceStore';
 import { merge, readRecord } from './merge';
 import { applyProgress } from './progress';
 
@@ -66,19 +66,9 @@ export function startSync(uid: string, report: (message: string | null) => void)
   };
 }
 export async function deleteRemoteData(uid: string) {
-  await waitForCommerce();
   const database = getFirestore();
   const records = collection(database, 'users', uid, 'evade', 'state', 'records');
   const snapshot: FirebaseFirestoreTypes.QuerySnapshot = await getDocsFromServer(records);
-  // Unresolved legacy receipts must not merge with account credits during deletion.
-  if (!useCommerceStore.getState().legacyGrants.length) {
-    const merged = merge(
-      useCommerceStore.getState().records,
-      snapshot.docs.map((d) => readRecord(d.data())),
-    ).merged;
-    applyProgress(merged);
-    await flushCommerce();
-  }
   for (let offset = 0; offset < snapshot.docs.length; offset += 400) {
     const batch = writeBatch(database);
     for (const entry of snapshot.docs.slice(offset, offset + 400)) batch.delete(entry.ref);
