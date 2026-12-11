@@ -12,7 +12,12 @@ interface ChromeTextProps {
 export const ChromeText: React.FC<ChromeTextProps> = ({ children, size = 48, style, testID }) => (
   <Text
     testID={testID}
+    numberOfLines={1}
+    adjustsFontSizeToFit
+    minimumFontScale={0.25}
     style={{
+      flexShrink: 1,
+      maxWidth: '100%',
       fontFamily: 'HazardDisplay',
       fontSize: size,
       lineHeight: size * 1.05,

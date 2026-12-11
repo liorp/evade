@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     borderColor: '#343431',
   },
   itemCardLocked: {
-    opacity: 0.7,
+    opacity: 0.8,
   },
   previewContainer: {
     width: 50,

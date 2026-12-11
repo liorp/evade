@@ -8,17 +8,19 @@ appId: ${APP_ID}
       id: play.screen
     timeout: 10000
 - takeScreenshot: 02-play
-- tapOn:
-    id: play.screen
+- swipe:
+    start: 50%, 55%
+    end: 70%, 50%
+    duration: 5000
 - extendedWaitUntil:
     visible:
       id: results.menu
     timeout: 15000
 - assertVisible:
     id: results.best
-- copyTextFrom:
+- assertVisible:
     id: results.score
-- assertTrue: ${/^\d+$/.test(maestro.copiedText)}
+    text: '[0-9]+'
 - takeScreenshot: 03-results
 - tapOn:
     id: results.menu

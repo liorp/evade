@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 // Runtime feature flags, editable from the Debug screen.
 export interface FeatureFlags {
-  debugMode: boolean; // unlocks the Debug screen outside __DEV__
+  debugMode: boolean;
   godMode: boolean; // collisions never end the run
   showHitboxes: boolean; // outline collision radii
   analyticsConsole: boolean; // echo every analytics event to console + debug log

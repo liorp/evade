@@ -538,6 +538,7 @@ function useScoreAndHandedness(runState: RunState, gamePresentationState: GamePr
 }
 
 function useTouchControls(runState: RunState, gamePresentationState: GamePresentationState) {
+  const { playerX, playerY } = gamePresentationState;
   const handleStart = useCallback(() => {
     // Only track and reset stats if game hasn't started yet
     if (!gamePresentationState.gameEngine.current?.getState().hasStarted) {
@@ -577,8 +578,8 @@ function useTouchControls(runState: RunState, gamePresentationState: GamePresent
         runOnJS(handleFingerLift)();
         return;
       }
-      gamePresentationState.playerX.value = e.x;
-      gamePresentationState.playerY.value = e.y;
+      playerX.value = e.x;
+      playerY.value = e.y;
       runOnJS(updatePlayerPosition)(e.x, e.y);
       runOnJS(handleStart)();
     })
@@ -587,8 +588,8 @@ function useTouchControls(runState: RunState, gamePresentationState: GamePresent
         runOnJS(handleFingerLift)();
         return;
       }
-      gamePresentationState.playerX.value = e.x;
-      gamePresentationState.playerY.value = e.y;
+      playerX.value = e.x;
+      playerY.value = e.y;
       runOnJS(updatePlayerPosition)(e.x, e.y);
     })
     .onEnd(() => {

@@ -68,7 +68,25 @@ final class ReviewTour: XCTestCase {
     tap("Done")
   }
 
-  func testAsInstalled() throws { try runTour(paymentWait: 0) }
+  func testAsInstalled() throws {
+    continueAfterFailure = false
+    var timings: [TimeInterval] = []
+    for attempt in 1...5 {
+      app.terminate()
+      let start = Date()
+      app.launch()
+      let usable = app.buttons["menu.play"].exists || app.buttons["Next"].exists
+      let elapsed = Date().timeIntervalSince(start)
+      XCTAssertTrue(usable, app.debugDescription)
+      let timing = XCTAttachment(string: "cold-start-\(attempt): \(elapsed) seconds")
+      timing.lifetime = .keepAlways
+      add(timing)
+      capture("cold-start-\(attempt)")
+      timings.append(elapsed)
+    }
+    try runTour(paymentWait: 0)
+    for elapsed in timings { XCTAssertLessThan(elapsed, 3) }
+  }
 
   func testReviewTour() throws { try runTour(paymentWait: 45) }
 
@@ -109,6 +127,7 @@ final class ReviewTour: XCTestCase {
     let decline = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "No Thanks")).firstMatch
     if decline.waitForExistence(timeout: 3) { decline.tap() }
     XCTAssertTrue(app.buttons["results.menu"].waitForExistence(timeout: 15), app.debugDescription)
+    privacyAndAlerts()
     capture("game-over")
     Thread.sleep(forTimeInterval: 3)
     tap("results.menu")
@@ -193,7 +212,8 @@ final class ReviewTour: XCTestCase {
     tap("Replay Tutorial")
     for step in 1...4 {
       capture("tutorial-replay-\(step)")
-      help("tutorial.help.\(step - 1)")
+      let topic = ["move", "dodge", "items", "diamonds"][step - 1]
+      help("tutorial.help.\(topic)")
       tap(step == 4 ? "Start" : "Next")
     }
     tap("menu.settings")
