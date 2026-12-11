@@ -74,7 +74,7 @@ function createDiamondCheckout(busy: boolean, setBusy: (busy: boolean) => void) 
     if (busy) return;
     setBusy(true);
     try {
-      if (!(await iapManager.purchaseShards(productId)))
+      if ((await iapManager.purchaseShards(productId)) === false)
         Alert.alert(
           'Purchase unavailable',
           'The purchase was not completed. Pending store purchases will retry when the app opens.',
@@ -230,15 +230,13 @@ function DiamondOffers({
           />
         );
       })}
-      <GlassButton
-        title="Watch ad · +10"
-        onPress={watchAd}
-        disabled={busy || dailyLimit || !adReady}
-        style={styles.row}
-      />
-      {(dailyLimit || !adReady) && (
+      {adReady && !dailyLimit && (
+        <GlassButton title="Watch ad · +10" onPress={watchAd} disabled={busy} style={styles.row} />
+      )}
+      {dailyLimit && <Text style={styles.notice}>Daily ad limit reached.</Text>}
+      {storeLoaded && !checkoutEnabled && (
         <Text style={styles.notice}>
-          {dailyLimit ? 'Daily ad limit reached.' : 'Ad unavailable.'}
+          Could not load prices. Check your connection and reopen the store.
         </Text>
       )}
       {checkoutEnabled && (

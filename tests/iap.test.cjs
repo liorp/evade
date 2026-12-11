@@ -23,6 +23,7 @@ function setup({
   noProducts = false,
   failRestore = false,
   platform = 'ios',
+  cancelPurchase = false,
 } = {}) {
   const store = commerce(saved);
   const info = {
@@ -43,7 +44,7 @@ function setup({
     identifier: item.packageId,
     product: { identifier: item.productId, priceString: '$1.00' },
   }));
-  const sdk = createSDK(state, info, packages, noProducts, failRestore);
+  const sdk = createSDK(state, info, packages, noProducts, failRestore, cancelPurchase);
   const imports = createImports(state, store, sdk, platform);
   const exports = {};
   vm.runInNewContext(
@@ -158,7 +159,16 @@ test('RevenueCat follows Firebase uid and repeated logout keeps the anonymous id
   assert.equal(s.state.anonymous, true);
 });
 
-function createSDK(state, info, packages, noProducts, failRestore) {
+test('canceling Apple payment leaves balances and ownership unchanged', async () => {
+  const s = setup({ cancelPurchase: true });
+  assert.equal(await s.manager.purchaseShards(catalog.SHARDS_100.productId), null);
+  assert.equal(await s.manager.purchaseRemoveAds(), null);
+  assert.equal(s.store.useCommerceStore.getState().balance, 0);
+  assert.equal(s.state.owned, false);
+  assert.equal(s.events.filter(([name]) => name === 'completed').length, 0);
+});
+
+function createSDK(state, info, packages, noProducts, failRestore, cancelPurchase) {
   return {
     configure: (options) => state.configure.push(options),
     addCustomerInfoUpdateListener: (listener) => {
@@ -187,6 +197,11 @@ function createSDK(state, info, packages, noProducts, failRestore) {
       },
     }),
     purchasePackage: async (pack) => {
+      if (cancelPurchase) {
+        const error = new Error('cancelled');
+        error.userCancelled = true;
+        throw error;
+      }
       state.packages.push(pack.identifier);
       state.info = {
         ...info,

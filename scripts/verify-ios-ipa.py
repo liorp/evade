@@ -1,6 +1,6 @@
 from pathlib import Path
 import hashlib, json, plistlib, subprocess, sys, zipfile
-root=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path('build/ios-1.1.1-build6').resolve()
+root=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path('build/ios-1.1.2-build7').resolve()
 ipa=root/'app-store/evade.ipa'
 output=root/'verified-ipa'
 with zipfile.ZipFile(ipa) as z:
@@ -9,6 +9,7 @@ with zipfile.ZipFile(ipa) as z:
 app=next((output/'Payload').glob('*.app'))
 info=plistlib.loads((app/'Info.plist').read_bytes())
 app_config=json.loads(Path('app.json').read_text())['expo']
+assert b'com.liorpolak.evade.highscore' in (app/'main.jsbundle').read_bytes()
 assert (info['CFBundleShortVersionString'],info['CFBundleVersion'])==(app_config['version'],app_config['ios']['buildNumber'])
 assert info['UIDeviceFamily']==[1,2]
 assert set(info['UISupportedInterfaceOrientations'])=={'UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'}
@@ -35,8 +36,11 @@ profile=plistlib.loads(subprocess.check_output(['security','cms','-D','-i',str(a
 assert not profile.get('ProvisionedDevices') and not profile.get('ProvisionsAllDevices')
 assert not profile['Entitlements'].get('get-task-allow')
 assert profile['TeamIdentifier']==['KQU2J94F2F']
+assert profile['Entitlements'].get('com.apple.developer.game-center') is True
+entitlements=plistlib.loads(subprocess.check_output(['codesign','-d','--entitlements',':-',str(app)],stderr=subprocess.DEVNULL))
+assert entitlements.get('com.apple.developer.game-center') is True
 assert profile['Entitlements']['application-identifier']=='KQU2J94F2F.com.liorpolak.evade'
 assert profile['Entitlements']['com.apple.developer.applesignin']==['Default']
-proof={'path':str(ipa),'bytes':ipa.stat().st_size,'sha256':hashlib.sha256(ipa.read_bytes()).hexdigest(),'version':info['CFBundleShortVersionString'],'buildNumber':info['CFBundleVersion'],'manifestCount':len(checks),'invalidManifests':0,'ownTrackingKeysAbsent':True,'collectedDataTypesPreserved':True,'signatureVerified':True,'appStoreDistributionProfileVerified':True,'manifests':checks}
+proof={'path':str(ipa),'bytes':ipa.stat().st_size,'sha256':hashlib.sha256(ipa.read_bytes()).hexdigest(),'version':info['CFBundleShortVersionString'],'buildNumber':info['CFBundleVersion'],'manifestCount':len(checks),'invalidManifests':0,'ownTrackingKeysAbsent':True,'collectedDataTypesPreserved':True,'signatureVerified':True,'appStoreDistributionProfileVerified':True,'gameCenterEntitlementVerified':True,'gameCenterIdBundled':True,'manifests':checks}
 (root/'ipa-verification.json').write_text(json.dumps(proof,indent=2)+'\n')
 print(json.dumps({k:v for k,v in proof.items() if k!='manifests'},indent=2))

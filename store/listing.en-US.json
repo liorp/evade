@@ -11,8 +11,8 @@
   "configuredBundleId": "com.liorpolak.evade",
   "privacyPolicyUrl": "https://liorp.dev/privacy/#evade",
   "supportUrl": "https://liorp.dev/evade/",
-  "supportEmail": "yellows_drivels.3o@icloud.com",
-  "releaseNotes": "Optional Apple and Google accounts keep progress across devices. Added tablet layouts, rotation, keyboard controls and game controller input.",
+  "supportEmail": "evade@liorp.dev",
+  "releaseNotes": "",
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
@@ -20,9 +20,9 @@
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. RevenueCat handles Remove Ads and the 100, 500 and 1500 diamond packs using store-localized prices. Purchase controls appear only when their package and price are available. Restore Purchases is in Settings. No production ad units are configured. Native leaderboards require a configured leaderboard ID. Optional accounts are in Settings. On iOS use Apple or Google. Android uses Google. Delete account is in Settings. Apple-linked accounts require an iPhone for Apple token revocation. Local 1.2.0 submission is blocked: Firebase Apple code-flow keys for token revocation are absent. No private key was entered under this run’s instructions.",
+  "reviewNotes": "Evade works without an account and has no user-generated content. Play uses touch and drag. Lifting your finger ends the run. Open Scores, then Online leaderboard for Game Center (com.liorpolak.evade.highscore). Shop sells cosmetics for diamonds. Tap the diamond balance for the 100 Diamonds, 500 Diamonds and 1500 Diamonds packs. Settings opens Remove Ads, Restore Purchases, optional Google account sign-in, and the About block. Prices load from the App Store through RevenueCat.",
   "termsUrl": "https://liorp.dev/terms/",
-  "promotionalText": "New: faster runs, six enemy shapes, diamonds and a quick intro tutorial.",
+  "promotionalText": "Fast runs, six enemy shapes, diamonds and a quick intro tutorial.",
   "marketingUrl": "https://liorp.dev/evade/",
   "screenshots": {
     "iphone_6_9": [
@@ -54,7 +54,7 @@
       "store/screenshots/1.2.0/android-tablet10/05-accounts.png"
     ]
   },
-  "version": "1.2.0",
+  "version": "1.0.0",
   "consumables": [
     {
       "productId": "com.liorpolak.evade.diamonds100",

@@ -1,9 +1,10 @@
 {
   "expo": {
-    "name": "evade",
+    "name": "Evade",
     "slug": "evade",
-    "version": "1.2.0",
+    "version": "1.0.0",
     "orientation": "default",
+    "backgroundColor": "#0A0A0B",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -16,7 +17,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
       "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
-      "buildNumber": "7",
+      "buildNumber": "8",
       "infoPlist": {
         "NSUserTrackingUsageDescription": "Your permission helps support Evade with advertising.",
         "FirebaseAutomaticScreenReportingEnabled": false,
@@ -104,7 +105,7 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "googleServicesFile": "./src/firebase/google-services.json",
-      "versionCode": 7
+      "versionCode": 8
     },
     "web": {
       "favicon": "./assets/favicon.png"

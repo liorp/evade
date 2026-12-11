@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountControls } from '../account/AccountControls';
 import { adManager } from '../ads/adManager';
@@ -383,24 +383,20 @@ function SettingsSegmentedControl({
 }
 
 function SettingsPurchaseButtonContainer({ t }: Pick<ReturnType<typeof useSettingsScreen>, 't'>) {
+  const signInMessage = t(
+    'settings.gameSignInFailed',
+    Platform.OS === 'ios' ? 'Sign in to Game Center in iOS Settings.' : 'Sign in to Play Games.',
+  );
   return (
     <View style={styles.purchaseButtonContainer}>
       <GlassButton
-        title={t('settings.gameSignIn', 'Sign in to game services')}
+        title={t('settings.gameServices', 'Game services')}
         onPress={() => {
           void signInToGames()
             .then((name) => {
-              Alert.alert(
-                t('settings.gameSignIn', 'Game services'),
-                name ?? t('settings.gameSignInFailed', 'Sign-in unavailable.'),
-              );
+              Alert.alert(t('settings.gameServices', 'Game services'), name ?? signInMessage);
             })
-            .catch(() =>
-              Alert.alert(
-                t('common.error', 'Error'),
-                t('settings.gameSignInFailed', 'Sign-in unavailable.'),
-              ),
-            );
+            .catch(() => Alert.alert(t('common.error', 'Error'), signInMessage));
         }}
         variant="secondary"
       />

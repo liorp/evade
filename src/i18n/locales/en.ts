@@ -55,10 +55,10 @@ export default {
     version: 'Evade v{{version}}',
     debugUnlockedTitle: 'Debug Mode Unlocked',
     debugUnlockedMessage: 'The Debug menu is now available in Settings.',
-    resetAll: 'Reset All',
-    resetConfirmTitle: 'Reset All Data',
+    resetAll: 'Reset scores and settings',
+    resetConfirmTitle: 'Reset scores and settings',
     resetConfirmMessage:
-      'This will reset all settings, high scores, cosmetics, and diamonds to their default values. Purchases will not be affected. This cannot be undone.',
+      'Scores and settings will reset. Diamonds and owned cosmetics will be kept.',
   },
 
   // High Scores Screen

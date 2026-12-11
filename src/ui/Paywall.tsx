@@ -93,7 +93,7 @@ function RemoveAdsButton({ price, close }: { price: string | undefined; close: (
       onPress={() => {
         void iapManager.purchaseRemoveAds().then((ok) => {
           if (ok) close();
-          else Alert.alert('Purchase not completed');
+          else if (ok === false) Alert.alert('Purchase not completed', 'Try again.');
         });
       }}
     />
