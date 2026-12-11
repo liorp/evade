@@ -29,42 +29,21 @@ function setup({
     entitlements: { active: owned ? { remove_ads: {} } : {} },
     nonSubscriptionTransactions: transactions,
   };
-  const state = { info, owned: false, configure: [], events: [], packages: [], store };
+  const state = {
+    info,
+    owned: false,
+    configure: [],
+    events: [],
+    packages: [],
+    store,
+    anonymous: true,
+    identities: [],
+  };
   const packages = Object.values(catalog).map((item) => ({
     identifier: item.packageId,
     product: { identifier: item.productId, priceString: '$1.00' },
   }));
-  const sdk = {
-    configure: (options) => state.configure.push(options),
-    addCustomerInfoUpdateListener: (listener) => {
-      state.listener = listener;
-    },
-    getCustomerInfo: async () => state.info,
-    getOfferings: async () => ({
-      current: {
-        availablePackages: noProducts
-          ? []
-          : [
-              ...packages,
-              { identifier: 'other', product: { identifier: 'other', priceString: '$5' } },
-            ],
-      },
-    }),
-    purchasePackage: async (pack) => {
-      state.packages.push(pack.identifier);
-      state.info = {
-        ...info,
-        nonSubscriptionTransactions: [transaction('paid', pack.product.identifier)],
-      };
-      if (pack.identifier === 'remove_ads') state.info.entitlements.active.remove_ads = {};
-      state.listener(state.info);
-      return { customerInfo: state.info };
-    },
-    restorePurchases: async () => {
-      if (failRestore) throw new Error('offline');
-      return state.info;
-    },
-  };
+  const sdk = createSDK(state, info, packages, noProducts, failRestore);
   const imports = createImports(state, store, sdk, platform);
   const exports = {};
   vm.runInNewContext(
@@ -168,3 +147,58 @@ test('Restore reports no entitlement or connection failure clearly', async () =>
   assert.match(await setup().manager.restorePurchases(), /No Remove Ads purchase found/);
   assert.match(await setup({ failRestore: true }).manager.restorePurchases(), /Could not restore/);
 });
+
+test('RevenueCat follows Firebase uid and repeated logout keeps the anonymous identity', async () => {
+  const s = setup();
+  await s.manager.initialize();
+  await s.manager.logIn('firebase-uid');
+  await s.manager.logOut();
+  await s.manager.logOut();
+  assert.deepEqual(s.state.identities, ['in:firebase-uid', 'out']);
+  assert.equal(s.state.anonymous, true);
+});
+
+function createSDK(state, info, packages, noProducts, failRestore) {
+  return {
+    configure: (options) => state.configure.push(options),
+    addCustomerInfoUpdateListener: (listener) => {
+      state.listener = listener;
+    },
+    getCustomerInfo: async () => state.info,
+    isAnonymous: async () => state.anonymous,
+    logIn: async (uid) => {
+      state.anonymous = false;
+      state.identities.push(`in:${uid}`);
+      return { customerInfo: state.info };
+    },
+    logOut: async () => {
+      state.anonymous = true;
+      state.identities.push('out');
+      return state.info;
+    },
+    getOfferings: async () => ({
+      current: {
+        availablePackages: noProducts
+          ? []
+          : [
+              ...packages,
+              { identifier: 'other', product: { identifier: 'other', priceString: '$5' } },
+            ],
+      },
+    }),
+    purchasePackage: async (pack) => {
+      state.packages.push(pack.identifier);
+      state.info = {
+        ...info,
+        nonSubscriptionTransactions: [transaction('paid', pack.product.identifier)],
+      };
+      if (pack.identifier === 'remove_ads') state.info.entitlements.active.remove_ads = {};
+      state.listener(state.info);
+      return { customerInfo: state.info };
+    },
+    restorePurchases: async () => {
+      if (failRestore) throw new Error('offline');
+      return state.info;
+    },
+  };
+}

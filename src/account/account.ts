@@ -45,33 +45,41 @@ export async function initializeAccounts() {
   }
   if (isWeb || isExpoGo) return stopProgress;
   const { getAuth, onAuthStateChanged } = authSDK();
+  let disposed = false;
   const stopAuth = onAuthStateChanged(getAuth(), (user) => {
     if (deleting) return;
-    sessionQueue = sessionQueue
-      .then(async () => {
-        await sync?.stop();
-        sync = undefined;
-        if (!user) {
-          useAccount.setState({ uid: null, providers: [], status: 'SignedOut' });
-          return;
-        }
-        if (getAuth().currentUser?.uid !== user.uid) return;
-        useAccount.setState({
-          uid: user.uid,
-          providers: user.providerData.map((p) => p.providerId),
-          status: 'SignedIn',
-        });
-        await iapManager.logIn(user.uid);
-        const { startSync } = await import('./sync');
-        sync = startSync(user.uid, (error) => useAccount.setState({ error }));
-      })
-      .catch(report);
+    sessionQueue = sessionQueue.then(() => restoreSession(user, () => !disposed)).catch(report);
   });
   return () => {
+    disposed = true;
     stopAuth();
     stopProgress();
     void sync?.stop();
   };
+}
+async function restoreSession(
+  user: import('@react-native-firebase/auth').FirebaseAuthTypes.User | null,
+  active: () => boolean,
+) {
+  if (!active()) return;
+  await sync?.stop();
+  sync = undefined;
+  if (!user) {
+    await iapManager.logOut();
+    useAccount.setState({ uid: null, providers: [], status: 'SignedOut' });
+    return;
+  }
+  const current = () => active() && authSDK().getAuth().currentUser?.uid === user.uid;
+  if (!current()) return;
+  useAccount.setState({
+    uid: user.uid,
+    providers: user.providerData.map((p) => p.providerId),
+    status: 'SignedIn',
+  });
+  await iapManager.logIn(user.uid);
+  if (!current()) return;
+  const { startSync } = await import('./sync');
+  if (current()) sync = startSync(user.uid, (error) => useAccount.setState({ error }));
 }
 async function googleCredential() {
   const {
@@ -147,7 +155,11 @@ export function retrySync() {
   }
   void action(async () => {
     const user = authSDK().getAuth().currentUser;
-    if (!user) return;
+    if (!user) {
+      await iapManager.logOut();
+      useAccount.setState({ error: null });
+      return;
+    }
     await iapManager.logIn(user.uid);
     const { startSync } = await import('./sync');
     sync = startSync(user.uid, (error) => useAccount.setState({ error }));

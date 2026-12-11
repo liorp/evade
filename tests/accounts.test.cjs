@@ -128,6 +128,7 @@ test('failed remote deletion keeps auth and local data and resumes sync', async 
 });
 
 function accountImports({ platform, sdk, calls }) {
+  let purchasesUser = null;
   return {
     zustand: require('zustand'),
     'react-native': { Platform: { OS: platform } },
@@ -143,8 +144,14 @@ function accountImports({ platform, sdk, calls }) {
     },
     '../iap/iapManager': {
       iapManager: {
-        logIn: async (uid) => calls.push(`rc-in:${uid}`),
-        logOut: async () => calls.push('rc-out'),
+        logIn: async (uid) => {
+          purchasesUser = uid;
+          calls.push(`rc-in:${uid}`);
+        },
+        logOut: async () => {
+          if (purchasesUser) calls.push('rc-out');
+          purchasesUser = null;
+        },
       },
     },
     '@react-native-firebase/auth': sdk,
@@ -185,3 +192,14 @@ function loadAccount(imports) {
   );
   return exports;
 }
+
+test('Firebase session removal logs out purchases and stops sync without a provider prompt', async () => {
+  const s = setup();
+  await s.initializeAccounts();
+  await s.signIn('google');
+  s.calls.length = 0;
+  s.setSession(null);
+  for (let i = 0; i < 10; i++) await new Promise(setImmediate);
+  assert.deepEqual(s.calls, ['stop-sync', 'rc-out']);
+  assert.equal(s.useAccount.getState().status, 'SignedOut');
+});

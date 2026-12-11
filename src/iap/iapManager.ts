@@ -29,7 +29,7 @@ class IAPManager {
   }
   async logOut(): Promise<void> {
     await this.initialize();
-    await this.reconcile(await Purchases.logOut());
+    if (!(await Purchases.isAnonymous())) await this.reconcile(await Purchases.logOut());
   }
   private async connect(): Promise<void> {
     Purchases.configure({

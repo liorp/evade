@@ -141,7 +141,7 @@ export const useCommerceStore = create<CommerceState>()(
       mergeRecords(remote) {
         set((state) => {
           const records = merge(state.records, remote).merged;
-          return { records, ...ledgerTotals(records), ...restoreCosmetics(records, state) };
+          return { records, ...ledgerTotals(records), ...restoreCosmetics(records) };
         });
       },
       addShards(amount, source) {
@@ -187,7 +187,7 @@ const hydration = Promise.resolve(useCommerceStore.persist.rehydrate()).then(asy
   if (hydrationError || !useCommerceStore.persist.hasHydrated())
     throw new Error('Saved commerce data could not be loaded');
   const state = useCommerceStore.getState();
-  useCommerceStore.setState({ ...restoreCosmetics(state.records, state), ready: true });
+  useCommerceStore.setState({ ...restoreCosmetics(state.records), ready: true });
   await flushCommerce();
 });
 void hydration.catch(reportPersistenceError);
@@ -288,9 +288,10 @@ function migrateLedger(state: CommerceData, legacy = false) {
     state.records.push(record(`equipped:${category}`, state.equipped[category], 0));
   }
 }
-function restoreCosmetics(records: SyncRecord[], state: CommerceData) {
-  const owned = { ...state.owned };
-  const equipped = { ...state.equipped };
+function restoreCosmetics(records: SyncRecord[]) {
+  const defaults = initial();
+  const owned = { ...defaults.owned };
+  const equipped = { ...defaults.equipped };
   for (const category of Object.keys(legacyCategories).filter(
     (key): key is CosmeticCategory => key in legacyCategories,
   )) {

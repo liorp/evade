@@ -134,3 +134,19 @@ test('1.1 upgrade resolves old receipts without changing balance, then deduplica
   assert.equal(a.useCommerceStore.getState().balance, 60);
   assert.equal(a.useCommerceStore.getState().legacyGrants.length, 0);
 });
+
+test('newer cosmetic tombstone removes the unlock and resets equipment without changing shards', async () => {
+  const s = setup();
+  await s.waitForCommerce();
+  s.useCommerceStore.getState().mergeRecords([
+    { id: 'owned:playerColor:cyan', updated_at: 100, deleted: false, payload: 'true' },
+    { id: 'equipped:playerColor', updated_at: 100, deleted: false, payload: '"cyan"' },
+  ]);
+  assert.equal(s.useCommerceStore.getState().isOwned('playerColor', 'cyan'), true);
+  s.useCommerceStore
+    .getState()
+    .mergeRecords([{ id: 'owned:playerColor:cyan', updated_at: 200, deleted: true, payload: '' }]);
+  assert.equal(s.useCommerceStore.getState().isOwned('playerColor', 'cyan'), false);
+  assert.equal(s.useCommerceStore.getState().equipped.playerColor, 'green');
+  assert.equal(s.useCommerceStore.getState().balance, 0);
+});
