@@ -86,5 +86,4 @@ finger lifts report `none`. `high_score` compares against the best score before
 saving this run. Ad preload placement is `preload`; diamond ads retain the internal
 placement value `shards`.
 
-Local verification: `npm run check` and `npm test`. Provider delivery requires configured
-keys/native builds and network access; unit tests do not establish backend receipt.
+Local verification: `npm run check` and `npm test`. RevenueCat delivery requires platform public SDK keys, configured store products and native builds. Unit tests prove local transaction reconciliation; native StoreKit evidence is recorded separately.

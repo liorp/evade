@@ -226,7 +226,6 @@ function useStoreStartup() {
       disposed = true;
       cancelHydration?.();
       adManager.destroy();
-      void iapManager.disconnect();
     };
   }, []);
 }

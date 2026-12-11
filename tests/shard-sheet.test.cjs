@@ -37,7 +37,7 @@ function sheet(platform) {
     },
     '../const/colors': { COLORS: {} },
     '../iap/constants': { SHARD_PACKS: [] },
-    '../iap/iapManager': { iapManager: { canPurchaseShards: () => false } },
+    '../iap/iapManager': { useStoreProducts() {}, iapManager: { canPurchaseShards: () => false } },
     '../state/shardStore': {
       useShardStore: () => ({ balance: 0, canWatchRewardedAd: () => true, recordRewardedAd() {} }),
     },

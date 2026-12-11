@@ -65,7 +65,7 @@ export interface IapInitiatedParams {
 
 export interface IapCompletedParams {
   product_id: string;
-  price: string;
+  price?: string;
   shards_granted?: number;
 }
 

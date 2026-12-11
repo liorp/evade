@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { trackPaywallView } from '../analytics';
 import { getRemoteFlags } from '../config/flags';
 import { COLORS } from '../const/colors';
-import { iapManager } from '../iap/iapManager';
+import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { GlassButton } from './GlassButton';
 
@@ -14,10 +14,13 @@ export const usePaywall = create<{
   close: () => void;
 }>((set) => ({
   source: null,
-  open: (source) => set({ source }),
+  open: (source) => {
+    if (iapManager.isAvailable()) set({ source });
+  },
   close: () => set({ source: null }),
 }));
 export function Paywall() {
+  useStoreProducts();
   const { source, close } = usePaywall();
   const owned = usePurchaseStore((s) => s.adsRemoved);
   const variant = getRemoteFlags().paywall_variant;
@@ -26,18 +29,18 @@ export function Paywall() {
     if (source && price && !owned) trackPaywallView(source, variant);
   }, [source, variant, price, owned]);
   return (
-    <Modal visible={!!source && !owned} transparent animationType="fade" onRequestClose={close}>
+    <Modal
+      visible={!!source && !owned && !!price}
+      transparent
+      animationType="fade"
+      onRequestClose={close}
+    >
       <View style={styles.overlay}>
         <ScrollView contentContainerStyle={styles.sheet}>
           <Text testID="paywall.title" style={styles.title}>
             {variant === 'b' ? 'Play ad-free' : 'Remove Ads'}
           </Text>
           {variant === 'b' && <RemoveAdsButton price={price} close={close} />}
-          {!price && (
-            <Text testID="paywall.unavailable" style={styles.body}>
-              Store unavailable. Try again later.
-            </Text>
-          )}
           <Text style={styles.body}>
             One-time purchase removes ads. Your progress and cosmetics stay on this device.
           </Text>
@@ -47,10 +50,9 @@ export function Paywall() {
             title="Restore Purchases"
             variant="secondary"
             onPress={() => {
-              void iapManager.restorePurchases().then((ok) => {
-                if (ok) close();
-                else Alert.alert('No verified purchase to restore');
-              });
+              void iapManager
+                .restorePurchases()
+                .then((message) => Alert.alert('Restore Purchases', message));
             }}
           />
           <GlassButton
@@ -79,9 +81,9 @@ const styles = StyleSheet.create({
 });
 
 function RemoveAdsButton({ price, close }: { price: string | undefined; close: () => void }) {
+  if (!price) return null;
   return (
     <GlassButton
-      disabled={!price || !iapManager.isAvailable()}
       testID="paywall.purchase"
       title={price ? `Remove Ads · ${price}` : 'Remove Ads'}
       onPress={() => {

@@ -16,7 +16,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
       "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "NSUserTrackingUsageDescription": "Your permission helps support Evade with advertising.",
         "FirebaseAutomaticScreenReportingEnabled": false,
@@ -44,7 +44,7 @@
           },
           {
             "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory",
-            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeLinked": false,
             "NSPrivacyCollectedDataTypeTracking": false,
             "NSPrivacyCollectedDataTypePurposes": [
               "NSPrivacyCollectedDataTypePurposeAnalytics",
@@ -63,7 +63,7 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "googleServicesFile": "./src/firebase/google-services.json",
-      "versionCode": 5
+      "versionCode": 6
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -76,7 +76,6 @@
           "iosAppId": "ca-app-pub-4529248472834919~1152044884"
         }
       ],
-      "expo-iap",
       "@react-native-firebase/app",
       [
         "expo-build-properties",
@@ -88,7 +87,9 @@
         }
       ],
       "expo-tracking-transparency",
-      "./plugins/withIosLaunchFlags"
+      "./plugins/withIosLaunchFlags",
+      "./plugins/withPodDeploymentTargets",
+      "./plugins/withAppPrivacyManifest"
     ],
     "updates": {
       "enabled": false

@@ -10,12 +10,12 @@ App Store Connect answers for these SDKs (collected off-device):
 | --- | --- | --- | --- |
 | Identifiers: User ID | Analytics, app functionality | Yes (installation-scoped identifiers) | No |
 | Identifiers: Device ID | Analytics, third-party advertising | Yes | Yes for advertising identifiers when ATT allows |
-| Usage Data: Product Interaction, Advertising Data | Analytics, app functionality, third-party advertising | Yes (installation-scoped identifiers) | No |
+| Usage Data: Product Interaction, Advertising Data | Analytics, app functionality, third-party advertising | Yes (installation-scoped identifiers) | Yes |
 | Diagnostics: Crash Data, Performance Data, Other Diagnostic Data | Analytics, app functionality, third-party advertising | No | No |
-| Location: Coarse Location (IP-derived by advertising SDK) | Third-party advertising, analytics | Yes (SDK/device identifiers) | No |
-| Purchases: Purchase History | Analytics, app functionality | Yes (installation/store transaction identifiers) | No |
+| Location: Coarse Location (IP-derived by advertising SDK) | Third-party advertising, analytics | Yes (SDK/device identifiers) | Yes |
+| Purchases: Purchase History | Analytics, app functionality | No | No |
 
-No precise location permission, contacts, photos, email address, name or other user content is collected by these integrations. Purchases retain the existing native/store and verification-server flow; this update does not enable unconfigured consumable providers.
+No precise location permission, contacts, photos, email address, name or other user content is collected by these integrations. RevenueCat receives purchase history under its anonymous app identifier for app functionality and analytics. There are no accounts and no custom verification server.
 
 Sources reviewed 2026-12-11:
 
@@ -26,3 +26,7 @@ Sources reviewed 2026-12-11:
 - UMP / ATT sequencing: https://developers.google.com/admob/ios/privacy/strategies
 
 The native SDK privacy manifests are included by CocoaPods in the archive. This document records the answers required for the new build; no App Store Connect answers were changed.
+
+Android data safety: purchase history is collected by RevenueCat for app functionality and analytics using an anonymous identifier, encrypted in transit, and not used for advertising or tracking. Local progress and transaction grant IDs stay on device. Firebase and Google Mobile Ads disclosures above also apply on Android.
+
+RevenueCat: https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy

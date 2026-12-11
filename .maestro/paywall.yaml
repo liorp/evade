@@ -5,23 +5,32 @@ appId: ${APP_ID}
     id: menu.settings
 - scrollUntilVisible:
     element:
-      id: settings.paywall
+      id: settings.restore
     direction: DOWN
-- tapOn:
-    id: settings.paywall
-- extendedWaitUntil:
-    visible:
-      id: paywall.close
-    timeout: 10000
 - assertVisible:
-    id: paywall.purchase
-- assertVisible:
-    id: paywall.restore
-- assertVisible:
-    id: paywall.privacy
-- assertVisible:
-    id: paywall.terms
-- tapOn:
-    id: paywall.close
+    id: settings.restore
+- runFlow:
+    when:
+      visible:
+        id: settings.paywall
+    commands:
+      - tapOn:
+          id: settings.paywall
+      - extendedWaitUntil:
+          visible:
+            id: paywall.close
+          timeout: 10000
+      - assertVisible:
+          id: paywall.purchase
+      - assertVisible:
+          id: paywall.restore
+      - assertVisible:
+          id: paywall.privacy
+      - assertVisible:
+          id: paywall.terms
+      - tapOn:
+          id: paywall.close
+- assertNotVisible:
+    id: paywall.unavailable
 - assertVisible:
     id: settings.back

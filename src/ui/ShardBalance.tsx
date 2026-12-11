@@ -15,11 +15,12 @@ import { adManager } from '../ads/adManager';
 import { trackDiamondSheetOpened } from '../analytics';
 import { COLORS } from '../const/colors';
 import { SHARD_PACKS } from '../iap/constants';
-import { iapManager } from '../iap/iapManager';
+import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { useShardStore } from '../state/shardStore';
 import { GlassButton } from './GlassButton';
 
 function useDiamondSheet() {
+  useStoreProducts();
   const { balance, canWatchRewardedAd, recordRewardedAd } = useShardStore();
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
@@ -227,7 +228,6 @@ function DiamondOffers({
           />
         );
       })}
-      {!checkoutEnabled && <Text style={styles.notice}>Diamond purchases unavailable.</Text>}
       <GlassButton
         title="Watch ad · +10"
         onPress={watchAd}

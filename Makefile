@@ -5,7 +5,6 @@ lint:
 	npm run knip
 test:
 	npm test
-	npm run check --prefix backend
 check: lint test
 e2e-android:
 	sh scripts/e2e-android.sh

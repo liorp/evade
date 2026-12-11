@@ -20,14 +20,9 @@ interface EquippedCosmetics {
   enemyTheme: EnemyTheme;
   backgroundTheme: BackgroundTheme;
 }
-export interface PurchaseGrant {
+interface PurchaseGrant {
   id: string;
   shards: number;
-  delivered: boolean;
-}
-export interface Wallet {
-  id: string;
-  token: string;
 }
 interface CommerceData {
   balance: number;
@@ -38,7 +33,6 @@ interface CommerceData {
   owned: Record<CosmeticCategory, string[]>;
   equipped: EquippedCosmetics;
   processedGrants: string[];
-  wallet: Wallet | null;
 }
 interface CommerceState extends CommerceData {
   ready: boolean;
@@ -48,8 +42,7 @@ interface CommerceState extends CommerceData {
   isOwned: (category: CosmeticCategory, id: string) => boolean;
   canWatchRewardedAd: () => boolean;
   recordRewardedAd: () => void;
-  applyPurchaseGrant: (grant: PurchaseGrant) => Promise<void>;
-  saveWallet: (wallet: Wallet) => Promise<void>;
+  applyPurchaseGrant: (grant: PurchaseGrant) => Promise<number>;
 }
 const KEY = 'evade-commerce';
 const legacyCategories = {
@@ -83,7 +76,6 @@ const initial = (): CommerceData => ({
     backgroundTheme: 'dark',
   },
   processedGrants: [],
-  wallet: null,
 });
 let writes: Promise<void> = Promise.resolve();
 let hydrationError: unknown;
@@ -91,7 +83,11 @@ const parseLegacy = (raw: string | null) => (raw ? JSON.parse(raw).state : {});
 const storage = createJSONStorage<CommerceData>(() => ({
   async getItem(key) {
     const current = await AsyncStorage.getItem(key);
-    if (current) return current;
+    if (current) {
+      const snapshot = JSON.parse(current);
+      delete snapshot.state.wallet;
+      return JSON.stringify(snapshot);
+    }
     const [shards, cosmetics] = await Promise.all(
       ['evade-shards', 'evade-cosmetics'].map(async (old) =>
         parseLegacy(await AsyncStorage.getItem(old)),
@@ -226,7 +222,7 @@ function rewardedActions(
 function grantActions(
   set: StoreApi<CommerceState>['setState'],
   get: StoreApi<CommerceState>['getState'],
-): Pick<CommerceState, 'applyPurchaseGrant' | 'saveWallet'> {
+): Pick<CommerceState, 'applyPurchaseGrant'> {
   return {
     async applyPurchaseGrant(grant) {
       await waitForCommerce();
@@ -234,13 +230,12 @@ function grantActions(
         typeof grant.id !== 'string' ||
         !grant.id ||
         grant.id.length > 256 ||
-        !validAmount(grant.shards) ||
-        typeof grant.delivered !== 'boolean'
+        !validAmount(grant.shards)
       )
         throw new Error('Invalid purchase grant');
       const duplicate = get().processedGrants.includes(grant.id);
       const previous = get().balance;
-      const credit = !duplicate && !grant.delivered ? grant.shards : 0;
+      const credit = !duplicate ? grant.shards : 0;
       set((state) => ({
         balance: state.balance + credit,
         totalEarned: state.totalEarned + credit,
@@ -248,11 +243,7 @@ function grantActions(
       }));
       await flushCommerce();
       if (credit > 0) trackShardsChanged({ previous, new: previous + credit, reason: 'purchased' });
-    },
-    async saveWallet(wallet) {
-      await waitForCommerce();
-      set({ wallet });
-      await flushCommerce();
+      return credit;
     },
   };
 }

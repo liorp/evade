@@ -13,10 +13,6 @@
       ],
       "project": ["src/**/*.{ts,tsx}", "tests/*.cjs", "plugins/*.js", "*.js"],
       "ignoreDependencies": ["@expo/ngrok"]
-    },
-    "backend": {
-      "entry": ["test/*.test.mjs"],
-      "project": ["src/*.mjs", "test/*.mjs"]
     }
   }
 }

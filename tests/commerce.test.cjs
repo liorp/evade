@@ -4,60 +4,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
-function setup(initial = new Map()) {
-  const saved = new Map(initial);
-  let fail = false,
-    active = 0,
-    maxActive = 0;
-  const storage = {
-    getItem: async (key) => saved.get(key) ?? null,
-    setItem: async (key, value) => {
-      active++;
-      maxActive = Math.max(maxActive, active);
-      await new Promise(setImmediate);
-      active--;
-      if (fail) {
-        fail = false;
-        throw new Error('disk full');
-      }
-      saved.set(key, value);
-    },
-    removeItem: async (key) => saved.delete(key),
-  };
-  const cache = new Map();
-  function load(file) {
-    file = path.resolve(file);
-    if (cache.has(file)) return cache.get(file);
-    const exports = {};
-    cache.set(file, exports);
-    vm.runInNewContext(
-      ts.transpileModule(readFileSync(file, 'utf8'), {
-        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2015 },
-      }).outputText,
-      {
-        exports,
-        console,
-        Promise,
-        require(name) {
-          if (name === '@react-native-async-storage/async-storage') return { default: storage };
-          if (name === '../analytics') return { trackShardsChanged() {} };
-          if (name.startsWith('.')) return load(path.resolve(path.dirname(file), `${name}.ts`));
-          return require(name);
-        },
-      },
-    );
-    return exports;
-  }
-  const module = load('src/state/commerceStore.ts');
-  return {
-    ...module,
-    saved,
-    fail: () => {
-      fail = true;
-    },
-    maxActive: () => maxActive,
-  };
-}
+const { setup } = require('./fixtures/commerce.cjs');
 test('migrates existing earned shards and cosmetics into one durable snapshot', async () => {
   const s = setup(
     new Map([
@@ -81,7 +28,7 @@ test('duplicate concurrent grants and earned shards persist once with serialized
   const s = setup();
   await s.waitForCommerce();
   const state = s.useCommerceStore.getState();
-  const grant = { id: 'grant-1', shards: 100, delivered: false };
+  const grant = { id: 'grant-1', shards: 100 };
   const first = state.applyPurchaseGrant(grant);
   state.addShards(7, 'score');
   await Promise.all([first, state.applyPurchaseGrant(grant)]);
@@ -91,21 +38,17 @@ test('duplicate concurrent grants and earned shards persist once with serialized
   assert.deepEqual(persisted.processedGrants, ['grant-1']);
   assert.equal(s.maxActive(), 1);
 });
-test('failed durable grant can retry without double credit; delivered server grants never recredit a reset wallet', async () => {
+test('failed durable grant retries without double credit across a restart', async () => {
   const s = setup();
   await s.waitForCommerce();
   s.fail();
-  const grant = { id: 'grant-1', shards: 100, delivered: false };
+  const grant = { id: 'grant-1', shards: 100 };
   await assert.rejects(s.useCommerceStore.getState().applyPurchaseGrant(grant), /disk full/);
   await s.useCommerceStore.getState().applyPurchaseGrant(grant);
   const restored = setup(s.saved);
   await restored.waitForCommerce();
   await restored.useCommerceStore.getState().applyPurchaseGrant(grant);
   assert.equal(restored.useCommerceStore.getState().balance, 100);
-  const fresh = setup();
-  await fresh.waitForCommerce();
-  await fresh.useCommerceStore.getState().applyPurchaseGrant({ ...grant, delivered: true });
-  assert.equal(fresh.useCommerceStore.getState().balance, 0);
 });
 test('cosmetic debit, ownership and equipment commit in the same snapshot', async () => {
   const s = setup();
@@ -132,4 +75,18 @@ test('cosmetic debit, ownership and equipment commit in the same snapshot', asyn
   assert.equal(data.equipped.playerColor, cosmetic.id);
   assert.equal(s.useCommerceStore.getState().buyCosmetic(cosmetic.category, cosmetic.id), false);
   assert.equal(s.useCommerceStore.getState().reset, undefined);
+});
+
+test('RevenueCat upgrade preserves progress and drops the retired wallet token', async () => {
+  const first = setup();
+  await first.waitForCommerce();
+  first.useCommerceStore.getState().addShards(63, 'score');
+  await first.flushCommerce();
+  const snapshot = JSON.parse(first.saved.get('evade-commerce'));
+  snapshot.state.wallet = { id: 'retired', token: 'retired-secret' };
+  const saved = new Map([['evade-commerce', JSON.stringify(snapshot)]]);
+  const next = setup(saved);
+  await next.waitForCommerce();
+  assert.equal(next.useCommerceStore.getState().balance, 63);
+  assert.equal(JSON.parse(next.saved.get('evade-commerce')).state.wallet, undefined);
 });

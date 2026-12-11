@@ -9,9 +9,6 @@
     "ignoreUnknown": true,
     "includes": [
       "src/**",
-      "backend/src/**",
-      "backend/test/**",
-      "backend/*.json",
       "tests/**",
       "scripts/**",
       "plugins/**",

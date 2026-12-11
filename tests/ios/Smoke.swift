@@ -30,35 +30,33 @@ final class Smoke: XCTestCase {
     let b = XCTAttachment(screenshot: app.screenshot()); b.name = "paywall-variant-b"; b.lifetime = .keepAlways; add(b)
     app.buttons["Close"].tap()
   }
-  func testRewardedAdSmoke() throws {
-    guard ProcessInfo.processInfo.environment["EVADE_LIVE_AD_SMOKE"] == "1" else {
-      throw XCTSkip("Opt-in network/account smoke: EVADE_LIVE_AD_SMOKE=1; requires live UMP and AdMob serving.")
-    }
+  func testRevenueCatStoreKitShardRecovery() throws {
     continueAfterFailure = false
     let session = try SKTestSession(configurationFileNamed: "Evade")
     session.disableDialogs = true
     session.clearTransactions()
     let app = XCUIApplication(bundleIdentifier: "com.liorpolak.evade")
-    app.launchArguments = ["-rc.rating_prompt_after_tasks", "0", "-rc.ads_interstitial_enabled", "false"]
+    app.launchArguments = ["-uitest", "YES", "-rc.rating_prompt_after_tasks", "0"]
     app.launch()
-    let skip = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Skip")).firstMatch
-    if skip.waitForExistence(timeout: 8) { skip.tap() }
-    // UMP may show its own explainer before the OS tracking prompt.
-    if app.buttons["Continue"].waitForExistence(timeout: 10) { app.buttons["Continue"].tap() }
-    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    if springboard.buttons["Ask App Not to Track"].waitForExistence(timeout: 8) { springboard.buttons["Ask App Not to Track"].tap() }
-    XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 15), app.debugDescription)
     let balance = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Diamonds:")).firstMatch
-    XCTAssertTrue(balance.waitForExistence(timeout: 5))
+    XCTAssertTrue(balance.waitForExistence(timeout: 30), app.debugDescription)
+    let previous = Int(balance.label.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()) ?? 0
     balance.tap()
-    let watch = app.buttons["Watch ad · +10"]
-    XCTAssertTrue(watch.waitForExistence(timeout: 5))
-    let ready = expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: watch)
-    wait(for: [ready], timeout: 40)
-    watch.tap()
-    XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
-    let ad = XCTAttachment(screenshot: app.screenshot()); ad.name = "rewarded-test-ad"; ad.lifetime = .keepAlways; add(ad)
+    let buy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy 100 diamonds")).firstMatch
+    XCTAssertTrue(buy.waitForExistence(timeout: 45), app.debugDescription)
+    buy.tap()
+    app.buttons["Dismiss diamonds sheet"].tap()
+    let delivered = expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Diamonds: \(previous + 100)"), evaluatedWith: balance)
+    wait(for: [delivered], timeout: 45)
     app.terminate()
+    app.launch()
+    XCTAssertTrue(balance.waitForExistence(timeout: 15))
+    XCTAssertTrue(balance.label.hasPrefix("Diamonds: \(previous + 100)"), balance.label)
+    app.terminate()
+    _ = try session.buyProduct(identifier: "com.liorpolak.evade.diamonds100")
+    app.launch()
+    let recovered = expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Diamonds: \(previous + 200)"), evaluatedWith: balance)
+    wait(for: [recovered], timeout: 45)
   }
 
 }

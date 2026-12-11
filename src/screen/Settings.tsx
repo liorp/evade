@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { adManager } from '../ads/adManager';
 import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
-import { iapManager } from '../iap/iapManager';
+import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { gameServicesAvailable, signInToGames } from '../services/gameServices';
 import { useFeatureFlags } from '../state/featureFlagStore';
 import { useHighscoreStore } from '../state/highscoreStore';
@@ -50,13 +50,8 @@ function useSettingsScreen({ navigation }: SettingsProps) {
   };
   const handlePurchaseRemoveAds = () => usePaywall.getState().open('settings');
   const handleRestorePurchases = async () => {
-    const hasRemoveAds = await iapManager.restorePurchases();
-    Alert.alert(
-      t('settings.restorePurchases', 'Restore Purchases'),
-      hasRemoveAds
-        ? t('settings.adsRemoved', 'Ads Removed')
-        : t('settings.noPurchases', 'No verified purchase could be restored.'),
-    );
+    const message = await iapManager.restorePurchases();
+    Alert.alert(t('settings.restorePurchases', 'Restore Purchases'), message);
   };
   const handleResetAll = createResetGameplay(t, settingsStore, clearScores);
   return {
@@ -84,6 +79,7 @@ function useSettingsScreen({ navigation }: SettingsProps) {
 
 export const SettingsScreen: React.FC<SettingsProps> = (props) => {
   const view = useSettingsScreen(props);
+  useStoreProducts();
 
   return (
     <View style={styles.container}>
@@ -118,7 +114,7 @@ export const SettingsScreen: React.FC<SettingsProps> = (props) => {
             <View style={styles.sectionLine} />
           </View>
 
-          {!view.adsRemoved && (
+          {!view.adsRemoved && iapManager.isAvailable() && (
             <View style={styles.purchaseButtonContainer}>
               <GlassButton
                 testID="settings.paywall"
@@ -142,7 +138,6 @@ export const SettingsScreen: React.FC<SettingsProps> = (props) => {
             <GlassButton
               testID="settings.restore"
               title={view.t('settings.restorePurchases', 'Restore Purchases')}
-              disabled={!iapManager.isAvailable()}
               onPress={view.handleRestorePurchases}
               variant="secondary"
             />
