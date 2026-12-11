@@ -2,7 +2,7 @@
 
 The owner's December 11 instruction supersedes CROSS_PLATFORM.md's old Evade exception. RevenueCat is the only purchase implementation. There is no custom verifier, wallet endpoint, D1 ledger or backend deployment. Static web builds remain possible through Expo; the old Pages API wrapper was deleted.
 
-Installed react-native-purchases 11.1.1, the latest CocoaPods-compatible 11.x release. The current 12.1.0 requires SPM/Expo 58, while this app uses Expo 54. The SDK autolinks; it has no Expo config plugin to register. The local withPodDeploymentTargets plugin applies RevenueCat's documented Xcode 27 resource-bundle deployment-target workaround after React Native's post_install.
+Installed react-native-purchases 11.1.1, the latest CocoaPods-compatible 11.x release. The current 12.1.0 requires SPM/Expo 58, while this app uses Expo 54. The SDK autolinks; it has no Expo config plugin to register. The local withAppPrivacyManifest finalizer copies the reviewed privacy/PrivacyInfo.xcprivacy after Expo’s merge (which otherwise preserves old linked flags and inserts tracking keys). The local withPodDeploymentTargets plugin applies RevenueCat's documented Xcode 27 resource-bundle deployment-target workaround after React Native's post_install.
 
 Sources checked December 11:
 - https://www.revenuecat.com/docs/getting-started/installation/expo

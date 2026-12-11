@@ -1,3 +1,9 @@
+# RevenueCat build 6 verification — 2026-12-11
+
+The current candidate is 1.1.1 (6). See [DELIVERY.md](../DELIVERY.md) and [release-status.json](release-status.json) for current artifacts and hashes. Lint, strict TypeScript and Knip pass; 60 unit tests, 2 selected native UI tests, 4/4 iOS Maestro flows and 4/4 Samsung flows pass. All 23 IPA privacy manifests validate. RevenueCat is the only purchase path; backend/ and its Pages API wrapper are deleted. Samsung was upgraded in place with its original signing certificate; BEST 21 and diamonds 0 survived. Real-store purchases were not exercised; the real SDK passed the local StoreKit purchase/restart/recovery test. The material below is historical.
+
+---
+
 # iOS candidate verification — 2026-12-11
 
 Final runtime source: `76ba5d7` on `feat/diamonds-tutorial-analytics` in `/Users/liorpollak/Web/apps/evade`. The delivery worktree ends at older runtime `50b06e9`; it was preserved. Concurrent metadata/screenshots commit `6eafae5` was preserved; listing URLs, keywords and unconfigured-feature claims were corrected afterward.

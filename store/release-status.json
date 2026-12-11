@@ -3,7 +3,7 @@
   "status": "prepared_locally_not_uploaded",
   "checkedAt": "2026-12-11",
   "version": "1.1.1",
-  "buildNumber": "5",
+  "buildNumber": "6",
   "runtimeBranch": "feat/shared-analytics-remote-config",
   "reviewedBuild": {
     "version": "1.1.0",
@@ -14,7 +14,6 @@
   "checks": {
     "lint_and_typecheck": true,
     "app_tests": true,
-    "backend_tests": true,
     "ios_prebuild_and_pods": true,
     "ios_distribution_export_verified": true,
     "ios_physical_installed_and_launched": false,
@@ -22,77 +21,78 @@
     "live_purchase_and_restore_tested": false,
     "production_ad_units_and_consent_tested": false,
     "android_physical_installed_and_main_flow": true,
-    "android_maestro_4_of_4": true
+    "android_maestro_4_of_4": true,
+    "knip": true,
+    "ios_maestro_4_of_4": true,
+    "storekit_purchase_recovery": true
   },
   "iosArtifact": {
-    "path": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build5/app-store/evade.ipa",
-    "bytes": 20981617,
-    "sha256": "87a3e1b36f1395a8e25d83317bb3b702d378e4d1366024946177c11d2e43e833",
+    "path": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build6/app-store/evade.ipa",
+    "bytes": 26909872,
+    "sha256": "7832263c1c7e1f432b48e78aa5e9fef4fcffe8391b4f35a08724be96f78e6d46",
     "signatureVerified": true,
     "signer": "Apple Distribution: Lior Pollak (KQU2J94F2F)",
     "teamId": "KQU2J94F2F",
     "bundleId": "com.liorpolak.evade",
     "version": "1.1.1",
-    "buildNumber": "5",
-    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build5/Evade.xcarchive",
+    "buildNumber": "6",
+    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build6/Evade.xcarchive",
     "exportDestination": "export",
     "appStoreDistributionProfileVerified": true,
     "uploaded": false,
     "containsNSUserTrackingUsageDescription": true,
-    "privacyManifestCount": 21,
-    "sourceManifestSha256": "12c10a0baa0e4b7b487e693d398c9e683f811519d16ae45d185d7ef312976154",
+    "privacyManifestCount": 23,
+    "sourceManifestSha256": "35527a2be9c0416fab9b6d076e5abd5bcc182b8350ea56a34a53c098bcee4d07",
     "privacyManifestValidation": {
       "passed": true,
       "invalidManifests": 0,
       "ownTrackingKeysAbsent": true,
-      "collectedDataTypesPreserved": true,
-      "report": "build/ios-1.1.1-build5/ipa-verification.json"
+      "purchaseHistoryLinked": false,
+      "report": "build/ios-1.1.1-build6/ipa-verification.json"
     }
   },
   "verification": {
     "appTests": {
-      "passed": 68,
-      "failed": 0
-    },
-    "backendTests": {
-      "passed": 21,
-      "failed": 0
-    },
-    "pagesTests": {
-      "passed": 1,
-      "failed": 0
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
     },
     "lintAndTypecheck": "passed without lint warnings",
-    "iosArchive": "passed (build 5)",
-    "iosExport": "passed (build 5, export only)",
-    "codesignDeepStrict": "passed (build 5)",
-    "iosProductionJsExport": "passed",
-    "webProductionExport": "passed",
-    "nativeUi": {
-      "passed": 1,
-      "skipped": 1,
-      "failed": 0,
-      "suite": "Smoke-final.xcresult",
-      "coverage": "local StoreKit-priced paywall variant b, hold/drag run, finished-run share control, menu/settings navigation, paywall dismissal",
-      "optInSmoke": "TEST_RUNNER_EVADE_LIVE_AD_SMOKE=1 opts into the separate live network/account test; actual attempt failed because UMP has no publisher forms configured.",
-      "buildNumber": "4",
-      "note": "Historical build 4 iOS verification; not rerun for build 5."
-    },
-    "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4",
-    "liveAdSmoke": {
-      "passed": 0,
-      "failed": 1,
-      "reason": "External AdMob UMP configuration: SDK error 4, no forms configured for production app ID. No consent failure can start the SDK.",
-      "nativeUiAttempt": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/live-ad-final.log",
-      "isolatedSdkDiagnostic": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/AdSmoke/production-consent.log"
-    },
-    "isolatedSimulatorUDID": "EB6F0609-70EF-4986-8910-41C6870FF8DB",
+    "knip": "passed",
+    "iosArchive": "passed (build 6)",
+    "iosExport": "passed (build 6, export only)",
+    "codesignDeepStrict": "passed",
     "iosPrivacyManifests": {
-      "checked": 21,
+      "checked": 23,
       "invalid": 0,
-      "report": "build/ios-1.1.1-build5/ipa-verification.json"
+      "report": "build/ios-1.1.1-build6/ipa-verification.json"
     },
-    "iosBuild5EvidenceDirectory": "build/ios-1.1.1-build5"
+    "iosMaestro": {
+      "passed": 4,
+      "failed": 0,
+      "log": "build/rc-ios-maestro.log"
+    },
+    "nativeUi": {
+      "passed": 2,
+      "failed": 0,
+      "storeKitPurchaseRecovery": "build/rc-storekit-run.xcresult",
+      "paywallVariantB": "build/rc-paywall-b.xcresult",
+      "balanceSequence": [
+        0,
+        100,
+        100,
+        200
+      ]
+    },
+    "iosOffering": {
+      "remove_ads": "$2.99",
+      "shards_100": "$0.99",
+      "shards_500": "$3.99",
+      "shards_1500": "$9.99",
+      "log": "build/rc-simulator-runtime.log"
+    },
+    "isolatedSimulatorUDID": "3128BF16-55D6-4BFD-A564-6ED60A2D0466",
+    "evidenceDirectory": "build/ios-1.1.1-build6"
   },
   "firebase": {
     "projectId": "lior-apps",
@@ -123,7 +123,7 @@
     "privacyAnswersMustChange": true,
     "privacyWorksheet": "store/privacy-label.md",
     "privacyParagraphPrepared": "site/privacy-section.html",
-    "purchaseProviderConfigured": false,
+    "purchaseProviderConfigured": true,
     "unavailablePurchaseButtonsHidden": true,
     "interstitialDefaults": {
       "afterFinishedRuns": 3,
@@ -143,7 +143,11 @@
       "message": "Failed to read publisher's account configuration; no form(s) configured for the input app ID.",
       "appId": "ca-app-pub-4529248472834919~1152044884",
       "evidence": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/AdSmoke/production-consent.log"
-    }
+    },
+    "purchaseProvider": "RevenueCat",
+    "purchasesAnonymous": true,
+    "iosProductsFetchable": true,
+    "androidProductsConfigured": false
   },
   "physicalEvidence": {
     "deviceId": "00008150-00162C1E3E61401C",
@@ -159,12 +163,13 @@
   "screenshots": {
     "paywallVariantB": "store/screenshots/paywall-variant-b.png",
     "iapReview": "store/iap-review.png",
-    "source": "final passing native UI test, launch override -rc.paywall_variant b, local StoreKit fixture",
+    "source": "build 6 native paywall variant B test using the real RevenueCat SDK and a local StoreKit configuration; current Maestro captures on both platforms",
     "fixturePriceNotProductionQuote": true
   },
   "releaseBlockers": [
-    "AdMob account owner: configure and publish the required UMP privacy/consent message for Evade app ID ca-app-pub-4529248472834919~1152044884. SDK error 4 currently prevents all ads from initializing.",
-    "Owner must update App Privacy for advertising/ATT and Remote Config using store/privacy-label.md before submitting 1.1.1; no App Store Connect changes were made."
+    "No real-store purchase/restore was exercised; iOS purchases used StoreKit testing. Play has no Evade products.",
+    "Store privacy questionnaires and hosted privacy text remain owner actions; local sources are updated.",
+    "Existing production ad-unit/UMP configuration remains incomplete; release ads stay gated."
   ],
   "publishedToStores": false,
   "pushed": false,
@@ -245,121 +250,256 @@
       "crashLogReviewed": false,
       "blocker": "Installed Evade 1.0.0 (1) uses AndroidDebug certificate fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c. Upload certificate differs. Replacing it requires uninstalling and deleting local progress. Owner approval requested. Existing APK saved; run-as backup denied because package is not debuggable.",
       "lockReleased": true
+    },
+    "build5": {
+      "iosArtifact": {
+        "path": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build5/app-store/evade.ipa",
+        "bytes": 20981617,
+        "sha256": "87a3e1b36f1395a8e25d83317bb3b702d378e4d1366024946177c11d2e43e833",
+        "signatureVerified": true,
+        "signer": "Apple Distribution: Lior Pollak (KQU2J94F2F)",
+        "teamId": "KQU2J94F2F",
+        "bundleId": "com.liorpolak.evade",
+        "version": "1.1.1",
+        "buildNumber": "5",
+        "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build5/Evade.xcarchive",
+        "exportDestination": "export",
+        "appStoreDistributionProfileVerified": true,
+        "uploaded": false,
+        "containsNSUserTrackingUsageDescription": true,
+        "privacyManifestCount": 21,
+        "sourceManifestSha256": "12c10a0baa0e4b7b487e693d398c9e683f811519d16ae45d185d7ef312976154",
+        "privacyManifestValidation": {
+          "passed": true,
+          "invalidManifests": 0,
+          "ownTrackingKeysAbsent": true,
+          "collectedDataTypesPreserved": true,
+          "report": "build/ios-1.1.1-build5/ipa-verification.json"
+        }
+      },
+      "verification": {
+        "appTests": {
+          "passed": 68,
+          "failed": 0
+        },
+        "backendTests": {
+          "passed": 21,
+          "failed": 0
+        },
+        "pagesTests": {
+          "passed": 1,
+          "failed": 0
+        },
+        "lintAndTypecheck": "passed without lint warnings",
+        "iosArchive": "passed (build 5)",
+        "iosExport": "passed (build 5, export only)",
+        "codesignDeepStrict": "passed (build 5)",
+        "iosProductionJsExport": "passed",
+        "webProductionExport": "passed",
+        "nativeUi": {
+          "passed": 1,
+          "skipped": 1,
+          "failed": 0,
+          "suite": "Smoke-final.xcresult",
+          "coverage": "local StoreKit-priced paywall variant b, hold/drag run, finished-run share control, menu/settings navigation, paywall dismissal",
+          "optInSmoke": "TEST_RUNNER_EVADE_LIVE_AD_SMOKE=1 opts into the separate live network/account test; actual attempt failed because UMP has no publisher forms configured.",
+          "buildNumber": "4",
+          "note": "Historical build 4 iOS verification; not rerun for build 5."
+        },
+        "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4",
+        "liveAdSmoke": {
+          "passed": 0,
+          "failed": 1,
+          "reason": "External AdMob UMP configuration: SDK error 4, no forms configured for production app ID. No consent failure can start the SDK.",
+          "nativeUiAttempt": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/live-ad-final.log",
+          "isolatedSdkDiagnostic": "/Users/liorpollak/Web/apps/evade/build/ios-1.1.1-build4/AdSmoke/production-consent.log"
+        },
+        "isolatedSimulatorUDID": "EB6F0609-70EF-4986-8910-41C6870FF8DB",
+        "iosPrivacyManifests": {
+          "checked": 21,
+          "invalid": 0,
+          "report": "build/ios-1.1.1-build5/ipa-verification.json"
+        },
+        "iosBuild5EvidenceDirectory": "build/ios-1.1.1-build5"
+      },
+      "androidRelease": {
+        "versionName": "1.1.1",
+        "versionCode": 5,
+        "package": "com.liorpolak.evade",
+        "status": "signed_upload_artifacts_ready_matching_debug_signed_device_copy_tested",
+        "aab": {
+          "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build5/evade-release.aab",
+          "sha256": "bc0957f881b2e348224813b7c851bc1f3d99ef26c8d2902c5640891a3660d509",
+          "signatureVerified": true
+        },
+        "apk": {
+          "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build5/evade-release.apk",
+          "sha256": "4fc96ce0a8b9edb74d75788d8867c7937b24d18cd2525268390d9c0497c0ec44",
+          "signatureVerified": true,
+          "standaloneJavaScriptBundle": true,
+          "zipAlignment16KBVerified": true
+        },
+        "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
+        "androidDebugSigner": false,
+        "firebaseConfigured": true,
+        "firebaseProject": "lior-apps",
+        "production_ad_units_configured": false,
+        "releaseTestAdsEnabled": false,
+        "signingFiles": {
+          "keystore": ".local/android-upload.jks",
+          "credentials": ".local/android-upload.json",
+          "existingKeyReused": true,
+          "gitignored": true,
+          "mode": "0600"
+        },
+        "verification": {
+          "lintAndTypecheck": "passed",
+          "appTests": {
+            "passed": 68,
+            "failed": 0
+          },
+          "backendTests": {
+            "passed": 21,
+            "failed": 0
+          },
+          "pagesTests": {
+            "passed": 1,
+            "failed": 0
+          },
+          "gradleReleaseBuild": "passed",
+          "aabStrictJarSignature": "passed",
+          "apkV2Signature": "passed",
+          "automaticScreenReportingDisabledInPackagedManifest": true,
+          "currentSourceDeviceReleaseBuild": "passed"
+        },
+        "physical": {
+          "serial": "R9ZL50GXW9W",
+          "model": "SM-A075F",
+          "androidVersion": "16",
+          "nativeScreenshotSize": "720x1600",
+          "lockAcquired": true,
+          "lockReleased": true,
+          "installedRelease": true,
+          "installMethod": "adb -s R9ZL50GXW9W install -r; in-place, no uninstall or app-data clear",
+          "installedVersion": "1.1.1",
+          "installedVersionCode": 5,
+          "projectKeystore": "android/app/debug.keystore",
+          "keytoolVerified": true,
+          "installedCertificateSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+          "deviceApkCertificateSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+          "digestsMatch": true,
+          "deviceApk": "/Users/liorpollak/Web/apps/evade/build/android-followup-project-key/evade-current-device.apk",
+          "deviceApkSHA256": "5bd418add2ea3dc093fae54da0f787d1ccc2889ab7220b7869abf9abc799a970",
+          "installedApkSHA256": "5bd418add2ea3dc093fae54da0f787d1ccc2889ab7220b7869abf9abc799a970",
+          "deviceCopyOnly": true,
+          "uploadArtifactsUnchanged": true,
+          "sourceCommit": "9a19654",
+          "sourceNote": "Rebuilt current Release source after initial existing-APK upgrade because the saved upload APK predates the Maestro selectors. iOS privacy config changes do not affect the Android JS source.",
+          "mainFlowCompleted": true,
+          "coverage": [
+            "menu",
+            "start/touch/end real run",
+            "numeric results and return to menu",
+            "settings and restore visibility",
+            "paywall purchase/restore/legal controls and dismissal"
+          ],
+          "screenshots": [
+            "store/screenshots/android/01-menu.png",
+            "store/screenshots/android/02-play.png",
+            "store/screenshots/android/03-results.png",
+            "store/screenshots/android/04-settings.png"
+          ],
+          "screenshotsVisuallyInspected": true,
+          "crashLogReviewed": true,
+          "crashLogResult": "No fatal exceptions, fatal signals, React Native JS errors, or Evade ANRs; crash buffer empty. AndroidRuntime only reports normal VM exit code 0.",
+          "logcat": "build/android-followup-project-key/logcat-current.log",
+          "crashLog": "build/android-followup-project-key/logcat-crash.log",
+          "maestro": {
+            "passed": 4,
+            "failed": 0,
+            "total": 4,
+            "flows": [
+              "smoke",
+              "core-flow",
+              "settings",
+              "paywall"
+            ],
+            "results": "build/maestro-android-followup-current",
+            "log": "build/android-followup-project-key/maestro-current.log"
+          },
+          "audio": "Silent ephemeral uitest mode; no audio assets or persistent audio preferences changed."
+        },
+        "evidenceDirectory": "build/android-1.1.1-build5",
+        "accountActions": [
+          "AdMob owner: register Android Evade app, create Android interstitial/rewarded ad units, publish Android UMP message, then supply EXPO_PUBLIC_ADMOB_ANDROID_APP_ID, EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID and EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID.",
+          "Google Play owner: configure Evade billing products and Google purchase-verification credentials to enable live purchases."
+        ],
+        "uploaded": false,
+        "pushed": false
+      }
     }
   },
   "androidRelease": {
     "versionName": "1.1.1",
-    "versionCode": 5,
+    "versionCode": 6,
     "package": "com.liorpolak.evade",
-    "status": "signed_upload_artifacts_ready_matching_debug_signed_device_copy_tested",
+    "status": "prepared_locally_not_uploaded",
     "aab": {
-      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build5/evade-release.aab",
-      "sha256": "bc0957f881b2e348224813b7c851bc1f3d99ef26c8d2902c5640891a3660d509",
-      "signatureVerified": true
+      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build6/evade-release.aab",
+      "sha256": "797e276b4d2257739d6f30e244ebedbe8eb014f367c63bc8b02f788ed2c40c5c"
     },
     "apk": {
-      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build5/evade-release.apk",
-      "sha256": "4fc96ce0a8b9edb74d75788d8867c7937b24d18cd2525268390d9c0497c0ec44",
-      "signatureVerified": true,
-      "standaloneJavaScriptBundle": true,
-      "zipAlignment16KBVerified": true
+      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build6/evade-release.apk",
+      "sha256": "63fa2535107061842a4bee520bbdc1442ea8e1e825ceafe4c58360100fafc910"
     },
     "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
     "androidDebugSigner": false,
+    "signatureVerified": true,
     "firebaseConfigured": true,
     "firebaseProject": "lior-apps",
     "production_ad_units_configured": false,
     "releaseTestAdsEnabled": false,
-    "signingFiles": {
-      "keystore": ".local/android-upload.jks",
-      "credentials": ".local/android-upload.json",
-      "existingKeyReused": true,
-      "gitignored": true,
-      "mode": "0600"
-    },
-    "verification": {
-      "lintAndTypecheck": "passed",
-      "appTests": {
-        "passed": 68,
-        "failed": 0
-      },
-      "backendTests": {
-        "passed": 21,
-        "failed": 0
-      },
-      "pagesTests": {
-        "passed": 1,
-        "failed": 0
-      },
-      "gradleReleaseBuild": "passed",
-      "aabStrictJarSignature": "passed",
-      "apkV2Signature": "passed",
-      "automaticScreenReportingDisabledInPackagedManifest": true,
-      "currentSourceDeviceReleaseBuild": "passed"
-    },
     "physical": {
       "serial": "R9ZL50GXW9W",
-      "model": "SM-A075F",
-      "androidVersion": "16",
-      "nativeScreenshotSize": "720x1600",
+      "installedVersionCode": 6,
+      "installedVersion": "1.1.1",
       "lockAcquired": true,
       "lockReleased": true,
-      "installedRelease": true,
-      "installMethod": "adb -s R9ZL50GXW9W install -r; in-place, no uninstall or app-data clear",
-      "installedVersion": "1.1.1",
-      "installedVersionCode": 5,
-      "projectKeystore": "android/app/debug.keystore",
-      "keytoolVerified": true,
-      "installedCertificateSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
-      "deviceApkCertificateSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
-      "digestsMatch": true,
-      "deviceApk": "/Users/liorpollak/Web/apps/evade/build/android-followup-project-key/evade-current-device.apk",
-      "deviceApkSHA256": "5bd418add2ea3dc093fae54da0f787d1ccc2889ab7220b7869abf9abc799a970",
-      "installedApkSHA256": "5bd418add2ea3dc093fae54da0f787d1ccc2889ab7220b7869abf9abc799a970",
-      "deviceCopyOnly": true,
-      "uploadArtifactsUnchanged": true,
-      "sourceCommit": "9a19654",
-      "sourceNote": "Rebuilt current Release source after initial existing-APK upgrade because the saved upload APK predates the Maestro selectors. iOS privacy config changes do not affect the Android JS source.",
-      "mainFlowCompleted": true,
-      "coverage": [
-        "menu",
-        "start/touch/end real run",
-        "numeric results and return to menu",
-        "settings and restore visibility",
-        "paywall purchase/restore/legal controls and dismissal"
-      ],
-      "screenshots": [
-        "store/screenshots/android/01-menu.png",
-        "store/screenshots/android/02-play.png",
-        "store/screenshots/android/03-results.png",
-        "store/screenshots/android/04-settings.png"
-      ],
-      "screenshotsVisuallyInspected": true,
-      "crashLogReviewed": true,
-      "crashLogResult": "No fatal exceptions, fatal signals, React Native JS errors, or Evade ANRs; crash buffer empty. AndroidRuntime only reports normal VM exit code 0.",
-      "logcat": "build/android-followup-project-key/logcat-current.log",
-      "crashLog": "build/android-followup-project-key/logcat-crash.log",
+      "upgradeProof": {
+        "beforeProgress": {
+          "best": 21,
+          "diamonds": 0
+        },
+        "afterProgress": {
+          "best": 21,
+          "diamonds": 0
+        },
+        "certificateSHA256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+        "deviceApk": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build6/device/evade-device.apk",
+        "deviceApkSHA256": "ace21d758010c5174366a2c531a30e92b696760e5449cf426c37f48b87551041",
+        "install": "adb install -r",
+        "uninstalled": false,
+        "clearedData": false
+      },
       "maestro": {
         "passed": 4,
         "failed": 0,
-        "total": 4,
-        "flows": [
-          "smoke",
-          "core-flow",
-          "settings",
-          "paywall"
-        ],
-        "results": "build/maestro-android-followup-current",
-        "log": "build/android-followup-project-key/maestro-current.log"
+        "results": "build/maestro-android-build6",
+        "log": "build/android-1.1.1-build6/device/maestro.log"
       },
-      "audio": "Silent ephemeral uitest mode; no audio assets or persistent audio preferences changed."
+      "screenshots": "store/screenshots/android/",
+      "runtimeLog": "build/android-1.1.1-build6/device/logcat.log",
+      "crashLog": "build/android-1.1.1-build6/device/crash.log"
     },
-    "evidenceDirectory": "build/android-1.1.1-build5",
     "accountActions": [
-      "AdMob owner: register Android Evade app, create Android interstitial/rewarded ad units, publish Android UMP message, then supply EXPO_PUBLIC_ADMOB_ANDROID_APP_ID, EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID and EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID.",
-      "Google Play owner: configure Evade billing products and Google purchase-verification credentials to enable live purchases."
+      "Create Play products using the same four com.liorpolak.evade product IDs; link the Android products to the RevenueCat packages.",
+      "Configure production Android ad units and UMP before enabling ads."
     ],
+    "evidenceDirectory": "build/android-1.1.1-build6",
     "uploaded": false,
     "pushed": false
-  }
+  },
+  "runtimeSourceCommit": "ffa2f03",
+  "backendDeleted": true,
+  "remoteBackendModified": false
 }

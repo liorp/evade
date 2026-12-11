@@ -12,7 +12,7 @@
   "privacyPolicyUrl": "https://liorp.dev/privacy/#evade",
   "supportUrl": "https://liorp.dev/evade/",
   "supportEmail": "yellows_drivels.3o@icloud.com",
-  "releaseNotes": "Improved ad timing between completed runs, optional rewarded continues, and privacy choices. Added score sharing and improved app analytics to help tune future updates.",
+  "releaseNotes": "Updated purchases and Restore Purchases. Purchased diamonds recover after an interrupted purchase. Existing game progress stays on this device.",
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
@@ -20,7 +20,7 @@
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. This build has no configured production ad units or consumable provider: no ads load and unavailable purchase buttons are hidden. Earn diamonds through gameplay. Restore Purchases remains available for existing verified entitlements. Native leaderboards require a configured leaderboard ID.",
+  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. RevenueCat handles Remove Ads and the 100, 500 and 1500 diamond packs using store-localized prices. Purchase controls appear only when their package and price are available. Restore Purchases is in Settings. No production ad units are configured. Native leaderboards require a configured leaderboard ID.",
   "termsUrl": "https://liorp.dev/terms/",
   "promotionalText": "New: faster runs, six enemy shapes, diamonds and a quick intro tutorial.",
   "marketingUrl": "https://liorp.dev/evade/",
@@ -40,5 +40,22 @@
       "store/screenshots/ipad13-5-shop.png"
     ]
   },
-  "version": "1.1.1"
+  "version": "1.1.1",
+  "consumables": [
+    {
+      "productId": "com.liorpolak.evade.diamonds100",
+      "diamonds": 100,
+      "priceSource": "store_localized_price"
+    },
+    {
+      "productId": "com.liorpolak.evade.diamonds500",
+      "diamonds": 500,
+      "priceSource": "store_localized_price"
+    },
+    {
+      "productId": "com.liorpolak.evade.diamonds1500",
+      "diamonds": 1500,
+      "priceSource": "store_localized_price"
+    }
+  ]
 }

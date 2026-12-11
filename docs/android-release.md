@@ -1,6 +1,6 @@
 # Android releases
 
-Package: `com.liorpolak.evade`. Expo's `version` is the version name. Increment `android.versionCode` for each new Android build. The current candidate is 1.1.1 (5).
+Package: `com.liorpolak.evade`. Expo's `version` is the version name. Increment `android.versionCode` for each new Android build. The current candidate is 1.1.1 (6).
 
 ## Build and sign
 
@@ -41,7 +41,7 @@ If acquisition fails, wait 20 seconds, then run the same command again. Do not u
 rmdir ~/Web/app-machine/.android.lock
 ```
 
-Every ADB command must select `-s R9ZL50GXW9W`. Other devices belong to other projects. Install with `adb -s R9ZL50GXW9W install -r build/android-1.1.1-build5/evade-release.apk`. Do not remove an existing install to resolve a signature mismatch because that deletes its local game data.
+Every ADB command must select `-s R9ZL50GXW9W`. Other devices belong to other projects. Install with `adb -s R9ZL50GXW9W install -r build/android-1.1.1-build6/device/evade-device.apk`. The Samsung retains the project debug certificate. Re-sign a separate release APK copy with android/app/debug.keystore, verify its certificate against a fresh pull of the installed APK, and install that matching device copy. Keep the upload-signed AAB/APK unchanged. Do not remove an existing install to resolve a signature mismatch because that deletes its local game data.
 
 Android launch extras provide the same flags as iOS launch arguments. Force-stop Evade before launching with extras so a new process reads the values:
 
@@ -53,3 +53,5 @@ adb -s R9ZL50GXW9W shell am start -n com.liorpolak.evade/.MainActivity --ez uite
 `uitest` skips custom analytics, Remote Config networking, consent and ads. Other shared keys accept `--es rc.<key> <value>`. Values pass through the shared validation and clamps. Omit the extras on the next cold launch to return to normal behavior. These overrides do not create store products, prices, purchases or rewards.
 
 Capture four screenshots from the release APK in `store/screenshots/android/`. Keep the device's native dimensions. Inspect the captures and the app's logcat output before recording a successful physical run in `store/release-status.json`.
+
+Purchases now use RevenueCat with the same product IDs as iOS; see [the purchase design](revenuecat.md). Until Play products exist and packages have prices, purchase buttons are hidden. Restore stays available and reports its result. No verifier URL or server credentials are needed.
