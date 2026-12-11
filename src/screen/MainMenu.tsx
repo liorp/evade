@@ -24,7 +24,7 @@ interface MainMenuProps {
 
 export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
   const { t } = useTranslation();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const wide = width >= 700 && width > height;
   const bestScore = useHighscoreStore((state) => state.getBestScore());
 
@@ -35,7 +35,7 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <SynthwaveBackground showHazards />
+      <SynthwaveBackground showHazards={fontScale <= 1.5} />
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={[styles.menu, { maxWidth: wide ? 1040 : 560 }, wide && styles.wide]}>

@@ -188,7 +188,7 @@ final class Smoke: XCTestCase {
     let shareReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: share)
     XCTAssertEqual(XCTWaiter.wait(for: [shareReady], timeout: 15), .completed)
     share.tap()
-    let copy = app.buttons["Copy"].firstMatch
+    let copy = app.cells["Copy"].firstMatch
     XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
     copy.tap()
     Thread.sleep(forTimeInterval: 5)
