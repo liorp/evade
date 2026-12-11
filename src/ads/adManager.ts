@@ -1,4 +1,10 @@
-import { type AdPlacement, trackAdCompleted, trackAdFailed, trackAdShown } from '../analytics';
+import {
+  type AdPlacement,
+  trackAdCompleted,
+  trackAdFailed,
+  trackAdRequested,
+  trackAdShown,
+} from '../analytics';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
@@ -19,6 +25,7 @@ class AdManager {
   private rewarded: AdInstance | null = null;
   private isInterstitialLoaded = false;
   private isRewardedLoaded = false;
+  private showingRewarded = false;
   private interstitialUnsubscribers: (() => void)[] = [];
   private rewardedUnsubscribers: (() => void)[] = [];
 
@@ -76,11 +83,17 @@ class AdManager {
 
     this.interstitialUnsubscribers.push(
       interstitial.addAdEventListener(AdEventType.ERROR, (error: unknown) => {
+        trackAdFailed({
+          ad_type: 'interstitial',
+          placement: 'preload',
+          error: error instanceof Error ? error.message : 'Ad load failed',
+        });
         console.warn('Interstitial ad error:', error);
         this.isInterstitialLoaded = false;
       }),
     );
 
+    trackAdRequested({ ad_type: 'interstitial', placement: 'preload' });
     interstitial.load();
   }
 
@@ -108,16 +121,25 @@ class AdManager {
 
     this.rewardedUnsubscribers.push(
       rewarded.addAdEventListener(AdEventType.ERROR, (error: unknown) => {
+        if (!this.showingRewarded)
+          trackAdFailed({
+            ad_type: 'rewarded',
+            placement: 'preload',
+            error: error instanceof Error ? error.message : 'Ad load failed',
+          });
         console.warn('Rewarded ad error:', error);
         this.isRewardedLoaded = false;
       }),
     );
 
+    trackAdRequested({ ad_type: 'rewarded', placement: 'preload' });
     rewarded.load();
   }
 
   async showInterstitial(placement: AdPlacement = 'game_over'): Promise<boolean> {
+    trackAdRequested({ ad_type: 'interstitial', placement });
     if (this.adsRemoved || !this.active || !this.isInterstitialLoaded || !this.interstitial) {
+      trackAdFailed({ ad_type: 'interstitial', placement, error: 'Ad unavailable' });
       return false;
     }
 
@@ -139,12 +161,15 @@ class AdManager {
     onRewarded: () => void,
     placement: AdPlacement = 'continue',
   ): Promise<boolean> {
+    trackAdRequested({ ad_type: 'rewarded', placement });
     if (this.adsRemoved || !this.active || !this.isRewardedLoaded || !this.rewarded) {
+      trackAdFailed({ ad_type: 'rewarded', placement, error: 'Ad unavailable' });
       return false;
     }
 
     trackAdShown({ ad_type: 'rewarded', placement });
 
+    this.showingRewarded = true;
     const rewarded = this.rewarded;
     this.isRewardedLoaded = false;
     return new Promise((resolve) => {
@@ -154,6 +179,7 @@ class AdManager {
       const finish = (success: boolean) => {
         if (finished) return;
         finished = true;
+        this.showingRewarded = false;
         cleanup.forEach((unsubscribe) => {
           unsubscribe();
         });
@@ -167,7 +193,12 @@ class AdManager {
         }),
       );
       cleanup.push(rewarded.addAdEventListener(AdEventType.CLOSED, () => finish(rewardEarned)));
-      cleanup.push(rewarded.addAdEventListener(AdEventType.ERROR, () => finish(false)));
+      cleanup.push(
+        rewarded.addAdEventListener(AdEventType.ERROR, () => {
+          trackAdFailed({ ad_type: 'rewarded', placement, error: 'Ad show failed' });
+          finish(false);
+        }),
+      );
       rewarded.show().catch((error: unknown) => {
         trackAdFailed({
           ad_type: 'rewarded',

@@ -8,6 +8,7 @@ function setup({ platform = 'ios', env = {}, authenticated = true } = {}) {
   const calls = [];
   const exports = {};
   const imports = {
+    '../analytics': { trackGameCenterSignIn() {}, trackLeaderboardOpened() {} },
     '@tubinex/expo-game-services': { gameServices: {
       authentication: {
         getState: async () => ({ status: authenticated ? 'authenticated' : 'unauthenticated' }),

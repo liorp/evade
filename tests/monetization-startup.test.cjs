@@ -17,7 +17,8 @@ function setup({ hydrated = false, lookupCompleted = true } = {}) {
     },
   });
   const imports = {
-    react: { useEffect: (effect) => effects.push(effect) },
+    react: { useEffect: (effect) => effects.push(effect), useRef: (current) => ({ current }) },
+    '@react-navigation/native': { createNavigationContainerRef: () => ({}) },
     'expo-font': { useFonts: () => [false, null] },
     '@react-navigation/native-stack': { createNativeStackNavigator: () => ({}) },
     './state/purchaseStore': { usePurchaseStore: purchaseStore },
@@ -38,7 +39,7 @@ function setup({ hydrated = false, lookupCompleted = true } = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, { exports, require: (name) => imports[name] ?? {}, console });
   exports.default();
-  const cleanup = effects[1]();
+  const cleanup = effects[2]();
   return {
     calls, cleanup,
     hydrate: () => { hydrated = true; hydrate(); },

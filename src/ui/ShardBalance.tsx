@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adManager } from '../ads/adManager';
+import { trackDiamondSheetOpened } from '../analytics';
 import { COLORS } from '../const/colors';
 import { SHARD_PACKS } from '../iap/constants';
 import { iapManager } from '../iap/iapManager';
@@ -87,7 +88,10 @@ export function ShardBalance() {
         accessibilityRole="button"
         accessibilityLabel={`Diamonds: ${balance}. Get more diamonds`}
         accessibilityHint="Opens diamond purchases and rewarded ads"
-        onPress={() => setVisible(true)}
+        onPress={() => {
+          trackDiamondSheetOpened();
+          setVisible(true);
+        }}
         style={styles.balance}
       >
         <Text style={styles.balanceText}>{balance} 💎 +</Text>
@@ -113,7 +117,7 @@ export function ShardBalance() {
           >
             <View style={styles.header}>
               <Text accessibilityRole="header" style={styles.title}>
-                SHARDS
+                DIAMONDS
               </Text>
               <GlassButton
                 title="Close"
@@ -154,8 +158,8 @@ export function ShardBalance() {
               )}
               {checkoutEnabled && (
                 <Text style={styles.notice}>
-                  Consumable shards stay on this device; they cannot be restored after clearing app
-                  data.
+                  Consumable diamonds stay on this device; they cannot be restored after clearing
+                  app data.
                 </Text>
               )}
             </ScrollView>

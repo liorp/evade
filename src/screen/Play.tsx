@@ -11,7 +11,11 @@ import { adManager } from '../ads/adManager';
 import { AD_CONFIG } from '../ads/constants';
 import {
   trackBoosterCollected,
+  trackCloseDodge,
+  trackContinueDeclined,
+  trackContinueOffered,
   trackContinueUsed,
+  trackDebuffCollected,
   trackGameEnded,
   trackGameStarted,
 } from '../analytics';
@@ -33,6 +37,7 @@ import type {
   Booster as BoosterType,
   Debuff as DebuffType,
   Enemy as EnemyType,
+  SpeedTier,
 } from '../game/types';
 import { submitGameScore } from '../services/gameServices';
 import { useAdStore } from '../state/adStore';
@@ -88,16 +93,13 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   const [currentTime, setCurrentTime] = useState(performance.now());
   const [passedBest, setPassedBest] = useState(false);
   const [shardsEarned, setShardsEarned] = useState(0);
-  const [_boostersCollectedCount, setBoostersCollectedCount] = useState(0);
-  const [_didUseContinue, setDidUseContinue] = useState(false);
   const [explosion, setExplosion] = useState<{
     id: string;
     x: number;
     y: number;
     color: string;
   } | null>(null);
-  const gameStartTimeRef = useRef<number>(0);
-  const boostersCollectedRef = useRef(0);
+  const fatalHazardRef = useRef<GameOverData | null>(null);
   const didUseContinueRef = useRef(false);
 
   const playerX = useSharedValue(screenSize.width / 2);
@@ -109,8 +111,11 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   const newDebuffIds = useRef<Set<string>>(new Set());
 
   const handleActualGameOver = useCallback(async () => {
+    const engine = gameEngine.current;
+    if (!engine) return;
     setIsGameOver(true);
-    const finalScore = gameEngine.current?.getState().score ?? 0;
+    const finalScore = engine.getState().score;
+    const highScore = finalScore > useHighscoreStore.getState().getBestScore();
     if (finalScore > 0) {
       addScore(finalScore);
       void submitGameScore(finalScore);
@@ -119,9 +124,20 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     // Track game ended
     trackGameEnded({
       score: finalScore,
-      duration_seconds: Math.floor((Date.now() - gameStartTimeRef.current) / 1000),
-      boosters_collected: boostersCollectedRef.current,
-      continue_used: didUseContinueRef.current,
+      duration_ms: Math.round(engine.getState().playTime),
+      ...engine.getRunStats(),
+      death_cause: fatalHazardRef.current?.collisionPosition ? 'collision' : 'finger_lift',
+      death_tier: fatalHazardRef.current?.enemySpeedTier ?? 'none',
+      death_shape:
+        fatalHazardRef.current?.enemySpeedTier === 'slow'
+          ? 'circle'
+          : fatalHazardRef.current?.enemySpeedTier === 'medium'
+            ? 'diamond'
+            : fatalHazardRef.current?.enemySpeedTier === 'fast'
+              ? 'triangle'
+              : 'none',
+      continues_used: didUseContinueRef.current ? 1 : 0,
+      high_score: highScore,
     });
 
     // Award shards based on score
@@ -146,6 +162,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
       if (event === 'gameOver') {
         const gameOverData = data as GameOverData;
         setFatalHazard(gameOverData);
+        fatalHazardRef.current = gameOverData;
         incrementDeathCount();
 
         // Play audio and haptics immediately on collision
@@ -179,6 +196,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
           // Check if player can use continue
           if (canUseContinue() && adManager.isRewardedReady()) {
             setPendingGameOver(true);
+            trackContinueOffered({ score_at_continue: engine.getState().score });
             setShowContinueModal(true);
           } else {
             handleActualGameOver();
@@ -189,9 +207,11 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
       } else if (event === 'stateChange') {
         const state = engine.getState();
         setHasStarted(state.hasStarted);
+      } else if (event === 'closeDodge') {
+        trackCloseDodge({ enemy_tier: data as SpeedTier });
+      } else if (event === 'debuffCollected') {
+        trackDebuffCollected({ debuff_type: data as 'enlarge' });
       } else if (event === 'boosterCollected') {
-        setBoostersCollectedCount((prev) => prev + 1);
-        boostersCollectedRef.current += 1;
         trackBoosterCollected({ booster_type: data as 'shield' | 'multiplier' | 'plus' });
       }
     });
@@ -280,10 +300,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
       trackGameStarted({
         cosmetics: JSON.stringify(equipped),
       });
-      gameStartTimeRef.current = Date.now();
-      setBoostersCollectedCount(0);
-      setDidUseContinue(false);
-      boostersCollectedRef.current = 0;
+      fatalHazardRef.current = null;
       didUseContinueRef.current = false;
     }
     gameEngine.current?.resume();
@@ -303,7 +320,6 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   const handleContinue = useCallback(() => {
     setShowContinueModal(false);
     setPendingGameOver(false);
-    setDidUseContinue(true);
     didUseContinueRef.current = true;
     const currentScore = gameEngine.current?.getState().score ?? 0;
     trackContinueUsed({
@@ -316,6 +332,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   }, [markContinueUsed, markRewardedWatched]);
 
   const handleDeclineContinue = useCallback(() => {
+    trackContinueDeclined({ score_at_continue: gameEngine.current?.getState().score ?? 0 });
     setShowContinueModal(false);
     setPendingGameOver(false);
     handleActualGameOver();
@@ -363,10 +380,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
     });
     setPassedBest(false);
     setShardsEarned(0);
-    setBoostersCollectedCount(0);
-    setDidUseContinue(false);
     setExplosion(null);
-    boostersCollectedRef.current = 0;
     didUseContinueRef.current = false;
     newEnemyIds.current.clear();
     newBoosterIds.current.clear();
