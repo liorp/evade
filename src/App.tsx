@@ -170,7 +170,10 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <NavigationContainer
-        linking={{ prefixes: ['evade://'], config: { screens: { Settings: 'settings/account' } } }}
+        linking={{
+          prefixes: ['evade://'],
+          config: { initialRouteName: 'MainMenu', screens: { Settings: 'settings/account' } },
+        }}
         ref={navigationRef}
         onReady={onNavigationChange}
         onStateChange={onNavigationChange}

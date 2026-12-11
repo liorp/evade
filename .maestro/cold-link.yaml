@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+---
+- stopApp
+- openLink: evade://settings/account
+- repeat:
+    times: 3
+    commands:
+      - runFlow:
+          when:
+            visible: Open
+          commands:
+            - tapOn: Open
+- extendedWaitUntil:
+    visible:
+      id: settings.back
+    timeout: 15000
+- assertVisible:
+    id: settings.account.google
+- tapOn:
+    id: settings.back
+- extendedWaitUntil:
+    visible:
+      id: menu.play
+    timeout: 5000

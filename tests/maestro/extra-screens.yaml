@@ -14,12 +14,21 @@ appId: ${APP_ID}
     element:
       text: Evade v1.2.0
     direction: DOWN
-- repeat:
-    times: 7
+- runFlow:
+    when:
+      notVisible: Debug
     commands:
-      - tapOn: Evade v1.2.0
-- tapOn: OK
+      - repeat:
+          times: 7
+          commands:
+            - tapOn: Evade v1.2.0
+      - tapOn: OK
 - tapOn: Debug
 - takeScreenshot: 16-debug
-- tapOn: Debug Mode
+- scrollUntilVisible:
+    element:
+      text: Reset Flags
+    direction: DOWN
+- tapOn: Reset Flags
 - tapOn: Back
+- assertNotVisible: Debug
