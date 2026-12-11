@@ -23,6 +23,7 @@ interface PlayerProps {
   x: SharedValue<number>;
   y: SharedValue<number>;
   hasShield?: boolean;
+  showHitbox?: boolean;
   scale?: number;
   // Cosmetic props
   shape?: PlayerShape;
@@ -35,6 +36,7 @@ export const Player: React.FC<PlayerProps> = ({
   x,
   y,
   hasShield = false,
+  showHitbox = false,
   scale = 1,
   shape = 'circle',
   colorId = 'green',
@@ -83,8 +85,8 @@ export const Player: React.FC<PlayerProps> = ({
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateX: x.value - GAME.PLAYER_RADIUS * scale },
-      { translateY: y.value - GAME.PLAYER_RADIUS * scale },
+      { translateX: x.value - GAME.PLAYER_RADIUS },
+      { translateY: y.value - GAME.PLAYER_RADIUS },
       { scale: scale },
     ],
   }));
@@ -155,6 +157,7 @@ export const Player: React.FC<PlayerProps> = ({
       {(glow !== 'none' || showTrail) && <Animated.View style={[styles.glow, glowStyle]} />}
       {/* Player shape */}
       {renderShape()}
+      {showHitbox && <View pointerEvents="none" style={styles.hitbox} />}
     </Animated.View>
   );
 };
@@ -166,6 +169,14 @@ const styles = StyleSheet.create({
     height: GAME.PLAYER_RADIUS * 2,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  hitbox: {
+    position: 'absolute',
+    width: GAME.PLAYER_RADIUS * 2,
+    height: GAME.PLAYER_RADIUS * 2,
+    borderRadius: GAME.PLAYER_RADIUS,
+    borderWidth: 1,
+    borderColor: '#00ffff',
   },
   shield: {
     position: 'absolute',

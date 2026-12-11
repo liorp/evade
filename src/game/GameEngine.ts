@@ -1,3 +1,4 @@
+import { getFlags } from '../state/featureFlagStore';
 import { GAME } from './constants';
 import { checkCollision } from './systems/collision';
 import { getDifficultyParams, getSpawnZone } from './systems/difficulty';
@@ -50,7 +51,7 @@ export class GameEngine {
       isGameOver: false,
       hasStarted: false,
       score: 0,
-      playTime: 0,
+      playTime: getFlags().startAtSeconds * 1000,
       playerPosition: { x: screenWidth / 2, y: screenHeight / 2 },
       enemies: [],
       boosters: [],
@@ -110,9 +111,14 @@ export class GameEngine {
 
   resume(): void {
     if (!this.state.isRunning || !this.state.isPaused) return;
+    const now = performance.now();
+    if (!this.state.hasStarted) {
+      this.state.lastSpawnTime =
+        now - getDifficultyParams(this.state.playTime).spawnInterval + GAME.FIRST_ENEMY_DELAY;
+    }
     this.state.isPaused = false;
     this.state.hasStarted = true;
-    this.lastTimestamp = performance.now();
+    this.lastTimestamp = now;
     this.emit('stateChange');
   }
 
@@ -182,6 +188,7 @@ export class GameEngine {
   private update(timestamp: number, deltaTime: number): void {
     // Accumulate actual play time (not pause time)
     this.state.playTime += deltaTime;
+    const flags = getFlags();
     const difficulty = getDifficultyParams(this.state.playTime);
 
     // Update active effects
@@ -197,7 +204,7 @@ export class GameEngine {
       this.state.enemies,
       playerRadius,
     );
-    if (collidedEnemy) {
+    if (collidedEnemy && !flags.godMode) {
       if (this.state.activeEffects.shield.active) {
         // Shield absorbs hit - clear all nearby enemies
         this.state.enemies = this.state.enemies.filter(
@@ -314,6 +321,7 @@ export class GameEngine {
       difficulty.jitterIntensity,
       this.state.screenWidth,
       this.state.screenHeight,
+      flags.enemySpeedMultiplier,
     );
     this.state.enemies = result.enemies;
 
