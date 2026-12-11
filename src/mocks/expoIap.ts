@@ -38,20 +38,20 @@ const mockProducts: ProductOrSubscription[] = [
   {
     id: 'shards_100',
     displayPrice: '$0.99',
-    displayName: '100 Shards',
-    description: '100 shards pack',
+    displayName: '100 Diamonds',
+    description: '100 diamonds pack',
   },
   {
     id: 'shards_500',
     displayPrice: '$3.99',
-    displayName: '500 Shards',
-    description: '500 shards pack',
+    displayName: '500 Diamonds',
+    description: '500 diamonds pack',
   },
   {
     id: 'shards_1500',
     displayPrice: '$9.99',
-    displayName: '1500 Shards',
-    description: '1500 shards pack',
+    displayName: '1500 Diamonds',
+    description: '1500 diamonds pack',
   },
 ];
 

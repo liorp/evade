@@ -85,12 +85,12 @@ export function ShardBalance() {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Shards: ${balance}. Get more shards`}
-        accessibilityHint="Opens shard purchases and rewarded ads"
+        accessibilityLabel={`Diamonds: ${balance}. Get more diamonds`}
+        accessibilityHint="Opens diamond purchases and rewarded ads"
         onPress={() => setVisible(true)}
         style={styles.balance}
       >
-        <Text style={styles.balanceText}>{balance} SHARDS +</Text>
+        <Text style={styles.balanceText}>{balance} 💎 +</Text>
       </Pressable>
       <Modal
         visible={visible}
@@ -102,13 +102,13 @@ export function ShardBalance() {
         <View style={styles.overlay}>
           <Pressable
             style={StyleSheet.absoluteFill}
-            accessibilityLabel="Dismiss shards sheet"
+            accessibilityLabel="Dismiss diamonds sheet"
             accessibilityRole="button"
             onPress={() => setVisible(false)}
           />
           <View
             accessibilityViewIsModal
-            accessibilityLabel="Get shards"
+            accessibilityLabel="Get diamonds"
             style={[styles.sheet, { paddingBottom: Math.max(16, insets.bottom) }]}
           >
             <View style={styles.header}>
@@ -117,7 +117,7 @@ export function ShardBalance() {
               </Text>
               <GlassButton
                 title="Close"
-                accessibilityLabel="Close shards"
+                accessibilityLabel="Close diamonds"
                 variant="secondary"
                 onPress={() => setVisible(false)}
               />
@@ -129,8 +129,8 @@ export function ShardBalance() {
                 return (
                   <GlassButton
                     key={pack.productId}
-                    title={`${pack.shards} shards${price ? ` · ${price}` : ''}`}
-                    accessibilityLabel={`Buy ${pack.shards} shards${price ? ` for ${price}` : ''}`}
+                    title={`${pack.shards} diamonds${price ? ` · ${price}` : ''}`}
+                    accessibilityLabel={`Buy ${pack.shards} diamonds${price ? ` for ${price}` : ''}`}
                     onPress={() => void buy(pack.productId)}
                     disabled={!storeLoaded || busy || !iapManager.canPurchaseShards(pack.productId)}
                     variant="secondary"
@@ -138,7 +138,7 @@ export function ShardBalance() {
                   />
                 );
               })}
-              {!checkoutEnabled && <Text style={styles.notice}>Shard purchases unavailable.</Text>}
+              {!checkoutEnabled && <Text style={styles.notice}>Diamond purchases unavailable.</Text>}
               <GlassButton
                 title="Watch ad · +10"
                 onPress={watchAd}

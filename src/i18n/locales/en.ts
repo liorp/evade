@@ -52,7 +52,7 @@ export default {
     resetAll: 'Reset All',
     resetConfirmTitle: 'Reset All Data',
     resetConfirmMessage:
-      'This will reset all settings, high scores, cosmetics, and shards to their default values. Purchases will not be affected. This cannot be undone.',
+      'This will reset all settings, high scores, cosmetics, and diamonds to their default values. Purchases will not be affected. This cannot be undone.',
   },
 
   // High Scores Screen
@@ -109,15 +109,15 @@ export default {
     owned: 'Owned',
     free: 'Free',
     buy: 'Buy',
-    insufficientShards: 'Not Enough Shards',
-    needMoreShards: 'You need {{amount}} more shards.',
+    insufficientShards: 'Not Enough Diamonds',
+    needMoreShards: 'You need {{amount}} more diamonds.',
     confirmPurchase: 'Confirm Purchase',
-    purchaseMessage: 'Buy {{name}} for {{price}} shards?',
-    earnShards: 'Earn Shards',
+    purchaseMessage: 'Buy {{name}} for {{price}} diamonds?',
+    earnShards: 'Earn Diamonds',
     watchAd: 'Watch Ad (+10 💎)',
     adsRemaining: '{{count}} ads remaining today',
     noAdsLeft: 'Come back tomorrow for more!',
-    buyShards: 'Buy Shards',
+    buyShards: 'Buy Diamonds',
     adFailed: 'Ad not available. Please try again later.',
   },
 };

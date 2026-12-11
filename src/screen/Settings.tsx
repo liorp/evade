@@ -101,7 +101,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
       t('settings.resetConfirmTitle'),
       t(
         'settings.resetGameplayMessage',
-        'Reset scores and settings? Shards and owned cosmetics will be kept.',
+        'Reset scores and settings? Diamonds and owned cosmetics will be kept.',
       ),
       [
         { text: t('common.cancel'), style: 'cancel' },

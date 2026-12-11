@@ -60,8 +60,8 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
 
     if (balance < item.price) {
       Alert.alert(
-        t('shop.insufficientShards', 'Not Enough Shards'),
-        t('shop.needMoreShards', 'You need {{amount}} more shards.', {
+        t('shop.insufficientShards', 'Not Enough Diamonds'),
+        t('shop.needMoreShards', 'You need {{amount}} more diamonds.', {
           amount: item.price - balance,
         }),
       );
@@ -70,7 +70,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
 
     Alert.alert(
       t('shop.confirmPurchase', 'Confirm Purchase'),
-      t('shop.purchaseMessage', 'Buy {{name}} for {{price}} shards?', {
+      t('shop.purchaseMessage', 'Buy {{name}} for {{price}} diamonds?', {
         name: item.name,
         price: item.price,
       }),
