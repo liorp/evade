@@ -157,5 +157,6 @@ test('keyboard and controller directions preserve diagonal speed and opposing ke
   const diagonal = inputDirection(new Set(['w', 'd']), { x: 0, y: 0 });
   assert.ok(Math.abs(Math.hypot(diagonal.x, diagonal.y) - 1) < 0.00001);
   assert.equal(inputDirection(new Set(), { x: -0.5, y: 0 }).x, -0.5);
+  assert.deepEqual(plain(inputDirection(new Set(), { x: 0.08, y: -0.1 })), { x: 0, y: 0 });
   assert.equal(inputDirection(new Set(['\uF703']), { x: 0, y: 0 }).x, 1);
 });

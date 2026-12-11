@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
 import { GlassButton } from './GlassButton';
 
@@ -28,13 +29,15 @@ export function HelpButton({
         animationType="fade"
         onRequestClose={() => setVisible(false)}
       >
-        <View style={styles.backdrop}>
+        <SafeAreaView style={styles.backdrop}>
           <View accessibilityViewIsModal style={styles.sheet}>
             <Text style={styles.title}>{topic}</Text>
-            <Text style={styles.text}>{text}</Text>
+            <ScrollView style={{ flexShrink: 1 }}>
+              <Text style={styles.text}>{text}</Text>
+            </ScrollView>
             <GlassButton title="Done" onPress={() => setVisible(false)} />
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
     </>
   );
@@ -50,6 +53,7 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxWidth: 480,
+    maxHeight: '100%',
     backgroundColor: COLORS.backgroundDeep,
     padding: 24,
     gap: 20,
