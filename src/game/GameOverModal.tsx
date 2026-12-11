@@ -57,8 +57,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         <View style={styles.score}>
           <ChromeText size={120}>{String(score)}</ChromeText>
           <Text style={styles.best}>BEST {Math.max(bestScore, score)}</Text>
-          {isNewBest && <Text style={styles.newBest}>NEW BEST</Text>}
-          {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} 💎</Text>}
+          {isNewBest && <Text style={styles.newBest}>New best</Text>}
+          {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
         </View>
         <View style={{ gap: 12 }}>
           <GlassButton
@@ -66,7 +66,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             disabled={busy}
             variant="secondary"
             onPress={() => {
-              void Share.share({ message: `I scored ${score} in Evade. Can you beat it?` })
+              void Share.share({ message: `I scored ${score} in Evade.` })
                 .then((result) => {
                   if (result.action === Share.sharedAction) trackShare('share_sheet', 'score');
                 })

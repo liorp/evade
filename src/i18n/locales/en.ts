@@ -22,8 +22,8 @@ export default {
 
   // Play Screen
   play: {
-    touchToStart: 'TOUCH TO START',
-    gameOver: 'GAME OVER',
+    touchToStart: 'Touch to start',
+    gameOver: 'Game over',
   },
 
   // Continue Modal
@@ -67,7 +67,7 @@ export default {
     clearAllScores: 'Clear All Scores',
     clearConfirmTitle: 'Clear All Scores',
     clearConfirmMessage: 'Are you sure you want to delete all high scores? This cannot be undone.',
-    noScoresYet: 'No scores yet!',
+    noScoresYet: 'No scores yet.',
     playToSetScore: 'Play a game to set your first high score.',
     rank: '#',
     score: 'Score',
@@ -76,13 +76,12 @@ export default {
 
   // Instructions Screen
   instructions: {
-    title: 'HOW TO PLAY',
-    goal: 'GOAL',
+    title: 'How to play',
+    goal: 'Goal',
     goalText: 'Survive as long as possible by evading enemies.',
-    controlsTitle: 'CONTROLS',
-    controlsText:
-      'Touch and drag to move your player (green dot). Keep your finger on the screen - lifting it ends the game!',
-    enemies: 'ENEMIES',
+    controlsTitle: 'Controls',
+    controlsText: 'Touch and drag to move the green dot. Lifting your finger ends the run.',
+    enemies: 'Enemies',
     shapeShowsSpeed: 'Shape shows speed:',
     slow: 'Slow',
     medium: 'Medium',
@@ -91,21 +90,21 @@ export default {
     new: 'New',
     half: 'Older',
     fading: 'Oldest',
-    boosters: 'BOOSTERS',
+    boosters: 'Boosters',
     boostersText: 'Green octagons appear periodically. Collect them for power-ups:',
     bonusPoints: '+10 bonus points',
-    shield: 'Shield - survive one hit',
+    shield: 'Shield: survive one hit',
     multiplier: '3x points for 5 seconds',
-    debuffs: 'DEBUFFS',
+    debuffs: 'Debuffs',
     debuffsText: 'Red octagons appear after 30 seconds. Avoid them or suffer penalties:',
-    enlarge: 'Enlarge - bigger hitbox for 3 seconds',
-    tips: 'TIPS',
+    enlarge: 'Enlarge: bigger hitbox for 3 seconds',
+    tips: 'Tips',
     tip1: 'Stay near the center for more escape routes',
     tip2: 'Yellow enemies are about to disappear',
     tip3: 'Prioritize shield boosters when surrounded',
     tip4: 'Faster enemies give more points',
-    startPlaying: 'START PLAYING',
-    gotIt: 'GOT IT',
+    startPlaying: 'Start playing',
+    gotIt: 'Got it',
   },
 
   // Shop Screen
@@ -120,9 +119,9 @@ export default {
     confirmPurchase: 'Confirm Purchase',
     purchaseMessage: 'Buy {{name}} for {{price}} diamonds?',
     earnShards: 'Earn Diamonds',
-    watchAd: 'Watch Ad (+10 💎)',
+    watchAd: 'Watch Ad (+10 diamonds)',
     adsRemaining: '{{count}} ads remaining today',
-    noAdsLeft: 'Come back tomorrow for more!',
+    noAdsLeft: 'Come back tomorrow for more.',
     buyShards: 'Buy Diamonds',
     adFailed: 'Ad not available. Please try again later.',
   },
@@ -134,20 +133,19 @@ export default {
     done: 'Start',
     stepCounter: '{{current}} / {{total}}',
     steps: {
-      moveTitle: 'HOLD & DRAG',
-      moveBody:
-        'Touch and drag anywhere to move. Keep your finger on the screen — lifting it ends the run.',
-      dodgeTitle: 'DODGE THE SHAPES',
+      moveTitle: 'Hold and drag',
+      moveBody: 'Touch and drag anywhere to move. Lifting your finger ends the run.',
+      dodgeTitle: 'Dodge the shapes',
       dodgeBody:
         'Shapes fly in and leave off the screen edges. Circle is slow, diamond is medium, triangle is fast.',
-      itemsTitle: 'BOOSTERS VS DEBUFFS',
+      itemsTitle: 'Boosters vs debuffs',
       itemsBody:
-        'Collect green boosters for bonus points, shields, and 3x score. Avoid red debuffs — they enlarge you.',
-      collectLabel: 'COLLECT',
-      avoidLabel: 'AVOID',
-      diamondsTitle: 'EARN DIAMONDS 💎',
+        'Collect green boosters for bonus points, shields, and 3x score. Avoid red debuffs, which enlarge you.',
+      collectLabel: 'Collect',
+      avoidLabel: 'Avoid',
+      diamondsTitle: 'Earn diamonds',
       diamondsBody:
-        'Earn diamonds 💎 on every run and spend them in the Shop on colors, shapes, trails, and themes.',
+        'Earn diamonds on every run and spend them in the Shop on colors, shapes, trails, and themes.',
     },
   },
 
@@ -160,8 +158,8 @@ export default {
     resetFlags: 'Reset Flags',
     resetTutorial: 'Reset Tutorial',
     resetTutorialDone: 'Tutorial reset. It will show on next launch.',
-    addDiamonds: '+1000 Diamonds 💎',
-    addDiamondsDone: 'Added 1000 diamonds 💎. Balance: {{balance}}',
+    addDiamonds: '+1000 Diamonds',
+    addDiamondsDone: 'Added 1000 diamonds. Balance: {{balance}}',
     refresh: 'Refresh',
     noEvents: 'No analytics events recorded yet.',
     analyticsUnavailable: 'Analytics debug log is not available in this build.',

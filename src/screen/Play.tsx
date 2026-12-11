@@ -446,7 +446,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
           <ChromeText size={28}>{score.toString()}</ChromeText>
           {bestScore > 0 && hasStarted && !isGameOver && (
             <Text style={[styles.bestScore, passedBest && styles.bestScorePassed]}>
-              {passedBest ? 'NEW BEST!' : `Best: ${bestScore}`}
+              {passedBest ? 'New best' : `Best: ${bestScore}`}
             </Text>
           )}
           <View style={styles.effectsContainer}>

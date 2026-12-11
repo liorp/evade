@@ -156,11 +156,9 @@ export const TutorialScreen: React.FC<TutorialProps> = ({ navigation, route }) =
       case 'diamonds':
         return (
           <View style={[styles.stage, styles.diamondsStage]} accessible={false}>
-            <Text style={styles.diamondGlyph}>💎</Text>
+            <View style={styles.diamondGlyph} />
             <View style={styles.diamondBadge}>
-              <Text style={styles.diamondBadgeText}>
-                +10 💎 → {t('mainMenu.shop').toUpperCase()}
-              </Text>
+              <Text style={styles.diamondBadgeText}>+10 → {t('mainMenu.shop')}</Text>
             </View>
           </View>
         );
@@ -334,7 +332,10 @@ const styles = StyleSheet.create({
     borderColor: COLORS.chromeGold,
   },
   diamondGlyph: {
-    fontSize: 56,
+    width: 36,
+    height: 36,
+    backgroundColor: COLORS.chromeGold,
+    transform: [{ rotate: '45deg' }],
   },
   diamondBadge: {
     borderWidth: 1,

@@ -49,7 +49,7 @@ export function Paywall() {
             />
           )}
           <Text style={styles.body}>
-            One purchase removes ads permanently. Your game and cosmetics stay yours.
+            One-time purchase removes ads. Your progress and cosmetics stay on this device.
           </Text>
           {variant === 'a' && (
             <GlassButton

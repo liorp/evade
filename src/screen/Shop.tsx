@@ -150,7 +150,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         ) : (
           <View style={styles.priceContainer}>
             <Text style={styles.priceText}>{item.price}</Text>
-            <Text style={styles.shardIcon}>💎</Text>
+            <View style={styles.shardIcon} />
           </View>
         )}
       </Pressable>
@@ -233,7 +233,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   shardIcon: {
-    fontSize: 16,
+    width: 8,
+    height: 8,
+    marginLeft: 4,
+    backgroundColor: COLORS.chromeGold,
+    transform: [{ rotate: '45deg' }],
   },
   tabsWrapper: {
     backgroundColor: '#151516',

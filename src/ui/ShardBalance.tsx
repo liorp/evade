@@ -94,7 +94,7 @@ export function ShardBalance() {
         }}
         style={styles.balance}
       >
-        <Text style={styles.balanceText}>{balance} 💎 +</Text>
+        <Text style={styles.balanceText}>{balance} +</Text>
       </Pressable>
       <Modal
         visible={visible}
@@ -117,7 +117,7 @@ export function ShardBalance() {
           >
             <View style={styles.header}>
               <Text accessibilityRole="header" style={styles.title}>
-                DIAMONDS
+                Diamonds
               </Text>
               <GlassButton
                 title="Close"
@@ -160,7 +160,7 @@ export function ShardBalance() {
               )}
               {checkoutEnabled && (
                 <Text style={styles.notice}>
-                  Consumable diamonds stay on this device; they cannot be restored after clearing
+                  Consumable diamonds stay on this device. They cannot be restored after clearing
                   app data.
                 </Text>
               )}
