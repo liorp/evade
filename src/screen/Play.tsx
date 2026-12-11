@@ -37,6 +37,7 @@ import type {
 import { submitGameScore } from '../services/gameServices';
 import { useAdStore } from '../state/adStore';
 import { useCosmeticStore } from '../state/cosmeticStore';
+import { useFeatureFlags } from '../state/featureFlagStore';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { calculateShardsFromScore, useShardStore } from '../state/shardStore';
@@ -74,6 +75,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
   const [isGameOver, setIsGameOver] = useState(false);
   const [showContinueModal, setShowContinueModal] = useState(false);
   const [_pendingGameOver, setPendingGameOver] = useState(false);
+  const showHitboxes = useFeatureFlags((state) => state.showHitboxes);
   const [enemies, setEnemies] = useState<EnemyType[]>([]);
   const [boosters, setBoosters] = useState<BoosterType[]>([]);
   const [debuffs, setDebuffs] = useState<DebuffType[]>([]);
@@ -460,6 +462,9 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
             x={enemy.position.x}
             y={enemy.position.y}
             speedTier={enemy.speedTier}
+            shape={enemy.shape}
+            colorVariant={enemy.colorVariant}
+            showHitbox={showHitboxes}
             ttlPercent={ttlPercent}
             isNew={newEnemyIds.current.has(enemy.id)}
             theme={equipped.enemyTheme}
@@ -470,6 +475,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = ({ navigation }) => {
       {/* Player - hide when exploding */}
       {!explosion && (
         <Player
+          showHitbox={showHitboxes}
           x={playerX}
           y={playerY}
           hasShield={activeEffects.shield.active}
