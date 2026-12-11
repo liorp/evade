@@ -13,7 +13,9 @@ mkdirSync(destination, { recursive: true });
 for (const name of ['01-menu', '02-play', '03-results', '04-settings']) {
   const source = screenshots.find((file) => path.basename(file) === `${name}.png`);
   if (!source) throw new Error(`Maestro did not capture ${name}`);
-  copyFileSync(source, path.join(destination, `${name}.png`));
+}
+for (const source of screenshots) {
+  copyFileSync(source, path.join(destination, path.basename(source)));
 }
 
 function collect(directory) {

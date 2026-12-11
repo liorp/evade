@@ -88,7 +88,7 @@ def main():
         assert b'androiddebug' not in subject and b'android debug' not in subject, 'Debug certificate rejected'
         key_size = re.search(rb'(\d+)-bit rsa key', subject)
         assert key_size and int(key_size[1]) >= 2048, 'Upload signing key must be RSA 2048 bits or stronger'
-        subprocess.run(['./gradlew', ':app:bundleRelease', ':app:assembleRelease', '--console=plain'],
+        subprocess.run(['./gradlew', ':app:bundleRelease', ':app:assembleRelease', '--console=plain', '--stacktrace'],
                        cwd=project / 'android', env=env, check=True)
         bundle = project / 'android/app/build/outputs/bundle/release/app-release.aab'
         with zipfile.ZipFile(bundle) as archive:

@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: false
+    arguments:
+      uitest: true
+- tapOn:
+    id: diamonds.open
+- takeScreenshot: 17-diamonds
+- tapOn: Close diamonds
+- tapOn:
+    id: menu.settings
+- scrollUntilVisible:
+    element:
+      text: Evade v1.2.0
+    direction: DOWN
+- repeat:
+    times: 7
+    commands:
+      - tapOn: Evade v1.2.0
+- tapOn: OK
+- tapOn: Debug
+- takeScreenshot: 16-debug
+- tapOn: Debug Mode
+- tapOn: Back

@@ -28,6 +28,7 @@ appId: ${APP_ID}
           id: paywall.privacy
       - assertVisible:
           id: paywall.terms
+      - takeScreenshot: 18-paywall
       - tapOn:
           id: paywall.close
 - assertNotVisible:
