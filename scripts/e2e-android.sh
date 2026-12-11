@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-lock="$HOME/Web/app-machine/.android.lock"
-mkdir "$lock"
+lock="$HOME/Web/apps/app-machine/.android.lock"
+until mkdir "$lock" 2>/dev/null; do sleep 20; done
 trap 'rmdir "$lock"' EXIT HUP INT TERM
 maestro --device R9ZL50GXW9W test \
   -e APP_ID="${APP_ID:-com.liorpolak.evade}" \

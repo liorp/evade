@@ -899,7 +899,7 @@ function PlayEntities({
       {/* Boosters */}
       {gamePresentationState.boosters.map((booster) => {
         const age = gamePresentationState.currentTime - booster.spawnTime;
-        const ttlPercent = Math.max(0, 1 - age / GAME.BOOSTER_LIFETIME);
+        const ttlPercent = Math.max(0, 1 - age / GAME.BOOSTER_TTL);
         return (
           <Booster
             key={booster.id}
@@ -915,7 +915,7 @@ function PlayEntities({
       {/* Debuffs */}
       {gamePresentationState.debuffs.map((debuff) => {
         const age = gamePresentationState.currentTime - debuff.spawnTime;
-        const ttlPercent = Math.max(0, 1 - age / GAME.DEBUFF_LIFETIME);
+        const ttlPercent = Math.max(0, 1 - age / GAME.DEBUFF_TTL);
         return (
           <Debuff
             key={debuff.id}
@@ -931,7 +931,7 @@ function PlayEntities({
       {/* Enemies */}
       {gamePresentationState.enemies.map((enemy) => {
         const age = gamePresentationState.currentTime - enemy.spawnTime;
-        const ttlPercent = Math.max(0, 1 - age / GAME.ENEMY_MAX_LIFETIME);
+        const ttlPercent = Math.max(0, 1 - age / GAME.ENEMY_MAX_TTL);
         return (
           <Enemy
             key={enemy.id}

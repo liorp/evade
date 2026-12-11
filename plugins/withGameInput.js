@@ -43,18 +43,28 @@ module.exports = (config) => {
     },
   ]);
   return withXcodeProject(config, (next) => {
-    const file = 'evade/EvadeInput.m';
-    fs.copyFileSync(
-      path.join(__dirname, 'native/EvadeInput.m'),
-      path.join(next.modRequest.platformProjectRoot, file),
-    );
-    if (!next.modResults.hasFile(file)) {
-      next.modResults.addSourceFile(
-        file,
-        { target: next.modResults.getFirstTarget().uuid },
-        next.modResults.findPBXGroupKey({ name: 'evade' }),
-      );
+    for (const name of [
+      'EvadeInput.m',
+      'EvadePurchaseAnalytics.m',
+      'EvadePurchaseAnalytics.swift',
+    ]) {
+      addNativeSource(next, name);
     }
     return next;
   });
 };
+
+function addNativeSource(next, name) {
+  const file = `${next.modRequest.projectName}/${name}`;
+  fs.copyFileSync(
+    path.join(__dirname, 'native', name),
+    path.join(next.modRequest.platformProjectRoot, file),
+  );
+  if (!next.modResults.hasFile(file)) {
+    next.modResults.addSourceFile(
+      file,
+      { target: next.modResults.getFirstTarget().uuid },
+      next.modResults.findPBXGroupKey({ name: 'evade' }),
+    );
+  }
+}

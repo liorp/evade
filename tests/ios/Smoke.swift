@@ -26,9 +26,57 @@ final class Smoke: XCTestCase {
     XCTAssertTrue(remove.waitForExistence(timeout: 10), app.debugDescription)
     remove.tap()
     XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5), app.debugDescription)
-    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Play ad-free")).firstMatch.exists)
+    XCTAssertTrue(app.staticTexts["paywall.title"].exists)
     let b = XCTAttachment(screenshot: app.screenshot()); b.name = "paywall-variant-b"; b.lifetime = .keepAlways; add(b)
     app.buttons["Close"].tap()
+  }
+  @available(iOS 17.0, *)
+  @MainActor
+  func testRemoveAdsPurchaseStatesAndSale() async throws {
+    continueAfterFailure = false
+    let session = try SKTestSession(configurationFileNamed: "Evade")
+    session.disableDialogs = true
+    session.clearTransactions()
+    let app = XCUIApplication(bundleIdentifier: "com.liorpolak.evade")
+    app.launchArguments = ["-uitest", "YES", "-rc.sale_label", "Winter sale", "-rc.sale_percent", "33", "-rc.sale_ends", "2027-01-31", "-rc.sale_product", "removeads"]
+    app.launch()
+    XCTAssertTrue(app.buttons["menu.settings"].waitForExistence(timeout: 20))
+    app.buttons["menu.settings"].tap()
+    let entry = app.buttons["settings.paywall"]
+    for _ in 0..<5 {
+      if entry.exists && entry.isHittable { break }
+      app.swipeUp()
+    }
+    XCTAssertTrue(entry.waitForExistence(timeout: 30))
+    entry.tap()
+    let buy = app.buttons["paywall.purchase"]
+    XCTAssertTrue(buy.waitForExistence(timeout: 10))
+    XCTAssertTrue(buy.isHittable)
+    XCTAssertTrue(app.staticTexts["paywall.sale"].exists)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "removeads-sale-injected"
+    shot.lifetime = .keepAlways
+    add(shot)
+    try await session.setSimulatedError(.generic(.userCancelled), forAPI: .purchase)
+    buy.tap()
+    let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: buy)
+    XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
+    XCTAssertTrue(app.buttons["paywall.close"].exists)
+    XCTAssertFalse(app.alerts["Purchase not completed"].exists)
+    try await session.setSimulatedError(.generic(.networkError(URLError(.notConnectedToInternet))), forAPI: .purchase)
+    buy.tap()
+    XCTAssertTrue(app.alerts["Purchase not completed"].waitForExistence(timeout: 20))
+    app.alerts["Purchase not completed"].buttons["OK"].tap()
+    XCTAssertTrue(buy.isEnabled)
+    try await session.setSimulatedError(nil, forAPI: .purchase)
+    buy.tap()
+    let purchased = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["paywall.close"])
+    XCTAssertEqual(XCTWaiter.wait(for: [purchased], timeout: 30), .completed)
+    XCTAssertFalse(entry.exists)
+    app.buttons["settings.restore"].tap()
+    XCTAssertTrue(app.alerts["Restore Purchases"].waitForExistence(timeout: 30))
+    XCTAssertTrue(app.alerts["Restore Purchases"].staticTexts["Ads Removed restored."].exists, app.debugDescription)
+    app.alerts["Restore Purchases"].buttons["OK"].tap()
   }
   @available(iOS 17.0, *)
   @MainActor

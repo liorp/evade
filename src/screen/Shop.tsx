@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   tabsContainer: {
-    maxHeight: 50,
+    flexGrow: 0,
   },
   tabsContent: {
     paddingHorizontal: 8,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   itemCard: {
     width: '30%',
-    aspectRatio: 0.85,
+    minHeight: 180,
     backgroundColor: '#151516',
     borderRadius: 0,
     padding: 12,

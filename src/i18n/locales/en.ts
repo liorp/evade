@@ -87,7 +87,7 @@ export default {
     slow: 'Slow',
     medium: 'Medium',
     fast: 'Fast',
-    colorShowsLifetime: 'Colors warm as shapes age. Dodge until they leave the screen:',
+    colorShowsDuration: 'Colors warm as shapes age. Dodge until they leave the screen:',
     new: 'New',
     half: 'Older',
     fading: 'Oldest',

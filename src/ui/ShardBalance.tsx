@@ -214,6 +214,9 @@ function DiamondOffers({
   return (
     <ScrollView contentContainerStyle={styles.rows}>
       <Text style={styles.currentBalance}>{balance}</Text>
+      {!storeLoaded && (
+        <Text style={styles.notice}>Loading store prices. Close this sheet to keep playing.</Text>
+      )}
       {SHARD_PACKS.filter(
         (pack) => checkoutEnabled && iapManager.canPurchaseShards(pack.productId),
       ).map((pack) => {

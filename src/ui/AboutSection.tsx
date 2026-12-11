@@ -2,12 +2,12 @@ import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-
 import { BUILD_INFO, formatVersionLine } from '../config/buildInfo';
 import { COLORS } from '../const/colors';
 import { GlassButton } from './GlassButton';
-import { openFeedbackMail } from './ShakeFeedback';
+import { openFeedbackSheet } from './ShakeFeedback';
 
 const LICENSES_TEXT =
   'Barlow Condensed Bold — SIL Open Font License 1.1.\n\nSoundtracks (Level 1, 2, 3) — Juhani Junkala, CC0 Public Domain.\n\nBuilt with React Native, Expo, Zustand, and i18next (MIT).';
 
-export function AboutSection({ onVersionPress }: { onVersionPress: () => void }) {
+export function AboutSection() {
   const versionLine = formatVersionLine();
   return (
     <View style={styles.container} testID="settings.about">
@@ -25,7 +25,6 @@ export function AboutSection({ onVersionPress }: { onVersionPress: () => void })
             accessibilityRole="button"
             accessibilityLabel={`Version ${versionLine}`}
             onPress={() => {
-              onVersionPress();
               Alert.alert('Version', versionLine);
             }}
           >
@@ -41,7 +40,7 @@ export function AboutSection({ onVersionPress }: { onVersionPress: () => void })
           testID="settings.about.feedback"
           title="Send feedback"
           variant="secondary"
-          onPress={openFeedbackMail}
+          onPress={openFeedbackSheet}
         />
         <GlassButton
           testID="settings.about.privacy"

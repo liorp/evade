@@ -1,7 +1,6 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
 import type React from 'react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +10,6 @@ import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { gameServicesAvailable, signInToGames } from '../services/gameServices';
-import { useFeatureFlags } from '../state/featureFlagStore';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
@@ -19,7 +17,7 @@ import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui'
 import { AboutSection } from '../ui/AboutSection';
 import { HelpButton } from '../ui/HelpButton';
 import { usePaywall } from '../ui/Paywall';
-import { advanceDebugUnlockTaps, canAccessDebug } from './onboardingDebug';
+import { useTrackingExplanation } from '../ui/TrackingExplanation';
 
 type RootStackParamList = {
   MainMenu: undefined;
@@ -38,19 +36,8 @@ function useSettingsScreen({ navigation }: SettingsProps) {
   const settingsStore = useSettingsStore();
   const { adsRemoved } = usePurchaseStore();
   const { clearScores } = useHighscoreStore();
-  const debugMode = useFeatureFlags((state) => state.debugMode);
-  const setFlag = useFeatureFlags((state) => state.setFlag);
-  const [versionTaps, setVersionTaps] = useState(0);
-  const showDebugRow = canAccessDebug(__DEV__, debugMode);
+  const showDebugRow = __DEV__;
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
-  const handleVersionPress = () => {
-    const { count, unlocked } = advanceDebugUnlockTaps(versionTaps, debugMode);
-    setVersionTaps(count);
-    if (unlocked) {
-      setFlag('debugMode', true);
-      Alert.alert(t('settings.debugUnlockedTitle'), t('settings.debugUnlockedMessage'));
-    }
-  };
   const handlePurchaseRemoveAds = () => usePaywall.getState().open('settings');
   const handleRestorePurchases = async () => {
     const message = await iapManager.restorePurchases();
@@ -77,7 +64,6 @@ function useSettingsScreen({ navigation }: SettingsProps) {
     handleRestorePurchases,
     handleResetAll,
     showDebugRow,
-    handleVersionPress,
     appVersion,
   };
 }
@@ -146,6 +132,12 @@ export const SettingsScreen: React.FC<SettingsProps> = (props) => {
             />
           </View>
 
+          <GlassButton
+            testID="settings.tracking"
+            title="Ad preferences"
+            variant="secondary"
+            onPress={() => useTrackingExplanation.getState().open()}
+          />
           <SettingsAdPrivacy view={view} />
 
           <Pressable
@@ -175,12 +167,13 @@ export const SettingsScreen: React.FC<SettingsProps> = (props) => {
           <View style={styles.settingRow}>
             <Text style={styles.settingLabel}>Shake to send feedback</Text>
             <NeonToggle
+              accessibilityLabel="Shake to send feedback"
               value={view.shakeFeedbackEnabled}
               onValueChange={view.handleShakeFeedbackChange}
             />
           </View>
 
-          <AboutSection onVersionPress={view.handleVersionPress} />
+          <AboutSection />
         </ScrollView>
       </SafeAreaView>
     </View>

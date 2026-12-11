@@ -60,6 +60,10 @@ function createImports(state, store, sdk, platform) {
     'react-native': { Platform: { OS: platform } },
     'react-native-purchases': { default: sdk },
     zustand: require('zustand'),
+    '../analytics/storeTransaction': {
+      logStoreTransaction: (product, id) =>
+        state.events.push(['store_transaction', { product, id }]),
+    },
     '../analytics': {
       trackIapInitiated: (event) => state.events.push(['initiated', event]),
       trackIapCompleted: (event) => state.events.push(['completed', event]),
@@ -122,6 +126,11 @@ test('purchase by package reconciles listener and result exactly once and logs t
   assert.equal(s.events.filter(([name]) => name === 'completed').length, 1);
   assert.equal(s.events.find(([name]) => name === 'completed')[1].shards_granted, 500);
   assert.equal(s.events[0][0], 'initiated');
+  assert.equal(s.events.filter(([name]) => name === 'store_transaction').length, 1);
+  assert.deepEqual(s.events.find(([name]) => name === 'store_transaction')[1], {
+    product: catalog.SHARDS_500.productId,
+    id: 'paid',
+  });
 });
 test('entitlements update on launch, purchase, listener revocation and Restore', async () => {
   const s = setup({ owned: true });
@@ -186,16 +195,19 @@ function createSDK(state, info, packages, noProducts, failRestore, cancelPurchas
       state.identities.push('out');
       return state.info;
     },
-    getOfferings: async () => ({
-      current: {
-        availablePackages: noProducts
-          ? []
-          : [
-              ...packages,
-              { identifier: 'other', product: { identifier: 'other', priceString: '$5' } },
-            ],
-      },
-    }),
+    getOfferings: async () => {
+      if (state.offline) throw new Error('offline');
+      return {
+        current: {
+          availablePackages: noProducts
+            ? []
+            : [
+                ...packages,
+                { identifier: 'other', product: { identifier: 'other', priceString: '$5' } },
+              ],
+        },
+      };
+    },
     purchasePackage: async (pack) => {
       if (cancelPurchase) {
         const error = new Error('cancelled');
@@ -209,7 +221,10 @@ function createSDK(state, info, packages, noProducts, failRestore, cancelPurchas
       };
       if (pack.identifier === 'remove_ads') state.info.entitlements.active.remove_ads = {};
       state.listener(state.info);
-      return { customerInfo: state.info };
+      return {
+        customerInfo: state.info,
+        transaction: transaction('paid', pack.product.identifier),
+      };
     },
     restorePurchases: async () => {
       if (failRestore) throw new Error('offline');
@@ -217,3 +232,14 @@ function createSDK(state, info, packages, noProducts, failRestore, cancelPurchas
     },
   };
 }
+
+test('a failed product fetch can retry without reconfiguring the SDK', async () => {
+  const s = setup();
+  s.state.offline = true;
+  await s.manager.initialize();
+  assert.equal(s.manager.isAvailable(), false);
+  s.state.offline = false;
+  await s.manager.initialize();
+  assert.equal(s.manager.isAvailable(), true);
+  assert.equal(s.configure.length, 1);
+});

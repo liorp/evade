@@ -96,9 +96,9 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
             </View>
 
             <HelpButton
-              topic="Enemy lifetime"
-              text={t('instructions.colorShowsLifetime')}
-              testID="instructions.help.lifetime"
+              topic="Enemy duration"
+              text={t('instructions.colorShowsDuration')}
+              testID="instructions.help.duration"
             />
             <View style={styles.colorRow}>
               <View style={[styles.colorSwatch, { backgroundColor: getTTLColor(1, enemyColor) }]} />

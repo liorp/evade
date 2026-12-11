@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 import { create } from 'zustand';
 import { trackIapCompleted, trackIapFailed, trackIapInitiated } from '../analytics';
+import { logStoreTransaction } from '../analytics/storeTransaction';
 import { useCommerceStore, waitForCommerce } from '../state/commerceStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { isExpoGo, isWeb } from '../utils/environment';
@@ -19,8 +20,12 @@ class IAPManager {
 
   async initialize(): Promise<void> {
     if (isWeb || isExpoGo || !['ios', 'android'].includes(Platform.OS)) return;
-    if (!this.connection) this.connection = this.connect();
-    return this.connection;
+    if (!this.connection) {
+      this.connection = this.connect();
+      return this.connection;
+    }
+    await this.connection;
+    if (!this.packages.length) await this.loadPackages();
   }
   async logIn(uid: string): Promise<void> {
     await this.initialize();
@@ -45,6 +50,9 @@ class IAPManager {
     } catch (error) {
       console.warn('RevenueCat customer info failed', error);
     }
+    await this.loadPackages();
+  }
+  private async loadPackages(): Promise<void> {
     try {
       const offering = (await Purchases.getOfferings()).current;
       this.packages = (offering?.availablePackages ?? []).filter((pack) =>
@@ -76,7 +84,10 @@ class IAPManager {
             id: transaction.transactionIdentifier,
             shards: pack.shards,
           });
-          if (credit > 0) trackIapCompleted({ product_id: pack.productId, shards_granted: credit });
+          if (credit > 0) {
+            trackIapCompleted({ product_id: pack.productId, shards_granted: credit });
+            logStoreTransaction(pack.productId, transaction.transactionIdentifier);
+          }
         }
       });
     return this.reconciliation;
@@ -90,10 +101,11 @@ class IAPManager {
     this.requesting = true;
     trackIapInitiated({ product_id: productId, price: pack.product.priceString });
     try {
-      const { customerInfo } = await Purchases.purchasePackage(pack);
+      const { customerInfo, transaction } = await Purchases.purchasePackage(pack);
       await this.reconcile(customerInfo);
       if (productId === IAP_PRODUCTS.REMOVE_ADS) {
         if (!customerInfo.entitlements.active.remove_ads) return false;
+        logStoreTransaction(productId, transaction.transactionIdentifier);
         trackIapCompleted({
           product_id: productId,
           price: pack.product.priceString,

@@ -1,4 +1,4 @@
-import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { adManager } from '../ads/adManager';
@@ -32,13 +32,15 @@ export function TrackingExplanationModal() {
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {}}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleNotNow}>
       <SafeAreaView style={styles.overlay}>
         <View style={styles.sheet} testID="tracking.explanation">
           <Text style={styles.title}>Ad preferences</Text>
-          <Text style={styles.body}>
-            Evade shows ads to stay free. Your choice does not change any game features.
-          </Text>
+          <ScrollView style={{ flexShrink: 1 }}>
+            <Text style={styles.body}>
+              Evade shows ads to stay free. Your choice does not change any game features.
+            </Text>
+          </ScrollView>
           <GlassButton testID="tracking.continue" title="Continue" onPress={handleContinue} />
           {Platform.OS === 'android' && (
             <GlassButton
@@ -65,6 +67,7 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxWidth: 420,
+    maxHeight: '100%',
     gap: 16,
     padding: 24,
     backgroundColor: COLORS.backgroundDeep,

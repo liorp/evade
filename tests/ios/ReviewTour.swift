@@ -12,6 +12,11 @@ final class ReviewTour: XCTestCase {
   }
 
   private func privacyAndAlerts() {
+    if app.buttons["tracking.continue"].exists {
+      capture("tracking-explanation")
+      app.buttons["tracking.continue"].tap()
+      Thread.sleep(forTimeInterval: 2)
+    }
     for surface in [springboard, app] {
       let button = surface.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Ask App Not to Track", "Not Now", "Cancel", "Don't Allow"])).firstMatch
       if button.exists && button.isHittable { button.tap() }
@@ -52,7 +57,22 @@ final class ReviewTour: XCTestCase {
     Thread.sleep(forTimeInterval: 1)
   }
 
-  func testReviewTour() throws {
+  private func help(_ identifier: String) {
+    let button = app.buttons[identifier].firstMatch
+    for _ in 0..<8 {
+      if button.exists && button.isHittable { break }
+      app.swipeUp()
+    }
+    tap(identifier)
+    capture(identifier)
+    tap("Done")
+  }
+
+  func testAsInstalled() throws { try runTour(paymentWait: 0) }
+
+  func testReviewTour() throws { try runTour(paymentWait: 45) }
+
+  private func runTour(paymentWait: TimeInterval) throws {
     continueAfterFailure = false
     addUIInterruptionMonitor(withDescription: "System privacy and account alerts") { alert in
       for label in ["Ask App Not to Track", "Not Now", "Cancel", "Don't Allow"] {
@@ -72,11 +92,15 @@ final class ReviewTour: XCTestCase {
     }
     tap("HOW TO", timeout: 30)
     capture("instructions")
+    for topic in ["goalText", "controlsText", "duration", "boostersText", "shield", "multiplier", "debuffsText", "enlarge", "tips"] {
+      help("instructions.help.\(topic)")
+    }
     Thread.sleep(forTimeInterval: 2)
     tap("Back")
     tap("menu.play", timeout: 30)
     let field = app.otherElements["play.screen"].firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
+    capture("play-at-rest")
     // A sustained drag keeps the finger down. Releasing ends a run in Evade.
     let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     let corner = field.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85))
@@ -114,6 +138,7 @@ final class ReviewTour: XCTestCase {
       XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy \(count) diamonds for ")).firstMatch.exists)
     }
     capture("three-store-prices")
+    help("diamonds.help.purchases")
     Thread.sleep(forTimeInterval: 3)
     buy.tap()
     let paymentCancel = springboard.buttons["Cancel"].firstMatch
@@ -123,19 +148,24 @@ final class ReviewTour: XCTestCase {
     }, object: nil)
     XCTAssertEqual(XCTWaiter.wait(for: [payment], timeout: 15), .completed, app.debugDescription)
     capture("apple-payment")
-    Thread.sleep(forTimeInterval: 2)
+    Thread.sleep(forTimeInterval: paymentWait)
     privacyAndAlerts()
     if app.buttons["OK"].exists { app.buttons["OK"].tap() }
     tap("Close diamonds")
     XCTAssertFalse(app.buttons["Close diamonds"].exists)
     tap("Back")
     tap("menu.settings")
+    capture("account-controls")
+    tap("settings.help.account")
+    capture("account-help")
+    tap("Done")
     app.swipeUp()
     tap("settings.paywall", timeout: 20)
     let removeAds = app.buttons["paywall.purchase"]
     XCTAssertTrue(removeAds.waitForExistence(timeout: 10))
     XCTAssertNotNil(removeAds.label.rangeOfCharacter(from: .decimalDigits))
     capture("remove-ads-price")
+    help("paywall.help.ads")
     Thread.sleep(forTimeInterval: 3)
     tap("paywall.close")
     XCTAssertFalse(app.buttons["paywall.close"].exists)
@@ -149,7 +179,24 @@ final class ReviewTour: XCTestCase {
     XCTAssertTrue(restored.exists, app.debugDescription)
     capture("restore")
     restored.buttons["OK"].tap()
+    app.swipeUp()
+    app.swipeUp()
+    capture("settings-about")
+    tap("settings.about.feedback")
+    capture("feedback-sheet")
+    tap("feedback.close")
     app.swipeDown()
+    tap("settings.tracking")
+    capture("tracking-explanation")
+    tap("tracking.continue")
+    privacyAndAlerts()
+    tap("Replay Tutorial")
+    for step in 1...4 {
+      capture("tutorial-replay-\(step)")
+      help("tutorial.help.\(step - 1)")
+      tap(step == 4 ? "Start" : "Next")
+    }
+    tap("menu.settings")
     capture("settings")
     Thread.sleep(forTimeInterval: 3)
   }

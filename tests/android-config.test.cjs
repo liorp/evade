@@ -10,7 +10,12 @@ function units(env = {}, dev = false) {
     ts.transpileModule(readFileSync('src/ads/constants.ts', 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports, require: () => ({ Platform: { OS: 'android' } }), __DEV__: dev, process: { env } },
+    {
+      exports,
+      require: () => ({ Platform: { OS: 'android', select: (values) => values.default } }),
+      __DEV__: dev,
+      process: { env },
+    },
   );
   return exports.AD_UNIT_IDS;
 }
@@ -19,10 +24,8 @@ const production = {
   EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID: 'ca-app-pub-1234567890123456/1234567890',
   EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID: 'ca-app-pub-1234567890123456/2345678901',
 };
-test('Android release refuses missing, malformed or sample app and ad IDs', () => {
+test('Android release refuses malformed or sample app and ad IDs', () => {
   for (const env of [
-    {},
-    { ...production, EXPO_PUBLIC_ADMOB_ANDROID_APP_ID: undefined },
     { ...production, EXPO_PUBLIC_ADMOB_ANDROID_APP_ID: 'ca-app-pub-3940256099942544~3347511713' },
     { ...production, EXPO_PUBLIC_ADMOB_ANDROID_APP_ID: 'invalid' },
   ]) {
@@ -45,6 +48,8 @@ test('Android release refuses missing, malformed or sample app and ad IDs', () =
   );
 });
 test('Android production IDs drop in through config and debug uses platform sample units', () => {
+  assert.equal(units().interstitial, 'ca-app-pub-4529248472834919/4525468594');
+  assert.equal(units().rewarded, 'ca-app-pub-4529248472834919/8408873284');
   assert.equal(
     units(production).interstitial,
     production.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID,

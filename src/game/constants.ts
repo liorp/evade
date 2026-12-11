@@ -43,7 +43,7 @@ export const GAME = {
 
   // Cleanup
   ENEMY_TRACKING_DURATION: 1000, // ms before locking heading
-  ENEMY_MAX_LIFETIME: 10000, // ms - safety fallback for stuck enemies
+  ENEMY_MAX_TTL: 10000, // ms - safety fallback for stuck enemies
 
   // Handedness exclusion zone
   EXCLUSION_ZONE_PERCENT: 0.4, // 40% of edge
@@ -51,7 +51,7 @@ export const GAME = {
   // Boosters
   BOOSTER_RADIUS: 28,
   BOOSTER_SPAWN_INTERVAL: 8000, // ms - spawn a booster every 8 seconds
-  BOOSTER_LIFETIME: 5000, // ms - boosters disappear after 5 seconds
+  BOOSTER_TTL: 5000, // ms - boosters disappear after 5 seconds
   BOOSTER_PLUS_POINTS: 10, // bonus points for collecting plus booster
   BOOSTER_SHIELD_DURATION: 3000, // ms - shield lasts 3 seconds
   BOOSTER_MULTIPLIER_DURATION: 5000, // ms - multiplier lasts 5 seconds
@@ -60,7 +60,7 @@ export const GAME = {
   // Debuffs
   DEBUFF_RADIUS: 28,
   DEBUFF_SPAWN_INTERVAL: 12000,
-  DEBUFF_LIFETIME: 5000,
+  DEBUFF_TTL: 5000,
   DEBUFF_UNLOCK_TIME: 30000,
   DEBUFF_ENLARGE_DURATION: 3000,
   DEBUFF_ENLARGE_SCALE: 1.2,

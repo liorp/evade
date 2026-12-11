@@ -44,10 +44,7 @@ test('enemies lock their heading, survive mid-screen, and score removal only bey
   const edge = { ...enemy, position: { x: 1000 + constants.GAME.ENEMY_RADIUS, y: 100 } };
   assert.equal(step([edge], { x: 0, y: 0 }, 4500, 0).removedCount, 0);
   assert.equal(step([edge], { x: 0, y: 0 }, 4500).removedCount, 1);
-  assert.equal(
-    step([enemy], { x: 0, y: 0 }, constants.GAME.ENEMY_MAX_LIFETIME + 1, 0).removedCount,
-    1,
-  );
+  assert.equal(step([enemy], { x: 0, y: 0 }, constants.GAME.ENEMY_MAX_TTL + 1, 0).removedCount, 1);
 });
 
 test('engine uses debug flags, starts spawning after touch, and awards points on exit', () => {

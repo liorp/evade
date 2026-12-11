@@ -31,28 +31,12 @@ test('stepNumericFlag steps and clamps enemySpeedMultiplier and startAtSeconds w
   assert.equal(stepNumericFlag(Number.NaN, 1, NUMERIC_FLAG_SPECS.startAtSeconds), 10);
 });
 
-test('debug access and 7-tap unlock flow behave deterministically', () => {
-  const { DEBUG_UNLOCK_TAPS, advanceDebugUnlockTaps, canAccessDebug } = loadHelpers();
-
-  assert.equal(canAccessDebug(true, false), true);
-  assert.equal(canAccessDebug(false, false), false);
-  assert.equal(canAccessDebug(false, true), true);
-
-  let count = 0;
-  for (let i = 1; i < DEBUG_UNLOCK_TAPS; i++) {
-    const res = advanceDebugUnlockTaps(count, false);
-    assert.equal(res.unlocked, false);
-    assert.equal(res.count, i);
-    count = res.count;
-  }
-  const seventh = advanceDebugUnlockTaps(count, false);
-  assert.equal(seventh.count, 0);
-  assert.equal(seventh.unlocked, true);
-
-  // Already unlocked never re-triggers.
-  const already = advanceDebugUnlockTaps(0, true);
-  assert.equal(already.count, 0);
-  assert.equal(already.unlocked, false);
+test('release settings cannot unlock or route to debug tools', () => {
+  const settings = readFileSync('src/screen/Settings.tsx', 'utf8');
+  assert.match(settings, /const showDebugRow = __DEV__;/);
+  assert.doesNotMatch(settings, /advanceDebugUnlockTaps/);
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(app, /__DEV__ &&/);
 });
 
 test('tutorial step progression advances until final step then completes', () => {

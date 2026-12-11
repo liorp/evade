@@ -67,6 +67,10 @@ test('all shared defaults match the portfolio template', () => {
       paywall_default_plan: 'yearly',
       paywall_auto_after_tasks: 0,
       rating_prompt_after_tasks: 5,
+      sale_label: '',
+      sale_percent: 0,
+      sale_ends: '',
+      sale_product: 'yearly',
     }),
   );
 });

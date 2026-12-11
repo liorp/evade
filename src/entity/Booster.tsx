@@ -40,7 +40,7 @@ export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew 
     pulse,
   ]);
 
-  // Fade out in last ~200ms (4% of 5000ms lifetime)
+  // Fade out in last ~200ms (4% of 5000ms duration)
   const fadeOut = ttlPercent < 0.04 ? ttlPercent / 0.04 : 1;
 
   const animatedStyle = useAnimatedStyle(() => ({

@@ -324,9 +324,9 @@ export function shouldSpawnDebuff(
 }
 
 export function isBoosterExpired(booster: Booster, currentTime: number): boolean {
-  return currentTime - booster.spawnTime > GAME.BOOSTER_LIFETIME;
+  return currentTime - booster.spawnTime > GAME.BOOSTER_TTL;
 }
 
 export function isDebuffExpired(debuff: Debuff, currentTime: number): boolean {
-  return currentTime - debuff.spawnTime > GAME.DEBUFF_LIFETIME;
+  return currentTime - debuff.spawnTime > GAME.DEBUFF_TTL;
 }

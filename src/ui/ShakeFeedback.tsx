@@ -1,4 +1,4 @@
-import { Linking, Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { BUILD_INFO, formatVersionLine } from '../config/buildInfo';
@@ -23,7 +23,11 @@ function buildFeedbackMailto(): string {
   return `mailto:${BUILD_INFO.supportEmail}?subject=${encodeURIComponent('Evade Feedback')}&body=${encodeURIComponent(body)}`;
 }
 
-export function openFeedbackMail(): void {
+export function openFeedbackSheet(): void {
+  useFeedbackSheet.getState().open();
+}
+
+function openFeedbackMail(): void {
   void Linking.openURL(buildFeedbackMailto());
 }
 
@@ -34,7 +38,11 @@ export function ShakeFeedbackModal() {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <SafeAreaView style={styles.overlay}>
-        <View style={styles.sheet} testID="feedback.sheet">
+        <ScrollView
+          style={styles.sheet}
+          contentContainerStyle={{ gap: 12 }}
+          testID="feedback.sheet"
+        >
           <Text style={styles.title}>Send feedback?</Text>
           <Text style={styles.body}>
             Open your mail app to send feedback to {BUILD_INFO.supportEmail}.
@@ -57,7 +65,7 @@ export function ShakeFeedbackModal() {
             }}
           />
           <GlassButton testID="feedback.close" title="Close" variant="secondary" onPress={close} />
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </Modal>
   );
@@ -74,6 +82,8 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxWidth: 420,
+    maxHeight: '100%',
+    flexGrow: 0,
     gap: 12,
     padding: 24,
     backgroundColor: COLORS.backgroundDeep,

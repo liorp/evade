@@ -4,6 +4,21 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
 
+function sdkImports(imports, sdk) {
+  return (name) => (name.startsWith('react-native-google-mobile-ads/') ? sdk : imports[name]);
+}
+function runManager(exports, imports, sdk) {
+  vm.runInNewContext(
+    ts.transpileModule(readFileSync('src/ads/adManager.ts', 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    {
+      exports,
+      require: sdkImports(imports, sdk),
+      console,
+    },
+  );
+}
 function setup({
   canRequestAds = true,
   consentError = false,
@@ -70,12 +85,7 @@ function setup({
     './constants': { AD_UNIT_IDS: { interstitial: 'test', rewarded: 'test' } },
     'react-native-google-mobile-ads': sdk,
   };
-  vm.runInNewContext(
-    ts.transpileModule(readFileSync('src/ads/adManager.ts', 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS },
-    }).outputText,
-    { exports, require: (name) => imports[name], console },
-  );
+  runManager(exports, imports, sdk);
   return { manager: exports.adManager, calls, emit };
 }
 

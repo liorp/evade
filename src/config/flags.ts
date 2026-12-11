@@ -15,6 +15,10 @@ export const FLAG_DEFAULTS = {
   paywall_default_plan: 'yearly',
   paywall_auto_after_tasks: 0,
   rating_prompt_after_tasks: 5,
+  sale_label: '',
+  sale_percent: 0,
+  sale_ends: '',
+  sale_product: 'yearly',
 } as const;
 export type Flags = {
   [K in keyof typeof FLAG_DEFAULTS]: (typeof FLAG_DEFAULTS)[K] extends boolean
@@ -28,6 +32,7 @@ function isFlagKey(key: string): key is FlagKey {
   return key in FLAG_DEFAULTS;
 }
 function numericLimits(key: FlagKey): [number, number] {
+  if (key === 'sale_percent') return [0, 99];
   if (key === 'ads_interstitial_min_interval_s') return [60, 86400];
   if (key === 'ads_interstitial_daily_cap') return [0, 8];
   if (key === 'ads_interstitial_after_tasks' || key === 'ads_interstitial_min_session')
@@ -46,9 +51,18 @@ function sanitizeFlag(key: FlagKey, value: unknown): string | number | boolean {
     const [min, max] = numericLimits(key);
     return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : fallback;
   }
-  const allowed = key === 'paywall_variant' ? ['a', 'b'] : ['yearly', 'monthly', 'lifetime'];
-  return typeof value === 'string' && allowed.includes(value) ? value : fallback;
+  return sanitizeString(key, value);
 }
+function sanitizeString(key: FlagKey, value: unknown): string {
+  const fallback = String(FLAG_DEFAULTS[key]);
+  if (typeof value !== 'string') return fallback;
+  if (key === 'sale_label') return value.trim().slice(0, 80);
+  if (key === 'sale_ends') return value;
+  const allowed = key === 'paywall_variant' ? ['a', 'b'] : ['yearly', 'monthly', 'removeads'];
+  if (key === 'sale_product') return ['yearly', 'removeads'].includes(value) ? value : fallback;
+  return allowed.includes(value) ? value : fallback;
+}
+
 export function sanitizeFlags(values: Partial<Record<FlagKey, unknown>>): Flags {
   const result: Flags = { ...FLAG_DEFAULTS };
   for (const key of Object.keys(FLAG_DEFAULTS).filter(isFlagKey)) {

@@ -12,8 +12,39 @@ import { getFlags } from '../state/featureFlagStore';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
-const Ads: typeof import('react-native-google-mobile-ads') = require('react-native-google-mobile-ads');
-const { InterstitialAd, RewardedAd, AdEventType, RewardedAdEventType } = Ads;
+// Import only the SDK features used here so release bundles exclude its test-ID catalog.
+const Ads: Pick<
+  typeof import('react-native-google-mobile-ads'),
+  'default'
+> = require('react-native-google-mobile-ads/src/MobileAds');
+const Consent: Pick<
+  typeof import('react-native-google-mobile-ads'),
+  'AdsConsent'
+> = require('react-native-google-mobile-ads/src/AdsConsent');
+const {
+  InterstitialAd,
+}: Pick<
+  typeof import('react-native-google-mobile-ads'),
+  'InterstitialAd'
+> = require('react-native-google-mobile-ads/src/ads/InterstitialAd');
+const {
+  RewardedAd,
+}: Pick<
+  typeof import('react-native-google-mobile-ads'),
+  'RewardedAd'
+> = require('react-native-google-mobile-ads/src/ads/RewardedAd');
+const {
+  AdEventType,
+}: Pick<
+  typeof import('react-native-google-mobile-ads'),
+  'AdEventType'
+> = require('react-native-google-mobile-ads/src/AdEventType');
+const {
+  RewardedAdEventType,
+}: Pick<
+  typeof import('react-native-google-mobile-ads'),
+  'RewardedAdEventType'
+> = require('react-native-google-mobile-ads/src/RewardedAdEventType');
 
 class AdManager {
   private adsRemoved = false;
@@ -38,7 +69,7 @@ class AdManager {
     )
       return;
     this.active = true;
-    const consent = await Ads.AdsConsent.gatherConsent();
+    const consent = await Consent.AdsConsent.gatherConsent();
     this.privacyOptionsRequired = String(consent.privacyOptionsRequirementStatus) === 'REQUIRED';
     if (!consent.canRequestAds || !this.active || this.adsRemoved) return;
     if (Platform.OS === 'ios') await requestTrackingPermissionsAsync();
@@ -257,7 +288,7 @@ class AdManager {
 
   // Google UMP: users in consent regions must be able to change their ad choices.
   async showPrivacyOptions(): Promise<void> {
-    await Ads.AdsConsent.showPrivacyOptionsForm();
+    await Consent.AdsConsent.showPrivacyOptionsForm();
   }
 
   isInterstitialReady(): boolean {

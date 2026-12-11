@@ -62,7 +62,7 @@ export function isOffscreen(enemy: Enemy, screenWidth: number, screenHeight: num
 }
 
 export function isExpired(enemy: Enemy, currentTime: number): boolean {
-  return currentTime - enemy.spawnTime > GAME.ENEMY_MAX_LIFETIME;
+  return currentTime - enemy.spawnTime > GAME.ENEMY_MAX_TTL;
 }
 
 export interface UpdateEnemiesResult {

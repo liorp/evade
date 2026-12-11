@@ -28,7 +28,6 @@ import { audioManager } from './audio/audioManager';
 import { initializeFlags, isUITest } from './config/flags';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
-import { DebugScreen } from './screen/Debug';
 import { HighScoresScreen } from './screen/HighScores';
 import { InstructionsScreen } from './screen/Instructions';
 import { MainMenuScreen } from './screen/MainMenu';
@@ -107,11 +106,13 @@ function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 
         component={SettingsScreen}
         options={{ animation: 'slide_from_right' }}
       />
-      <Stack.Screen
-        name="Debug"
-        component={DebugScreen}
-        options={{ animation: 'slide_from_right' }}
-      />
+      {__DEV__ && (
+        <Stack.Screen
+          name="Debug"
+          component={require('./screen/Debug').DebugScreen}
+          options={{ animation: 'slide_from_right' }}
+        />
+      )}
       <Stack.Screen
         name="HighScores"
         component={HighScoresScreen}

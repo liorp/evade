@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Modal, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { trackPaywallView } from '../analytics';
 import { getRemoteFlags } from '../config/flags';
+import { saleBadge } from '../config/sale';
 import { COLORS } from '../const/colors';
 import { iapManager, useStoreProducts } from '../iap/iapManager';
 import { usePurchaseStore } from '../state/purchaseStore';
@@ -26,7 +27,9 @@ export function Paywall() {
   const { source, close } = usePaywall();
   const owned = usePurchaseStore((s) => s.adsRemoved);
   const [busy, setBusy] = useState(false);
-  const variant = getRemoteFlags().paywall_variant;
+  const flags = getRemoteFlags();
+  const variant = flags.paywall_variant;
+  const badge = saleBadge(flags, 'removeads', new Date());
   const price = iapManager.getRemoveAdsPrice();
   useEffect(() => {
     if (source && price && !owned) trackPaywallView(source, variant);
@@ -39,58 +42,82 @@ export function Paywall() {
       onRequestClose={close}
     >
       <SafeAreaView style={styles.overlay}>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.sheet}>
-          <Text testID="paywall.title" style={styles.title}>
-            {variant === 'b' ? 'Play ad-free' : 'Remove Ads'}
-          </Text>
-          {variant === 'b' && (
-            <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-          )}
-          <HelpButton
-            topic="Remove ads"
-            text="A one-time purchase removes ads. Sign in from Settings to keep progress across devices."
-            testID="paywall.help.ads"
-          />
-          {variant === 'a' && (
-            <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-          )}
-          <GlassButton
-            testID="paywall.restore"
-            title="Restore Purchases"
-            variant="secondary"
-            disabled={busy}
-            onPress={() => {
-              if (busy) return;
-              setBusy(true);
-              void iapManager
-                .restorePurchases()
-                .then((message) => Alert.alert('Restore Purchases', message))
-                .finally(() => setBusy(false));
-            }}
-          />
-          <GlassButton
-            testID="paywall.privacy"
-            title="Privacy"
-            variant="secondary"
-            onPress={() => void Linking.openURL('https://liorp.dev/privacy/#evade')}
-          />
-          <GlassButton
-            testID="paywall.terms"
-            title="Terms"
-            variant="secondary"
-            onPress={() => void Linking.openURL('https://liorp.dev/terms/')}
-          />
-          <GlassButton testID="paywall.close" title="Close" variant="secondary" onPress={close} />
-        </ScrollView>
+        <View style={styles.sheet} accessibilityViewIsModal>
+          <View style={styles.header}>
+            <Text testID="paywall.title" accessibilityRole="header" style={styles.title}>
+              Remove Ads
+            </Text>
+            <GlassButton testID="paywall.close" title="Close" variant="secondary" onPress={close} />
+          </View>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+            {badge && (
+              <Text testID="paywall.sale" style={styles.badge}>
+                {badge}
+              </Text>
+            )}
+            {variant === 'b' && (
+              <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
+            )}
+            <HelpButton
+              topic="Remove ads"
+              text="A one-time purchase removes ads. Sign in from Settings to keep progress across devices."
+              testID="paywall.help.ads"
+            />
+            {variant === 'a' && (
+              <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
+            )}
+            <GlassButton
+              testID="paywall.restore"
+              title="Restore Purchases"
+              variant="secondary"
+              disabled={busy}
+              onPress={() => {
+                if (busy) return;
+                setBusy(true);
+                void iapManager
+                  .restorePurchases()
+                  .then((message) => Alert.alert('Restore Purchases', message))
+                  .finally(() => setBusy(false));
+              }}
+            />
+            <GlassButton
+              testID="paywall.privacy"
+              title="Privacy"
+              variant="secondary"
+              onPress={() => void Linking.openURL('https://liorp.dev/privacy/#evade')}
+            />
+            <GlassButton
+              testID="paywall.terms"
+              title="Terms"
+              variant="secondary"
+              onPress={() => void Linking.openURL('https://liorp.dev/terms/')}
+            />
+          </ScrollView>
+        </View>
       </SafeAreaView>
     </Modal>
   );
 }
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.8)', padding: 24 },
-  scroll: { alignSelf: 'center', width: '100%', maxWidth: 480, maxHeight: '90%', flexGrow: 0 },
-  sheet: { gap: 16, padding: 24, backgroundColor: COLORS.backgroundDeep },
-  title: { color: COLORS.chromeGold, fontSize: 32, fontFamily: 'HazardDisplay' },
+  overlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    padding: 16,
+  },
+  sheet: {
+    width: '100%',
+    maxWidth: 480,
+    maxHeight: '100%',
+    padding: 16,
+    backgroundColor: COLORS.backgroundDeep,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  scroll: { flexGrow: 0 },
+  content: { gap: 8 },
+  title: { flexShrink: 1, color: COLORS.chromeGold, fontSize: 20, fontWeight: '600' },
+  badge: { color: COLORS.chromeGold, fontSize: 14, lineHeight: 20 },
 });
 
 function RemoveAdsButton({

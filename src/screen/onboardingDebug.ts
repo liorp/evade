@@ -9,32 +9,12 @@ export const NUMERIC_FLAG_SPECS = {
   startAtSeconds: { min: 0, max: 120, step: 10 },
 } as const satisfies Record<'enemySpeedMultiplier' | 'startAtSeconds', NumericFlagSpec>;
 
-export const DEBUG_UNLOCK_TAPS = 7;
-
 export function stepNumericFlag(current: number, direction: -1 | 1, spec: NumericFlagSpec): number {
   const base = Number.isFinite(current) ? current : spec.min;
   const next = base + direction * spec.step;
   const clamped = Math.min(spec.max, Math.max(spec.min, next));
   // Round to 4 decimal places to avoid floating-point noise (e.g. 0.7500000000000001).
   return Math.round(clamped * 10000) / 10000;
-}
-
-export function canAccessDebug(isDev: boolean, debugMode: boolean): boolean {
-  return isDev || debugMode;
-}
-
-export function advanceDebugUnlockTaps(
-  currentCount: number,
-  alreadyUnlocked: boolean,
-): { count: number; unlocked: boolean } {
-  if (alreadyUnlocked) {
-    return { count: 0, unlocked: false };
-  }
-  const next = currentCount + 1;
-  if (next >= DEBUG_UNLOCK_TAPS) {
-    return { count: 0, unlocked: true };
-  }
-  return { count: next, unlocked: false };
 }
 
 export function getNextTutorialStep(

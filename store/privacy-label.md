@@ -17,7 +17,7 @@ App Store Connect answers for these SDKs (collected off-device):
 | Contact Info: Email Address, Name | App functionality | Yes | No |
 | User Content: Gameplay Content | App functionality | Yes | No |
 
-Optional accounts use Google on iOS and Android (Apple sign-in is gated behind a remote flag until server revocation keys are configured). Firebase stores email, provider profile name and user ID. Firestore stores shard grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under users/{uid}/evade/state/records. The app works signed out. Account deletion is in Settings and removes Evade's remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
+Optional accounts use Google on iOS and Android (Apple sign-in is hidden in this build). Firebase stores email, provider profile name and user ID. Firestore stores shard grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under users/{uid}/evade/state/records. The app works signed out. Account deletion is in Settings and removes Evade's remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
 
 Sources reviewed 2026-12-11:
 
