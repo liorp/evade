@@ -3,7 +3,7 @@ export const BUILD_INFO = {
   appName: 'Evade',
   version: '1.0.0',
   buildNumber: '8',
-  gitCommit: __DEV__ ? 'dev' : '8559ca6',
+  gitCommit: __DEV__ ? 'dev' : 'bc395a3',
   buildDate: __DEV__ ? 'dev' : '2026-12-11',
   copyright: '© 2026 Lior Polak',
   supportEmail: 'evade@liorp.dev',

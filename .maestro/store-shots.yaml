@@ -3,6 +3,7 @@ appId: ${APP_ID}
 - runFlow: smoke.yaml
 - takeScreenshot: store-01-menu
 - tapOn: Shop
+- tapOn: Shapes
 - takeScreenshot: store-02-shop
 - tapOn: Back
 - tapOn: Scores
@@ -25,3 +26,6 @@ appId: ${APP_ID}
 - tapOn: Replay Tutorial
 - takeScreenshot: store-06-tutorial
 - tapOn: Skip
+- tapOn:
+    id: settings.back
+    optional: true

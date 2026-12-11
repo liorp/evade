@@ -1,0 +1,151 @@
+{
+  "runtimeSource": "bc395a3",
+  "version": "1.0.0",
+  "build": 8,
+  "physicalAsInstalledScreenshotsLookedAt": 0,
+  "screenshots": [
+    {
+      "path": "store/screenshots/1.0.0/android-phone/01-menu.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "25b6e6706b0602dbb88e033b3e6f7fc0375d387a0483881b1a7575b9b5609f31",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/02-shop.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "b7dff4629945714e6b3e0d0025eeaa909531e92a16caa17414b2f831d3743e62",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/03-scores.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "cd243b2f48230cac9b5a9ac9db5c8fe050f725639b79eefad3371157e2844ef4",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/04-instructions.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "2de19787047f960fd53a8354625d33679c869689f46103e1a3d1e1197d6ffce6",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/05-about.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "1bc4482dd86c0deef07c2c7d710bad3f786d74418d66cf74b0bf743961a14521",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/android-phone/06-tutorial.png",
+      "width": 720,
+      "height": 1600,
+      "sha256": "c497744214c052b1f0f339a87caefbfc9049a57716fc5619c4f1c325582e6c26",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/01-menu.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7033ed2624d3eaa9f5069d07912a485284e3b108cdaa785a2b347ed9a07ae216",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/02-shop.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8a78d6a14c1dfad9c4c37df57388ceb09a68f7236210e4438f9fcf87af5dc0f4",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/03-scores.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a11186734979839a0c770b34e9c7419ac883a363fc244551f125ba998647c351",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/04-instructions.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7a64d156416700266e48c05e8b92debd19625456cf5923a2dd546f5b3afd128f",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/05-about.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9ac2a014359e82d474a679d2b8371662e30dab9ec26a349e1675640c7ca28b78",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/06-tutorial.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b88e3968e6284a7426825bd3c112d552d8cbbc61a7a26bc5a9704cc0b5a1a700",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/01-menu.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "84418094bf3ceba82af2f83f59550fb6a8279e495833a60a7f5322c6d91340bf",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/02-shop.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "0e2d80f519646973e0faccb08b0368c1bedccd1798e7908509740f7ec1e84398",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/03-scores.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "723bcdad36bf827d92ac7fd76be5fb9bea6b890f5fa5aca1f91d903426935e43",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/04-instructions.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "14336a62cebd579552636d07bddcea3d2163341f4e15e97e81af492adfbe12c1",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/05-about.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "09b19a248964027ee438f9db61b57fd2792c93aeb54f81652061da251103a009",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/06-tutorial.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "e0754cd1fe47e1875c4601fd0521435175bd6f9fa73025c6613072a44bb9a46f",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/review/paywall-normal.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "b1414a2cc25ea5030fbc304f9f9dd42dd134698698d9b27978740a611d71f266",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/review/paywall-sale-injected-large-text.png",
+      "width": 750,
+      "height": 1334,
+      "sha256": "af898cea83dac2033b4ecdcbd63f563221782df5f02749af1586624bcc25f1c0",
+      "lookedAt": true
+    }
+  ],
+  "sourceData": "Genuine Samsung owner Best 21 copied only into isolated store-picture simulators. Local StoreKit tests supply review prices and test ownership; no live charge is claimed.",
+  "androidTablet": "missing: three emulator QEMU hangs",
+  "lookedAt": true
+}

@@ -1,189 +1,190 @@
 {
-  "version": "1.2.0",
-  "buildNumber": 7,
-  "branch": "feat/1.2.0",
-  "runtimeSourceCommit": "a5f88b0",
-  "status": "local_build_verified_apple_revocation_blocked",
+  "version": "1.0.0",
+  "buildNumber": 8,
+  "branch": "release/1.0.0",
+  "runtimeSourceCommit": "bc395a3",
+  "status": "blocked_not_submission_ready",
   "pushed": false,
   "uploaded": false,
   "submitted": false,
-  "backendDeployed": false,
-  "siteDeployed": false,
-  "mergeImplementation": "TypeScript port of app-kit::sync; Rust example and property cases ported",
+  "remoteConfigChanged": false,
+  "siteChanged": false,
   "checks": {
-    "lint": "passed",
-    "strictTypecheck": "passed",
-    "knip": "passed",
+    "check": "passed",
     "unitTests": {
-      "passed": 95,
+      "passed": 103,
       "failed": 0,
       "skipped": 0
-    },
-    "backendTestSuite": null,
-    "firestoreAdapterFakeTestsIncludedInUnits": 8,
-    "webExport": "passed",
-    "bundledSourceProof": "build/bundled-source-proof-1.2.0.json",
-    "coldSupportLinkAndReturn": "passed on iPhone, iPad, Samsung, small and large tablet viewports"
-  },
-  "maestro": {
-    "iphone": {
-      "passed": 7,
-      "failed": 0,
-      "results": "build/maestro-1.2.0-iphone-complete",
-      "log": "build/maestro-1.2.0-iphone-complete.log"
-    },
-    "ipad": {
-      "passed": 7,
-      "failed": 0,
-      "results": "build/maestro-1.2.0-ipad-complete",
-      "log": "build/maestro-1.2.0-ipad-complete.log"
-    },
-    "samsung": {
-      "passed": 7,
-      "failed": 0,
-      "results": "build/maestro-1.2.0-samsung-final",
-      "log": "build/android-1.2.0-build7/final-device/maestro.log"
-    },
-    "tabletLarge": {
-      "passed": 7,
-      "failed": 0,
-      "logicalViewport": "1280x800 dp",
-      "results": "build/maestro-1.2.0-tablet10-complete",
-      "log": "build/maestro-1.2.0-tablet10-complete.log"
-    },
-    "tabletSmall": {
-      "passed": 7,
-      "failed": 0,
-      "logicalViewport": "600x960 dp",
-      "fontScale": 1.3,
-      "results": "build/maestro-1.2.0-tablet7-complete",
-      "log": "build/maestro-1.2.0-tablet7-complete.log"
     }
   },
-  "iosRelease": {
+  "artifacts": {
     "ipa": {
-      "path": "/Users/liorpollak/Web/apps/evade/build/ios-1.2.0-build7/app-store/evade.ipa",
-      "bytes": 42296882,
-      "sha256": "32e45e8526c21820334c305a5cec9c3a7898f60c6709d346512e58831b5ed660",
-      "version": "1.2.0",
-      "buildNumber": "7",
-      "manifestCount": 37,
-      "invalidManifests": 0,
-      "ownTrackingKeysAbsent": true,
-      "collectedDataTypesPreserved": true,
-      "signatureVerified": true,
-      "appStoreDistributionProfileVerified": true
+      "path": "build/launch-final/development/Evade.ipa",
+      "sha256": "254a886310cc52f9d46704dc6eff7fcd445da4240ca0360a2a89da45f9d3b881",
+      "zipValid": true,
+      "findings": {
+        "googleSample": [],
+        "localURL": [
+          "Payload/Evade.app/Evade",
+          "Payload/Evade.app/main.jsbundle"
+        ],
+        "stagingURL": [],
+        "rcSecretOrTest": []
+      },
+      "version": "1.0.0",
+      "build": "8",
+      "nonExemptEncryption": false,
+      "signing": "development",
+      "privacyManifests": 37,
+      "invalidManifests": [],
+      "signatureVerified": true
     },
-    "deviceFamilies": [
-      1,
-      2
-    ],
-    "allFourOrientationsVerified": true,
-    "iPadOrientationVariantVerified": true,
-    "indirectInputEnabled": true,
-    "signedAppleEntitlementVerified": true
-  },
-  "androidRelease": {
     "aab": {
-      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.2.0-build7/evade-release.aab",
-      "sha256": "bde706cdf9dfa8272146d87120c5fd3ade1bb1fcf0bbece87216b8d9f714f606"
-    },
-    "apk": {
-      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.2.0-build7/evade-release.apk",
-      "sha256": "096febbbf1e40aa09e998def77b62c9c1471dd0f1f8df289c719f0a44a81ab8f"
-    },
-    "signatureVerified": true,
-    "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
-    "physical": {
-      "serial": "R9ZL50GXW9W",
-      "uninstalled": false,
-      "clearState": false,
-      "beforeVersion": [
-        "versionCode=7 minSdk=24 targetSdk=36",
-        "versionName=1.2.0"
-      ],
-      "before": {
-        "best": 21,
-        "balance": 0
-      },
-      "after": {
-        "best": 21,
-        "balance": 0
-      },
-      "deviceApkSHA256": "c00211323d06c55b015f005510a1c10961a2f649dd11c4d014f960662a677772",
-      "afterVersion": [
-        "versionCode=7 minSdk=24 targetSdk=36",
-        "versionName=1.2.0"
-      ],
-      "appCrashBlocks": 0,
-      "normalLaunchRestored": true,
-      "passed": true,
-      "lockHeldSeconds": 430.93
-    },
-    "physicalProof": "build/android-1.2.0-build7/final-device/upgrade-proof.json"
+      "path": "build/android-1.0.0-build8/evade-release.aab",
+      "sha256": "54ebdd02a9fe9ae485e47f35d23071d8c84eb12fa95c79398b61fe7b1b4d8bac",
+      "zipValid": true,
+      "findings": {
+        "googleSample": [],
+        "localURL": [
+          "base/dex/classes3.dex",
+          "base/dex/classes4.dex",
+          "base/assets/index.android.bundle"
+        ],
+        "stagingURL": [],
+        "rcSecretOrTest": []
+      }
+    }
   },
-  "firebase": {
-    "project": "lior-apps",
-    "namespace": "users/{uid}/evade/state/records/{encoded-id}",
-    "providersEnabled": [
-      "apple.com",
-      "google.com"
+  "analytics": {
+    "iOS": {
+      "paywall_view": {
+        "file": "build/launch-final/ios-analytics-complete-runtime.log",
+        "line": "2026-12-11 23:03:40.135 Db Evade[12580:24834b8] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, paywall_view, {"
+      },
+      "in_app_purchase": {
+        "file": "build/launch-final/ios-analytics-complete-runtime.log",
+        "line": "2026-12-11 23:03:41.539 Db Evade[12580:2483a5a] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: auto, in_app_purchase (_iap), {"
+      },
+      "task_complete": {
+        "file": "build/launch-final/ios-analytics-complete-runtime.log",
+        "line": "2026-12-11 23:03:43.851 Db Evade[12580:2483a5a] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, task_complete, {"
+      },
+      "rating_prompt": {
+        "file": "build/launch-final/ios-analytics-complete-runtime.log",
+        "line": "2026-12-11 23:03:43.859 Db Evade[12580:2483a5a] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, rating_prompt, {"
+      },
+      "share": {
+        "file": "build/launch-final/ios-analytics-complete-runtime.log",
+        "line": "2026-12-11 23:03:49.973 Db Evade[12580:24834b1] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, share, {"
+      }
+    },
+    "Android": {
+      "task_complete": {
+        "file": "build/launch-final/android-debug4/analytics-logcat.log",
+        "line": "12-11 22:59:27.289  3892 32627 V FA-SVC  : Logging event: origin=app,name=task_complete,params=Bundle[{ga_event_origin(_o)=app, ga_screen_class(_sc)=Play, ga_screen_id(_si)=-6676492516129518364, ga_screen(_sn)=Play, task=run}]"
+      },
+      "rating_prompt": {
+        "file": "build/launch-final/android-debug4/analytics-logcat.log",
+        "line": "12-11 22:59:28.013  3892 32627 V FA-SVC  : Logging event: origin=app,name=rating_prompt,params=Bundle[{ga_event_origin(_o)=app, ga_screen_class(_sc)=Play, ga_screen_id(_si)=-6676492516129518364, ga_screen(_sn)=Play}]"
+      },
+      "share": {
+        "file": "build/launch-final/android-debug4/analytics-logcat.log",
+        "line": "12-11 22:59:34.287  3892 32627 V FA-SVC  : Logging event: origin=app,name=share,params=Bundle[{method=share_sheet, ga_event_origin(_o)=app, ga_screen_class(_sc)=Play, ga_screen_id(_si)=-6676492516129518364, ga_screen(_sn)=Play, content_type=score}]"
+      }
+    }
+  },
+  "physicalAsInstalled": {
+    "screenshotsLookedAt": 0,
+    "status": "blocked_iPhone_destination_unavailable",
+    "proof": "build/launch-final/asinstalled.log"
+  },
+  "iPhoneFinalInstall": {
+    "install": {
+      "exitCode": 2
+    },
+    "installed": false,
+    "remove-reviewtour": {
+      "exitCode": 2
+    },
+    "remove-smoke": {
+      "exitCode": 2
+    },
+    "lockHeldSeconds": 75.22,
+    "proof": "build/launch-final/iphone-bc395a3/proof.json"
+  },
+  "samsungFinalInstall": {
+    "serial": "R9ZL50GXW9W",
+    "uninstalled": false,
+    "clearState": false,
+    "runtimeSource": "bc395a3",
+    "before": {
+      "best": 21,
+      "balance": 0
+    },
+    "installedPreviously": true,
+    "after": {
+      "best": 21,
+      "balance": 0
+    },
+    "version": [
+      "versionCode=8 minSdk=24 targetSdk=36",
+      "versionName=1.0.0"
     ],
-    "debugSHA1": "5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25",
-    "uploadSHA1": "0D:82:74:40:3F:F8:F8:AA:D4:59:60:9F:42:0E:C7:7D:43:17:1A:E1",
-    "bothSHA1Registered": true,
-    "appleCapabilityEnabled": true,
-    "appleCodeFlowKeysConfigured": false,
-    "readinessProof": "build/apple-revocation-readiness.json"
+    "apkSHA256": "e6ef6ba84976d4db4a380eb6c0718c3dfa360d47a0db0f2840f1df67b2184351",
+    "coldStarts": [
+      {
+        "attempt": 1,
+        "totalTimeMs": 336
+      },
+      {
+        "attempt": 2,
+        "totalTimeMs": 370
+      },
+      {
+        "attempt": 3,
+        "totalTimeMs": 338
+      },
+      {
+        "attempt": 4,
+        "totalTimeMs": 358
+      },
+      {
+        "attempt": 5,
+        "totalTimeMs": 357
+      }
+    ],
+    "crashBufferMentionsEvade": false,
+    "appANRLines": [],
+    "passed": true,
+    "lockHeldSeconds": 34.49
+  },
+  "blocked": [
+    "Apple Distribution private key unavailable; IPA is development-signed Release",
+    "iPhone Xcode destination Connecting / CoreDevice commands time out",
+    "Android live store offerings unavailable",
+    "rewarded_unlock not observed",
+    "Android tablet emulator hung three times",
+    "complete offline/denial and accessibility matrix unfinished",
+    "SDK diagnostic localhost strings remain",
+    "Terms page does not name Evade",
+    "live storefront price comparison unverified"
+  ],
+  "fullMaestro": {
+    "runtimeSource": "00ad1ba",
+    "iphone": 8,
+    "ipad": 8,
+    "samsung": 8,
+    "afterLastHeaderChange": "targeted StoreKit tests and screenshot flows only"
+  },
+  "storekit": {
+    "purchaseStatesAndAX5FullPurchaseButton": "build/launch-final/storekit-paywall-fit-fresh.xcresult",
+    "normalTextPaywall": "build/launch-final/storekit-paywall-normal-final.xcresult",
+    "fixtureResetRequired": true
   },
   "screenshots": {
-    "iphone": "store/screenshots/1.2.0/iphone/",
-    "ipad13": "store/screenshots/1.2.0/ipad13/",
-    "samsung": "store/screenshots/1.2.0/samsung/",
-    "tablet10": "store/screenshots/1.2.0/android-tablet10/",
-    "tablet7": "store/screenshots/1.2.0/android-tablet7/",
-    "changedScreensInspectedOnPhoneAndTablet": true
-  },
-  "notVerified": {
-    "liveProviderConsentAndAuthenticatedSync": "Requires a human provider pass on devices; automated SDK fakes and confirmation fixtures do not establish authenticated connectivity.",
-    "appleDeletion": "Blocked by missing Firebase Apple code-flow team/key configuration. The run forbids entering private keys. Apple-linked deletion also requires iPhone under the native-only Apple contract.",
-    "physicalControllerAndPointer": "No such hardware is connected; Android keyboard/controller-button injection and JS input fakes are separate evidence.",
-    "realStorePurchases": "Not exercised; Play offerings remain unconfigured. Store consoles were explicitly excluded.",
-    "publishedPrivacyAndSupport": "Prepared locally; site deployment and store submission were explicitly excluded."
-  },
-  "nativeInputProof": {
-    "keyboardEnterStarted": true,
-    "rightArrowMovementPixels": 59.79,
-    "gamepadAStartedAndBFinished": true,
-    "gamepadCodes": [
-      96,
-      97
-    ],
-    "resultWithinSeconds": 1.077,
-    "physicalControllerAttached": false,
-    "evidence": "build/native-input-1.2.0/",
-    "implementationUnchangedByFinalRoutingFix": true
-  },
-  "supplementalScreens": {
-    "iphone": {
-      "passed": 1,
-      "failed": 0,
-      "results": "build/maestro-1.2.0-iphone-extras-final"
-    },
-    "ipad": {
-      "passed": 2,
-      "failed": 0,
-      "results": [
-        "build/maestro-1.2.0-ipad-extras-final",
-        "build/maestro-1.2.0-ipad-rotation-settled"
-      ]
-    },
-    "tablet": {
-      "passed": 1,
-      "failed": 0,
-      "results": "build/maestro-1.2.0-tablet-extras-final"
-    },
-    "debugModeResetVerified": true
-  },
-  "supplementalUiImplementationUnchangedByFinalRoutingFix": true
+    "manifest": "store/screenshots/1.0.0/manifest.json",
+    "storeImagesLookedAt": 18,
+    "reviewImagesLookedAt": 2,
+    "missingDeviceClass": "Android tablet"
+  }
 }

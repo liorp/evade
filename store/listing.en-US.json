@@ -3,7 +3,7 @@
   "name": "Evade: Dodge the Shapes",
   "subtitle": "Quick Reflex Survival",
   "shortDescription": "Hold, drag and dodge shapes in fast 30-second arcade runs.",
-  "description": "Evade is a fast arcade dodging game for quick runs under a minute.\n\nHold your finger on the screen and drag to move. Dodge six shapes flying in from the edges: circles, diamonds, triangles, squares, hexagons and stars, each moving at its own speed. Lifting your finger ends the run.\n\nFeatures\n• Shapes arrive in the first second and speed up as you survive\n• Boosters: shields, bonus points and 3x score multipliers\n• Debuffs that enlarge your hitbox\n• Earn diamonds on every run to unlock colors, shapes, trails, glows and themes\n• Left- and right-handed layouts\n• Short intro tutorial, replayable any time\n• Optional Google sign-in keep progress across devices\n• Tablet layouts with all orientations\n• Keyboard and game controller controls\n• Works without an account\n\nEvade is free to play. Earn diamonds through gameplay to unlock cosmetics.",
+  "description": "Evade is a fast arcade dodging game for quick runs under a minute.\n\nHold your finger on the screen and drag to move. Dodge six shapes flying in from the edges: circles, diamonds, triangles, squares, hexagons and stars, each moving at its own speed. Lifting your finger ends the run.\n\nFeatures\n• Shapes arrive in the first second and speed up as you survive\n• Boosters: shields, bonus points and 3x score multipliers\n• Debuffs that enlarge your hitbox\n• Earn diamonds on every run to unlock colors, shapes, trails, glows and themes\n• Left- and right-handed layouts\n• Short intro tutorial, replayable any time\n• Optional Google sign-in to keep progress across devices\n• Tablet layouts with all orientations\n• Keyboard and game controller controls\n• Works without an account\n\nEvade is free to play. Earn diamonds through gameplay to unlock cosmetics.",
   "keywords": "arcade,avoid,casual,offline,diamonds,boosters,highscore,endless,geometry,reaction,minimal,fast,tap",
   "category": "Games",
   "secondaryCategory": "Arcade",
@@ -26,33 +26,30 @@
   "marketingUrl": "https://liorp.dev/evade/",
   "screenshots": {
     "iphone_6_9": [
-      "store/screenshots/1.2.0/iphone/01-menu.png",
-      "store/screenshots/1.2.0/iphone/08-shop.png",
-      "store/screenshots/1.2.0/iphone/12-tutorial-move.png",
-      "store/screenshots/1.2.0/iphone/03-results.png",
-      "store/screenshots/1.2.0/iphone/05-accounts.png"
+      "store/screenshots/1.0.0/iphone69/01-menu.png",
+      "store/screenshots/1.0.0/iphone69/02-shop.png",
+      "store/screenshots/1.0.0/iphone69/03-scores.png",
+      "store/screenshots/1.0.0/iphone69/04-instructions.png",
+      "store/screenshots/1.0.0/iphone69/05-about.png",
+      "store/screenshots/1.0.0/iphone69/06-tutorial.png"
     ],
     "ipad_13": [
-      "store/screenshots/1.2.0/ipad13/01-menu.png",
-      "store/screenshots/1.2.0/ipad13/08-shop.png",
-      "store/screenshots/1.2.0/ipad13/12-tutorial-move.png",
-      "store/screenshots/1.2.0/ipad13/03-results.png",
-      "store/screenshots/1.2.0/ipad13/05-accounts.png"
+      "store/screenshots/1.0.0/ipad13/01-menu.png",
+      "store/screenshots/1.0.0/ipad13/02-shop.png",
+      "store/screenshots/1.0.0/ipad13/03-scores.png",
+      "store/screenshots/1.0.0/ipad13/04-instructions.png",
+      "store/screenshots/1.0.0/ipad13/05-about.png",
+      "store/screenshots/1.0.0/ipad13/06-tutorial.png"
     ],
-    "android_tablet_7": [
-      "store/screenshots/1.2.0/android-tablet7/01-menu.png",
-      "store/screenshots/1.2.0/android-tablet7/08-shop.png",
-      "store/screenshots/1.2.0/android-tablet7/12-tutorial-move.png",
-      "store/screenshots/1.2.0/android-tablet7/03-results.png",
-      "store/screenshots/1.2.0/android-tablet7/05-accounts.png"
+    "android_phone": [
+      "store/screenshots/1.0.0/android-phone/01-menu.png",
+      "store/screenshots/1.0.0/android-phone/02-shop.png",
+      "store/screenshots/1.0.0/android-phone/03-scores.png",
+      "store/screenshots/1.0.0/android-phone/04-instructions.png",
+      "store/screenshots/1.0.0/android-phone/05-about.png",
+      "store/screenshots/1.0.0/android-phone/06-tutorial.png"
     ],
-    "android_tablet_10": [
-      "store/screenshots/1.2.0/android-tablet10/01-menu.png",
-      "store/screenshots/1.2.0/android-tablet10/08-shop.png",
-      "store/screenshots/1.2.0/android-tablet10/12-tutorial-move.png",
-      "store/screenshots/1.2.0/android-tablet10/03-results.png",
-      "store/screenshots/1.2.0/android-tablet10/05-accounts.png"
-    ]
+    "android_tablet": []
   },
   "version": "1.0.0",
   "consumables": [
