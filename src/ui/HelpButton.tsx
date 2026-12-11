@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
 import { GlassButton } from './GlassButton';
@@ -26,7 +26,7 @@ export function HelpButton({
       <Modal
         visible={visible}
         transparent
-        animationType="fade"
+        animationType={Platform.OS === 'android' ? 'slide' : 'fade'}
         onRequestClose={() => setVisible(false)}
       >
         <SafeAreaView style={styles.backdrop}>
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: '#000a',
-    justifyContent: 'center',
+    justifyContent: Platform.OS === 'android' ? 'flex-end' : 'center',
     alignItems: 'center',
     padding: 24,
   },

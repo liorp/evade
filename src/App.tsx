@@ -81,6 +81,7 @@ function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 
       initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
+        orientation: Platform.OS === 'ios' ? 'all' : 'default',
         contentStyle: { backgroundColor: COLORS.background },
       }}
     >
