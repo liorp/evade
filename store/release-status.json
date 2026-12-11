@@ -197,5 +197,75 @@
       "balanceSheetLiveBrowserTested": true
     },
     "note": "Historical platform/hosting evidence is not a claim of a new Android build or backend deployment in this update."
+  },
+  "androidRelease": {
+    "versionName": "1.1.1",
+    "versionCode": 5,
+    "package": "com.liorpolak.evade",
+    "status": "signed_artifacts_ready_phone_replacement_approval_pending",
+    "aab": {
+      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build5/evade-release.aab",
+      "sha256": "bc0957f881b2e348224813b7c851bc1f3d99ef26c8d2902c5640891a3660d509",
+      "signatureVerified": true
+    },
+    "apk": {
+      "path": "/Users/liorpollak/Web/apps/evade/build/android-1.1.1-build5/evade-release.apk",
+      "sha256": "4fc96ce0a8b9edb74d75788d8867c7937b24d18cd2525268390d9c0497c0ec44",
+      "signatureVerified": true,
+      "standaloneJavaScriptBundle": true,
+      "zipAlignment16KBVerified": true
+    },
+    "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
+    "androidDebugSigner": false,
+    "firebaseConfigured": true,
+    "firebaseProject": "lior-apps",
+    "production_ad_units_configured": false,
+    "releaseTestAdsEnabled": false,
+    "signingFiles": {
+      "keystore": ".local/android-upload.jks",
+      "credentials": ".local/android-upload.json",
+      "existingKeyReused": true,
+      "gitignored": true,
+      "mode": "0600"
+    },
+    "verification": {
+      "lintAndTypecheck": "passed",
+      "appTests": {
+        "passed": 69,
+        "failed": 0
+      },
+      "backendTests": {
+        "passed": 21,
+        "failed": 0
+      },
+      "pagesTests": {
+        "passed": 1,
+        "failed": 0
+      },
+      "gradleReleaseBuild": "passed",
+      "aabStrictJarSignature": "passed",
+      "apkV2Signature": "passed",
+      "automaticScreenReportingDisabledInPackagedManifest": true
+    },
+    "physical": {
+      "serial": "R9ZL50GXW9W",
+      "model": "SM-A075F",
+      "androidVersion": "16",
+      "nativeScreenshotSize": "720x1600",
+      "lockAcquired": true,
+      "installedRelease": false,
+      "mainFlowCompleted": false,
+      "screenshots": [],
+      "crashLogReviewed": false,
+      "blocker": "Installed Evade 1.0.0 (1) uses AndroidDebug certificate fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c. Upload certificate differs. Replacing it requires uninstalling and deleting local progress. Owner approval requested. Existing APK saved; run-as backup denied because package is not debuggable.",
+      "lockReleased": true
+    },
+    "evidenceDirectory": "build/android-1.1.1-build5",
+    "accountActions": [
+      "AdMob owner: register Android Evade app, create Android interstitial/rewarded ad units, publish Android UMP message, then supply EXPO_PUBLIC_ADMOB_ANDROID_APP_ID, EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID and EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID.",
+      "Google Play owner: configure Evade billing products and Google purchase-verification credentials to enable live purchases."
+    ],
+    "uploaded": false,
+    "pushed": false
   }
 }

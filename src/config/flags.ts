@@ -1,4 +1,4 @@
-import { Platform, Settings } from 'react-native';
+import { NativeModules, Platform, Settings } from 'react-native';
 import { isExpoGo, isWeb } from '../utils/environment';
 
 // Defaults from app-machine/firebase/remoteconfig.template.json, including app_evade conditions.
@@ -66,18 +66,21 @@ export function sanitizeFlags(values: Partial<Record<FlagKey, unknown>>): Flags 
 }
 let remote: Partial<Record<FlagKey, unknown>> = {};
 let overrides: Partial<Record<FlagKey, unknown>> = {};
-// Programmatic override for unit tests/dev tools. iOS also accepts -rc.<key> <value>.
+// Launch overrides: iOS UserDefaults, Android intent extras (force-stop before relaunch).
+const androidLaunch = Platform.OS === 'android' ? (NativeModules?.EvadeLaunchFlags ?? {}) : {};
 export function setFlagOverrides(values: Partial<Record<FlagKey, unknown>>): void {
   overrides = values;
 }
 export function isUITest(): boolean {
-  return Platform.OS === 'ios' && Boolean(Settings.get('uitest'));
+  return Platform.OS === 'ios'
+    ? Boolean(Settings.get('uitest'))
+    : androidLaunch.uitest === true || androidLaunch.uitest === 'true';
 }
 export function getRemoteFlags(): Flags {
   const launch: Partial<Record<FlagKey, unknown>> = {};
-  if (Platform.OS === 'ios')
+  if (Platform.OS === 'ios' || Platform.OS === 'android')
     for (const key of Object.keys(FLAG_DEFAULTS) as FlagKey[]) {
-      const value = Settings.get(`rc.${key}`);
+      const value = Platform.OS === 'ios' ? Settings.get(`rc.${key}`) : androidLaunch[`rc.${key}`];
       if (value !== undefined && value !== null) launch[key] = value;
     }
   return sanitizeFlags({ ...remote, ...overrides, ...launch });

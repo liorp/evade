@@ -54,6 +54,9 @@ async function getNativeAnalytics(): Promise<FirebaseAnalyticsNative | null> {
   }
 
   try {
+    const { getApps } =
+      require('@react-native-firebase/app') as typeof import('@react-native-firebase/app');
+    if (!getApps().length) return null;
     nativeAnalytics = require('@react-native-firebase/analytics').default;
     return nativeAnalytics;
   } catch (error) {

@@ -8,10 +8,10 @@ function load(file, imports = {}, extra = {}) {
   vm.runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports, require: (name) => imports[name], console, __DEV__: true, ...extra });
   return exports;
 }
-function setup({ settings = {}, apps = [{}] } = {}) {
+function setup({ settings = {}, apps = [{}], platform = 'ios', androidExtras = {} } = {}) {
   const calls = []; let observer; let values = {};
   const flags = load('src/config/flags.ts', {
-    'react-native': { Platform: { OS: 'ios' }, Settings: { get: (key) => settings[key] } },
+    'react-native': { Platform: { OS: platform }, Settings: { get: (key) => settings[key] }, NativeModules: { EvadeLaunchFlags: androidExtras } },
     '../utils/environment': { isWeb: false, isExpoGo: false },
     '@react-native-firebase/app': { getApps: () => apps },
     '@react-native-firebase/remote-config': {
@@ -76,4 +76,17 @@ test('shared analytics uses exact portfolio names and parameter shapes', async (
   assert.equal(JSON.stringify(events), JSON.stringify([
     ['track', 'task_complete', { task: 'run' }], ['track', 'paywall_view', { source: 'settings', variant: 'b' }], ['track', 'rewarded_unlock', { feature: 'continue' }], ['track', 'share', { method: 'share_sheet', content_type: 'score' }], ['track', 'rating_prompt', {}],
   ]));
+});
+
+test('Android intent flags override remote and programmatic values with the same validation', () => {
+  const { flags } = setup({ platform: 'android', androidExtras: { 'rc.paywall_variant': 'b', 'rc.ads_interstitial_daily_cap': '99' } });
+  flags.setFlagOverrides({ paywall_variant: 'a' });
+  assert.equal(flags.getRemoteFlags().paywall_variant, 'b');
+  assert.equal(flags.getRemoteFlags().ads_interstitial_daily_cap, 8);
+});
+test('Android uitest launch extra skips Firebase network operations', async () => {
+  const { flags, calls } = setup({ platform: 'android', androidExtras: { uitest: true } });
+  assert.equal(flags.isUITest(), true);
+  await flags.initializeFlags();
+  assert.deepEqual(calls, []);
 });

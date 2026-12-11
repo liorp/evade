@@ -19,3 +19,19 @@ test('fan-out isolates init, synchronous and asynchronous provider failures and 
   await Promise.all([fanout('track', 'first', {}), fanout('track', 'second', {})]);
   assert.deepEqual(calls, ['init', 'first', 'second']);
 });
+
+test('native analytics stays idle when Firebase configuration is absent', async () => {
+  const exports = {}; const loaded = [];
+  vm.runInNewContext(ts.transpileModule(readFileSync('src/analytics/firebase.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText, { exports, console, require: (name) => {
+    loaded.push(name);
+    if (name === '../utils/environment') return { isWeb: false, isExpoGo: false };
+    if (name === './config') return { analyticsConfig: { enabled: true } };
+    if (name === '@react-native-firebase/app') return { getApps: () => [] };
+    throw new Error(`Unexpected native SDK import: ${name}`);
+  } });
+  await exports.firebaseProvider.init();
+  await exports.firebaseProvider.track('task_complete', { task: 'run' });
+  assert.equal(loaded.includes('@react-native-firebase/analytics'), false);
+});
