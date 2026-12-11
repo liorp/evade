@@ -8,6 +8,7 @@ import {
   type ViewProps,
 } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
+import { isExpoGo } from '../utils/environment';
 import type { GameEngine } from './GameEngine';
 import { inputDirection } from './input';
 
@@ -20,7 +21,7 @@ type Input = {
   quit?: boolean;
 };
 const Surface =
-  Platform.OS === 'web'
+  Platform.OS === 'web' || isExpoGo
     ? null
     : requireNativeComponent<ViewProps & { onInput: (event: NativeSyntheticEvent<Input>) => void }>(
         'EvadeInput',

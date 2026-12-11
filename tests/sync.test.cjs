@@ -7,7 +7,11 @@ function load(file, imports = {}) {
   const exports = {};
   vm.runInNewContext(
     ts.transpileModule(readFileSync(file, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        jsx: ts.JsxEmit.ReactJSX,
+      },
     }).outputText,
     { exports, require: (name) => imports[name] },
   );
@@ -159,4 +163,20 @@ test('keyboard and controller directions preserve diagonal speed and opposing ke
   assert.equal(inputDirection(new Set(), { x: -0.5, y: 0 }).x, -0.5);
   assert.deepEqual(plain(inputDirection(new Set(), { x: 0.08, y: -0.1 })), { x: 0, y: 0 });
   assert.equal(inputDirection(new Set(['\uF703']), { x: 0, y: 0 }).x, 1);
+});
+
+test('Expo Go keeps touch gameplay without looking up the custom native input view', () => {
+  const module = load('src/game/HardwareInput.tsx', {
+    react: {},
+    'react/jsx-runtime': {},
+    'react-native': {
+      Platform: { OS: 'ios' },
+      requireNativeComponent() {
+        throw new Error('Unavailable in Expo Go');
+      },
+    },
+    '../utils/environment': { isExpoGo: true },
+    './input': {},
+  });
+  assert.equal(typeof module.HardwareInput, 'function');
 });
