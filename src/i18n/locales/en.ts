@@ -49,6 +49,11 @@ export default {
     removeAds: 'Remove Ads',
     adsRemoved: 'Ads Removed',
     restorePurchases: 'Restore Purchases',
+    replayTutorial: 'Replay Tutorial',
+    debug: 'Debug',
+    version: 'EVADE v{{version}}',
+    debugUnlockedTitle: 'Debug Mode Unlocked',
+    debugUnlockedMessage: 'The Debug menu is now available in Settings.',
     resetAll: 'Reset All',
     resetConfirmTitle: 'Reset All Data',
     resetConfirmMessage:
@@ -119,5 +124,56 @@ export default {
     noAdsLeft: 'Come back tomorrow for more!',
     buyShards: 'Buy Diamonds',
     adFailed: 'Ad not available. Please try again later.',
+  },
+
+  // Intro Tutorial Screen
+  tutorial: {
+    skip: 'Skip',
+    next: 'Next',
+    done: 'Start',
+    stepCounter: '{{current}} / {{total}}',
+    steps: {
+      moveTitle: 'HOLD & DRAG',
+      moveBody:
+        'Touch and drag anywhere to move. Keep your finger on the screen — lifting it ends the run.',
+      dodgeTitle: 'DODGE THE SHAPES',
+      dodgeBody:
+        'Shapes fly in and leave off the screen edges. Circle is slow, diamond is medium, triangle is fast.',
+      itemsTitle: 'BOOSTERS VS DEBUFFS',
+      itemsBody:
+        'Collect green boosters for bonus points, shields, and 3x score. Avoid red debuffs — they enlarge you.',
+      collectLabel: 'COLLECT',
+      avoidLabel: 'AVOID',
+      diamondsTitle: 'EARN DIAMONDS 💎',
+      diamondsBody:
+        'Earn diamonds 💎 on every run and spend them in the Shop on colors, shapes, trails, and themes.',
+    },
+  },
+
+  // Debug Screen
+  debug: {
+    title: 'Debug',
+    flagsSection: 'Feature Flags',
+    actionsSection: 'Actions',
+    analyticsSection: 'Analytics Log',
+    resetFlags: 'Reset Flags',
+    resetTutorial: 'Reset Tutorial',
+    resetTutorialDone: 'Tutorial reset. It will show on next launch.',
+    addDiamonds: '+1000 Diamonds 💎',
+    addDiamondsDone: 'Added 1000 diamonds 💎. Balance: {{balance}}',
+    refresh: 'Refresh',
+    noEvents: 'No analytics events recorded yet.',
+    analyticsUnavailable: 'Analytics debug log is not available in this build.',
+    decrease: 'Decrease {{label}}',
+    increase: 'Increase {{label}}',
+    flags: {
+      debugMode: 'Debug Mode',
+      godMode: 'God Mode',
+      showHitboxes: 'Show Hitboxes',
+      analyticsConsole: 'Analytics Console',
+      adsEnabled: 'Ads Enabled',
+      enemySpeedMultiplier: 'Enemy Speed',
+      startAtSeconds: 'Start At (sec)',
+    },
   },
 };

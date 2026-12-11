@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { audioManager } from '../audio/audioManager';
 import { COLORS } from '../const/colors';
 import { useHighscoreStore } from '../state/highscoreStore';
-import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, ShardBalance, SynthwaveBackground } from '../ui';
 
 type RootStackParamList = {
@@ -25,18 +24,12 @@ interface MainMenuProps {
 
 export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
   const { t } = useTranslation();
-  const { hasSeenTutorial, setHasSeenTutorial } = useSettingsStore();
   const bestScore = useHighscoreStore((state) => state.getBestScore());
 
   const handlePlay = useCallback(() => {
     void audioManager.playMusic();
-    if (!hasSeenTutorial) {
-      setHasSeenTutorial(true);
-      navigation.navigate('Instructions', { fromFirstPlay: true });
-    } else {
-      navigation.navigate('Play');
-    }
-  }, [hasSeenTutorial, setHasSeenTutorial, navigation]);
+    navigation.navigate('Play');
+  }, [navigation]);
 
   return (
     <View style={styles.container}>

@@ -1,5 +1,7 @@
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Constants from 'expo-constants';
 import type React from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,15 +9,19 @@ import { SOUNDTRACKS } from '../audio/soundtracks';
 import { COLORS } from '../const/colors';
 import { iapManager } from '../iap/iapManager';
 import { gameServicesAvailable, signInToGames } from '../services/gameServices';
+import { useFeatureFlags } from '../state/featureFlagStore';
 import { useHighscoreStore } from '../state/highscoreStore';
 import { usePurchaseStore } from '../state/purchaseStore';
 import { useSettingsStore } from '../state/settingsStore';
 import { ChromeText, GlassButton, NeonToggle, SynthwaveBackground } from '../ui';
+import { advanceDebugUnlockTaps, canAccessDebug } from './onboardingDebug';
 
 type RootStackParamList = {
   MainMenu: undefined;
   Play: undefined;
   Settings: undefined;
+  Tutorial: { replay?: boolean } | undefined;
+  Debug: undefined;
 };
 
 interface SettingsProps {
@@ -39,6 +45,20 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   } = useSettingsStore();
   const { adsRemoved } = usePurchaseStore();
   const { clearScores } = useHighscoreStore();
+  const debugMode = useFeatureFlags((state) => state.debugMode);
+  const setFlag = useFeatureFlags((state) => state.setFlag);
+  const [versionTaps, setVersionTaps] = useState(0);
+  const showDebugRow = canAccessDebug(__DEV__, debugMode);
+  const appVersion = Constants.expoConfig?.version ?? '1.0.0';
+
+  const handleVersionPress = () => {
+    const { count, unlocked } = advanceDebugUnlockTaps(versionTaps, debugMode);
+    setVersionTaps(count);
+    if (unlocked) {
+      setFlag('debugMode', true);
+      Alert.alert(t('settings.debugUnlockedTitle'), t('settings.debugUnlockedMessage'));
+    }
+  };
 
   const handlePurchaseRemoveAds = async () => {
     const success = await iapManager.purchaseRemoveAds();
@@ -257,6 +277,36 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
           <View style={styles.purchaseButtonContainer}>
             <GlassButton title={t('settings.resetAll')} onPress={handleResetAll} variant="danger" />
           </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.replayTutorial')}
+            onPress={() => navigation.navigate('Tutorial', { replay: true })}
+            style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
+          >
+            <Text style={styles.settingLabel}>{t('settings.replayTutorial')}</Text>
+            <Text style={styles.chevron}>→</Text>
+          </Pressable>
+
+          {showDebugRow && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.debug')}
+              onPress={() => navigation.navigate('Debug')}
+              style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
+            >
+              <Text style={[styles.settingLabel, styles.debugLabel]}>{t('settings.debug')}</Text>
+              <Text style={styles.chevron}>→</Text>
+            </Pressable>
+          )}
+
+          <Pressable
+            onPress={handleVersionPress}
+            style={styles.versionFooter}
+            accessibilityRole="text"
+          >
+            <Text style={styles.versionText}>{t('settings.version', { version: appVersion })}</Text>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -366,5 +416,37 @@ const styles = StyleSheet.create({
   },
   purchaseButtonContainer: {
     marginTop: 16,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 48,
+    paddingVertical: 12,
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.gridLines,
+  },
+  actionRowPressed: {
+    opacity: 0.6,
+  },
+  chevron: {
+    fontSize: 18,
+    color: COLORS.textMuted,
+  },
+  debugLabel: {
+    color: COLORS.chromeGold,
+  },
+  versionFooter: {
+    minHeight: 44,
+    marginTop: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  versionText: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+    letterSpacing: 1,
   },
 });

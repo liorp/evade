@@ -1,0 +1,92 @@
+export interface NumericFlagSpec {
+  min: number;
+  max: number;
+  step: number;
+}
+
+export const NUMERIC_FLAG_SPECS = {
+  enemySpeedMultiplier: { min: 0.5, max: 3, step: 0.25 },
+  startAtSeconds: { min: 0, max: 120, step: 10 },
+} as const satisfies Record<'enemySpeedMultiplier' | 'startAtSeconds', NumericFlagSpec>;
+
+export const DEBUG_UNLOCK_TAPS = 7;
+
+export function stepNumericFlag(current: number, direction: -1 | 1, spec: NumericFlagSpec): number {
+  const base = Number.isFinite(current) ? current : spec.min;
+  const next = base + direction * spec.step;
+  const clamped = Math.min(spec.max, Math.max(spec.min, next));
+  // Round to 4 decimal places to avoid floating-point noise (e.g. 0.7500000000000001).
+  return Math.round(clamped * 10000) / 10000;
+}
+
+export function canAccessDebug(isDev: boolean, debugMode: boolean): boolean {
+  return isDev || debugMode;
+}
+
+export function advanceDebugUnlockTaps(
+  currentCount: number,
+  alreadyUnlocked: boolean,
+): { count: number; unlocked: boolean } {
+  if (alreadyUnlocked) {
+    return { count: 0, unlocked: false };
+  }
+  const next = currentCount + 1;
+  if (next >= DEBUG_UNLOCK_TAPS) {
+    return { count: 0, unlocked: true };
+  }
+  return { count: next, unlocked: false };
+}
+
+export function getNextTutorialStep(
+  currentStep: number,
+  totalSteps: number,
+): { nextStep: number; done: boolean } {
+  if (totalSteps <= 0 || currentStep >= totalSteps - 1) {
+    return { nextStep: Math.max(0, totalSteps - 1), done: true };
+  }
+  return { nextStep: Math.max(0, currentStep + 1), done: false };
+}
+
+export interface DebugAnalyticsEntry {
+  name: string;
+  params?: Record<string, unknown>;
+  timestamp?: number | string;
+}
+
+export function readDebugEventLog(
+  analyticsModule: Record<string, unknown>,
+  limit = 50,
+): DebugAnalyticsEntry[] | null {
+  const getter = analyticsModule.getDebugEventLog;
+  if (typeof getter !== 'function') {
+    return null;
+  }
+  const raw = getter();
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.slice(-limit).map((item: unknown): DebugAnalyticsEntry => {
+    if (typeof item === 'string') {
+      return { name: item };
+    }
+    if (item && typeof item === 'object') {
+      const record = item as Record<string, unknown>;
+      const name =
+        typeof record.name === 'string'
+          ? record.name
+          : typeof record.event === 'string'
+            ? record.event
+            : JSON.stringify(record);
+      const params =
+        record.params && typeof record.params === 'object'
+          ? (record.params as Record<string, unknown>)
+          : undefined;
+      const timestamp =
+        typeof record.timestamp === 'number' || typeof record.timestamp === 'string'
+          ? record.timestamp
+          : undefined;
+      return { name, params, timestamp };
+    }
+    return { name: String(item) };
+  });
+}
