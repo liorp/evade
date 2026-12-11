@@ -29,3 +29,13 @@ No App Store/Google Play upload, review submission or release succeeded. App Sto
 Evade retains 19 dependency audit findings (9 high, 10 moderate); do not treat it as a clean security audit.
 
 Final runtime `50b06e9`: the shared balance sheet opens from MainMenu and Shop on both physical phones. All three soundtrack choices and persisted selection/mute passed; Android system playback confirmed one actual player, zero when muted. Final iPhone UI test20.757s, zero failures. Three shard pack sizes and Watch ad choice are visible and disabled without real provider/store setup. No simulated transaction/ad was credited. Final signed packages and source hashes are under ignored `build/balance-native-2026-12-04/`, with current paths/hashes in the release ledger. App44 tests, backend21 tests, required lint/typecheck and live narrow-screen Pages sheet checks passed. Old packages are superseded by the balance-sheet candidates.
+
+## Local iOS build 3 — 2026-12-11
+
+Supersedes the build 2 artifact above. Production iOS JS export, signed Release archive and App Store export (`destination=export`) succeeded from the current work branch, including fix `76ba5d7` and the coordinator’s original synthesized sounds. Exported IPA version/build is **1.1.0 (3)**; strict deep signature and distribution profile verified for team `KQU2J94F2F`. Both replacement sounds match the source bytes in the IPA.
+
+IPA: `/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/export/evade.ipa`
+
+SHA-256: `cc6bed8d19690945baaafe900c1872243b9028e09850b6ab882c7c0fe107dea3`
+
+Evidence and build logs: `build/ios-submission-2026-12-11-build3/`. Lint/typecheck and all 51 app tests passed. Initial sandbox Xcode/security-service attempts failed; both succeeded with required local access. No upload, App Store Connect changes, push or Android work performed. Build 2’s earlier upload is user-reported; build 3 remains local.

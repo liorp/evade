@@ -31,26 +31,37 @@
     ],
     "artifactDirectory": "/private/tmp/app-revival-proof"
   },
-  "runtimeSource": "76ba5d7e711a191d245b854603125baf4ba746ba",
+  "runtimeSource": "ff6b2a406e1f7076f65c1ff51f54effef13337c8",
   "iosArtifact": {
-    "path": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11/export/evade.ipa",
-    "bytes": 21117693,
-    "sha256": "3f501965a95fd8ca89438662120f5acce1a12627de8b24daa096cf77cc24d8a7",
+    "path": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/export/evade.ipa",
+    "bytes": 21112903,
+    "sha256": "cc6bed8d19690945baaafe900c1872243b9028e09850b6ab882c7c0fe107dea3",
     "signatureVerified": true,
     "signer": "Apple Distribution: Lior Pollak (KQU2J94F2F)",
     "teamId": "KQU2J94F2F",
     "bundleId": "com.liorpolak.evade",
     "version": "1.1.0",
-    "buildNumber": "2",
-    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11/Evade.xcarchive",
+    "buildNumber": "3",
+    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3/Evade.xcarchive",
     "exportDestination": "export",
     "appStoreDistributionProfileVerified": true,
     "profileExpiresAt": "2027-12-04T10:23:00Z",
-    "uploaded": false
+    "uploaded": false,
+    "originalAudioVerified": {
+      "explosion.mp3": {
+        "sha256": "95de9614910fe11ce7d9ca367383e844afccc8af51be46ca6a489c6dd0b3b606",
+        "ipaPath": "assets/assets/audio/explosion.mp3"
+      },
+      "gameover.mp3": {
+        "sha256": "9636f72e8f7dc6d27cda0b6b82ce312342c841c693b6020e62a12b2848ec3991",
+        "ipaPath": "assets/assets/audio/gameover.mp3"
+      }
+    },
+    "sourceManifestSha256": "975398d709d0ebde95b548d0eeee2aeafe0420a8ae0ba57fe7abc75b6c4b187c"
   },
   "physicalEvidence": "build/evidence/physical/proof.json",
   "releaseBlockers": [
-    "Owned App Store Connect app record for com.liorpolak.evade not reverified; historical upload was rejected for missing record. No store changes authorized.",
+    "User reports App Store Connect already holds 1.1.0 (2), uploaded 2026-12-11 at 12:52 Asia/Jerusalem before purchase fix 76ba5d7. Build 3 was exported locally only; no App Store Connect access or upload performed in this rebuild.",
     "Privacy/support URLs supplied but not live; mailbox supplied, delivery not tested.",
     "Final candidate needs TestFlight physical smoke test and fresh iPhone/iPad screenshots; earlier proof belongs to 50b06e9.",
     "App Privacy, age rating, export compliance and review/contact metadata require owner completion in App Store Connect.",
@@ -97,7 +108,7 @@
     "purchaseProviderConfigured": false,
     "unavailablePurchaseButtonsHidden": true,
     "releaseUsesDevelopmentTestAds": false,
-    "note": "No .env or .env.local is present. Release ads have no fallback unit IDs. Remove Ads requires store metadata before its button is shown; consumable buttons require provider readiness and priced store products. Restore remains available for existing entitlements."
+    "note": "No .env or .env.local is present. Release ads have no fallback unit IDs. Remove Ads requires store metadata before its button is shown; consumable buttons require provider readiness and priced store products. Restore remains available for existing entitlements. AdMob account deactivated per coordinator; no production ad unit variables supplied for build 3."
   },
   "runtimeBranch": "feat/diamonds-tutorial-analytics",
   "verification": {
@@ -115,12 +126,15 @@
     "iosArchive": "passed",
     "iosExport": "passed",
     "codesignDeepStrict": "passed",
-    "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11",
+    "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11-build3",
     "listingLimits": {
       "name": 20,
       "subtitle": 21,
-      "keywords": 63
+      "keywords": 98
     },
-    "screenshots": "New files preserved from concurrent commit 6eafae5; exact exported-candidate provenance unverified."
-  }
+    "screenshots": "New files preserved from concurrent commit 6eafae5; exact exported-candidate provenance unverified.",
+    "originalAudioInExportedIpa": "Both replacements match source bytes exactly.",
+    "sourceManifest": "source-manifest.json records build-time SHA-256 hashes; runtime inputs rechecked unchanged before recording."
+  },
+  "runtimeSourceNote": "Base commit plus iOS build 3 configuration and original replacement sounds committed alongside this record. Includes unavailable-purchase fix 76ba5d7. Coordinator listing/ASC metadata preserved in the same commit."
 }
