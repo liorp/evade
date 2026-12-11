@@ -1,8 +1,26 @@
-const { withDangerousMod, withMainApplication, withXcodeProject } = require('expo/config-plugins');
+const {
+  withDangerousMod,
+  withMainApplication,
+  withAppDelegate,
+  withXcodeProject,
+} = require('expo/config-plugins');
 const fs = require('node:fs');
 const path = require('node:path');
 module.exports = (config) => {
+  config = withAppDelegate(config, (next) => {
+    if (!next.modResults.contents.includes('RCTSetDispatchW3CPointerEvents(true)'))
+      next.modResults.contents = next.modResults.contents.replace(
+        '    let delegate = ReactNativeDelegate()',
+        '    RCTSetDispatchW3CPointerEvents(true)\n    let delegate = ReactNativeDelegate()',
+      );
+    return next;
+  });
   config = withMainApplication(config, (next) => {
+    if (!next.modResults.contents.includes('ReactFeatureFlags.dispatchPointerEvents = true'))
+      next.modResults.contents = next.modResults.contents.replace(
+        'super.onCreate()',
+        'super.onCreate()\n    com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true',
+      );
     const marker = 'PackageList(this).packages.apply {';
     if (!next.modResults.contents.includes('add(EvadeInputPackage())'))
       next.modResults.contents = next.modResults.contents.replace(

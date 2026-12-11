@@ -180,3 +180,18 @@ test('Expo Go keeps touch gameplay without looking up the custom native input vi
   });
   assert.equal(typeof module.HardwareInput, 'function');
 });
+
+test('pointer hover bootstrap enables native flags and leaves web input alone', () => {
+  for (const platform of ['ios', 'android', 'web']) {
+    const flags = {
+      shouldEmitW3CPointerEvents: () => false,
+      shouldPressibilityUseW3CPointerEventsForHover: () => false,
+    };
+    load('src/config/pointerEvents.ts', {
+      'react-native': { Platform: { OS: platform } },
+      'react-native/Libraries/ReactNative/ReactNativeFeatureFlags': { default: flags },
+    });
+    assert.equal(flags.shouldEmitW3CPointerEvents(), platform !== 'web');
+    assert.equal(flags.shouldPressibilityUseW3CPointerEventsForHover(), platform !== 'web');
+  }
+});

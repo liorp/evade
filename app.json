@@ -33,7 +33,8 @@
           "UIInterfaceOrientationLandscapeLeft",
           "UIInterfaceOrientationLandscapeRight"
         ],
-        "UIRequiresFullScreen": false
+        "UIRequiresFullScreen": false,
+        "UIApplicationSupportsIndirectInputEvents": true
       },
       "privacyManifests": {
         "NSPrivacyCollectedDataTypes": [
