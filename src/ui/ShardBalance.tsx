@@ -138,7 +138,9 @@ export function ShardBalance() {
                   />
                 );
               })}
-              {!checkoutEnabled && <Text style={styles.notice}>Diamond purchases unavailable.</Text>}
+              {!checkoutEnabled && (
+                <Text style={styles.notice}>Diamond purchases unavailable.</Text>
+              )}
               <GlassButton
                 title="Watch ad · +10"
                 onPress={watchAd}
