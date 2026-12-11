@@ -13,6 +13,7 @@ import type { GameEngine } from './GameEngine';
 import { inputDirection } from './input';
 
 type Input = {
+  reset?: boolean;
   key?: string;
   down?: boolean;
   x?: number;
@@ -73,6 +74,11 @@ export function HardwareInput({
       style={StyleSheet.absoluteFill}
       onInput={({ nativeEvent: input }) => {
         if (!enabled) return;
+        if (input.reset) {
+          keys.current.clear();
+          axis.current = { x: 0, y: 0 };
+          return;
+        }
         if (input.key) {
           updateKeys(keys.current, input, start, finish);
         } else {

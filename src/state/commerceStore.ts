@@ -335,7 +335,7 @@ function cosmeticActions(
         records: [
           ...state.records,
           transaction(`tx:${uniqueId()}`, -item.price, 'spend'),
-          record(`owned:${category}:${id}`, true),
+          record(`owned:${category}:${id}`, true, nextTimestamp(state.records)),
           record(`equipped:${category}`, id, nextTimestamp(state.records)),
         ],
         owned: { ...state.owned, [category]: [...state.owned[category], id] },

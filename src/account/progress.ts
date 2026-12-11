@@ -32,7 +32,7 @@ export async function startProgressTracking() {
           .map((r) => ({ ...r, deleted: true, updated_at: timestamp() }));
         useCommerceStore.getState().mergeRecords(tombstones);
       }
-      for (const entry of state.scores) put(`score:${entry.date}:${entry.score}`, entry);
+      captureProgress();
     }),
   ];
   return () => {
@@ -99,9 +99,9 @@ function readScore(payload: string) {
 }
 function applySettings(records: SyncRecord[]) {
   for (const key of keys) {
-    const entry = records.find((r) => r.id === `setting:${key}` && !r.deleted);
+    const entry = records.find((r) => r.id === `setting:${key}`);
     if (!entry) continue;
-    const value: unknown = JSON.parse(entry.payload);
+    const value = settingValue(entry, key);
     if (key === 'handedness' && (value === 'left' || value === 'right'))
       useSettingsStore.setState({ handedness: value });
     else if (key === 'soundtrack') {
@@ -110,4 +110,8 @@ function applySettings(records: SyncRecord[]) {
     } else if (typeof value === 'boolean' && key !== 'handedness')
       useSettingsStore.setState({ [key]: value });
   }
+}
+
+function settingValue(entry: SyncRecord, key: (typeof keys)[number]): unknown {
+  return entry.deleted ? useSettingsStore.getInitialState()[key] : JSON.parse(entry.payload);
 }

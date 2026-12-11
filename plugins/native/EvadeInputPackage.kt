@@ -1,5 +1,6 @@
 package com.liorpolak.evade
 
+import android.hardware.input.InputManager
 import android.view.KeyEvent
 import android.view.MotionEvent
 import com.facebook.react.ReactPackage
@@ -12,9 +13,22 @@ import com.facebook.react.uimanager.ViewManager
 import com.facebook.react.views.view.ReactViewGroup
 import com.facebook.react.uimanager.events.RCTEventEmitter
 
-class EvadeInputView(private val context: ThemedReactContext) : ReactViewGroup(context) {
+class EvadeInputView(private val context: ThemedReactContext) : ReactViewGroup(context), InputManager.InputDeviceListener {
   init { isFocusable = true; isFocusableInTouchMode = true }
-  override fun onAttachedToWindow() { super.onAttachedToWindow(); requestFocus() }
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow(); requestFocus()
+    context.getSystemService(InputManager::class.java)?.registerInputDeviceListener(this, null)
+  }
+  override fun onDetachedFromWindow() {
+    context.getSystemService(InputManager::class.java)?.unregisterInputDeviceListener(this)
+    super.onDetachedFromWindow()
+  }
+  override fun onInputDeviceAdded(deviceId: Int) {}
+  override fun onInputDeviceChanged(deviceId: Int) {}
+  override fun onInputDeviceRemoved(deviceId: Int) {
+    val data = Arguments.createMap().apply { putBoolean("reset", true) }
+    context.getJSModule(RCTEventEmitter::class.java).receiveEvent(id, "topInput", data)
+  }
   private fun key(event: KeyEvent, down: Boolean): Boolean {
     val name = when (event.keyCode) {
       KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> "ArrowLeft"

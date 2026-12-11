@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
-function load(file, imports = {}) {
+function load(file, imports = {}, globals = {}) {
   const exports = {};
   vm.runInNewContext(
     ts.transpileModule(readFileSync(file, 'utf8'), {
@@ -13,7 +13,7 @@ function load(file, imports = {}) {
         jsx: ts.JsxEmit.ReactJSX,
       },
     }).outputText,
-    { exports, require: (name) => imports[name] },
+    { exports, require: (name) => imports[name], ...globals },
   );
   return exports;
 }
@@ -194,4 +194,59 @@ test('pointer hover bootstrap enables native flags and leaves web input alone', 
     assert.equal(flags.shouldEmitW3CPointerEvents(), platform !== 'web');
     assert.equal(flags.shouldPressibilityUseW3CPointerEventsForHover(), platform !== 'web');
   }
+});
+
+test('disconnecting hardware clears held keys so movement stops', () => {
+  const effects = [];
+  let tick;
+  const x = { value: 100 },
+    y = { value: 100 };
+  const module = load(
+    'src/game/HardwareInput.tsx',
+    {
+      react: { useRef: (current) => ({ current }), useEffect: (fn) => effects.push(fn) },
+      'react/jsx-runtime': { jsx: (type, props) => ({ type, props }) },
+      'react-native': {
+        Platform: { OS: 'android' },
+        requireNativeComponent: () => 'Surface',
+        StyleSheet: { absoluteFill: {} },
+        AppState: { addEventListener: () => ({ remove() {} }) },
+      },
+      '../utils/environment': { isExpoGo: false },
+      './input': load('src/game/input.ts'),
+    },
+    {
+      setInterval: (fn) => {
+        tick = fn;
+        return 1;
+      },
+      clearInterval() {},
+    },
+  );
+  const view = module.HardwareInput({
+    engine: {
+      current: {
+        getState: () => ({
+          isPaused: false,
+          isGameOver: false,
+          screenWidth: 360,
+          screenHeight: 640,
+        }),
+        setPlayerPosition() {},
+      },
+    },
+    x,
+    y,
+    enabled: true,
+    start() {},
+    finish() {},
+  });
+  const cleanup = effects[0]();
+  view.props.onInput({ nativeEvent: { key: 'ArrowRight', down: true } });
+  tick();
+  assert.equal(x.value, 105);
+  view.props.onInput({ nativeEvent: { reset: true } });
+  tick();
+  assert.equal(x.value, 105);
+  cleanup();
 });

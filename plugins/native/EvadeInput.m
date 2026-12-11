@@ -13,12 +13,14 @@
   if (self.window) {
     [self becomeFirstResponder];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(connect:) name:GCControllerDidConnectNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(disconnect:) name:GCControllerDidDisconnectNotification object:nil];
     for (GCController *controller in GCController.controllers) [self attach:controller];
   } else {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     for (GCController *controller in GCController.controllers) controller.extendedGamepad.valueChangedHandler = nil;
   }
 }
+- (void)disconnect:(NSNotification *)notification { if (self.onInput) self.onInput(@{@"reset": @YES}); }
 - (void)connect:(NSNotification *)notification { [self attach:notification.object]; }
 - (void)attach:(GCController *)controller {
   __weak EvadeInputView *weakSelf = self;

@@ -10,6 +10,12 @@ app=next((output/'Payload').glob('*.app'))
 info=plistlib.loads((app/'Info.plist').read_bytes())
 app_config=json.loads(Path('app.json').read_text())['expo']
 assert (info['CFBundleShortVersionString'],info['CFBundleVersion'])==(app_config['version'],app_config['ios']['buildNumber'])
+assert info['UIDeviceFamily']==[1,2]
+assert set(info['UISupportedInterfaceOrientations'])=={'UIInterfaceOrientationPortrait','UIInterfaceOrientationPortraitUpsideDown','UIInterfaceOrientationLandscapeLeft','UIInterfaceOrientationLandscapeRight'}
+assert info['UIApplicationSupportsIndirectInputEvents'] is True
+assert b'EvadeInputView\x00' in (app/info['CFBundleExecutable']).read_bytes(), 'Native input view was not compiled'
+entitlements=plistlib.loads(subprocess.check_output(['codesign','-d','--entitlements',':-',str(app)],stderr=subprocess.DEVNULL))
+assert entitlements['com.apple.developer.applesignin']==['Default']
 config=json.loads(Path('app.json').read_text())['expo']['ios']['privacyManifests']
 checks=[]
 for p in sorted(output.rglob('PrivacyInfo.xcprivacy')):

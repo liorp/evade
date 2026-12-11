@@ -150,3 +150,18 @@ test('newer cosmetic tombstone removes the unlock and resets equipment without c
   assert.equal(s.useCommerceStore.getState().equipped.playerColor, 'green');
   assert.equal(s.useCommerceStore.getState().balance, 0);
 });
+
+test('a new cosmetic purchase beats a known ownership tombstone with a future clock', async () => {
+  const s = setup();
+  await s.waitForCommerce();
+  const state = s.useCommerceStore.getState();
+  state.addShards(500, 'score');
+  state.mergeRecords([
+    { id: 'owned:playerColor:cyan', updated_at: Date.now() + 60000, deleted: true, payload: '' },
+  ]);
+  assert.equal(state.buyCosmetic('playerColor', 'cyan'), true);
+  const next = s.useCommerceStore.getState();
+  next.mergeRecords(next.records);
+  assert.equal(s.useCommerceStore.getState().isOwned('playerColor', 'cyan'), true);
+  assert.equal(s.useCommerceStore.getState().balance, next.balance);
+});

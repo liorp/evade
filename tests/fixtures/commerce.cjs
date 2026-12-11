@@ -39,6 +39,7 @@ function setup(initial = new Map()) {
         require(name) {
           if (name === '@react-native-async-storage/async-storage') return { default: storage };
           if (name === '../analytics') return { trackShardsChanged() {} };
+          if (name.endsWith('.mp3')) return 1;
           if (name.startsWith('.')) return load(path.resolve(path.dirname(file), `${name}.ts`));
           return require(name);
         },
@@ -49,6 +50,7 @@ function setup(initial = new Map()) {
   const module = load('src/state/commerceStore.ts');
   return {
     ...module,
+    load,
     saved,
     fail: () => {
       fail = true;
