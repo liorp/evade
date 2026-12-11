@@ -1,16 +1,16 @@
 {
   "app": "evade",
   "status": "not_ready_for_submission",
-  "checkedAt": "2026-12-04",
+  "checkedAt": "2026-12-11",
   "checks": {
     "original_store_record_confirmed": false,
     "web_runtime_tested": true,
     "android_physical_tested": true,
-    "ios_physical_tested": true,
+    "ios_physical_tested": false,
     "live_purchase_and_restore_tested": false,
     "production_ad_units_and_consent_tested": false,
     "privacy_and_support_urls_live": false,
-    "screenshots_from_final_build": true,
+    "screenshots_from_final_build": false,
     "store_privacy_and_age_questionnaires_completed": false,
     "ios_distribution_export_verified": true,
     "android_upload_signature_verified": true
@@ -31,25 +31,34 @@
     ],
     "artifactDirectory": "/private/tmp/app-revival-proof"
   },
-  "runtimeSource": "50b06e9",
+  "runtimeSource": "76ba5d7e711a191d245b854603125baf4ba746ba",
   "iosArtifact": {
-    "path": "/Users/liorpollak/Web/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-appstore.ipa",
-    "bytes": 20617321,
-    "sha256": "b3b166ec7019f1bed2b8ad26c8ada0c866252bd865b7b83d74755bf127f6802f",
+    "path": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11/export/evade.ipa",
+    "bytes": 21117693,
+    "sha256": "3f501965a95fd8ca89438662120f5acce1a12627de8b24daa096cf77cc24d8a7",
     "signatureVerified": true,
+    "signer": "Apple Distribution: Lior Pollak (KQU2J94F2F)",
+    "teamId": "KQU2J94F2F",
+    "bundleId": "com.liorpolak.evade",
+    "version": "1.1.0",
+    "buildNumber": "2",
+    "archivePath": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11/Evade.xcarchive",
+    "exportDestination": "export",
+    "appStoreDistributionProfileVerified": true,
+    "profileExpiresAt": "2027-12-04T10:23:00Z",
     "uploaded": false
   },
   "physicalEvidence": "build/evidence/physical/proof.json",
   "releaseBlockers": [
-    "App Store Connect app record missing for configured bundle; upload attempt rejected",
-    "Google Play application/account access not verified",
-    "Production ad units and purchase products/verification credentials unconfigured; real purchase/restore untested",
-    "Public support email deferred by owner; support/privacy URLs remain drafts",
-    "Store privacy, age and review questionnaires incomplete"
+    "Owned App Store Connect app record for com.liorpolak.evade not reverified; historical upload was rejected for missing record. No store changes authorized.",
+    "Privacy/support URLs supplied but not live; mailbox supplied, delivery not tested.",
+    "Final candidate needs TestFlight physical smoke test and fresh iPhone/iPad screenshots; earlier proof belongs to 50b06e9.",
+    "App Privacy, age rating, export compliance and review/contact metadata require owner completion in App Store Connect.",
+    "Production ad units and consumable provider credentials remain unconfigured; real ad/consent and purchase/restore checks remain false. Candidate hides unavailable purchase buttons and never loads development test ads in Release."
   ],
   "publishedToStores": false,
   "androidArtifact": {
-    "artifact": "/Users/liorpollak/Web/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-upload.aab",
+    "artifact": "/Users/liorpollak/Web/apps/evade/.worktrees/delivery/build/balance-native-2026-12-04/evade-upload.aab",
     "sha256": "02d6c2ae772274f9a748c195d1252c4f769e95542e8a3f2a1ead2e99dc31e257",
     "signerSHA256": "dbae72bf2f3631c81a31239f6ce8323994ac67c67efbb888d2dd9dc0ab9f4c14",
     "alias": "evade-upload",
@@ -75,5 +84,43 @@
     "balanceEntry": "shared sheet from MainMenu/Shop",
     "actualPaidTransactionTested": false,
     "providersConfigured": false
+  },
+  "historicalEvidence": {
+    "runtimeSource": "50b06e9",
+    "checkedAt": "2026-12-04",
+    "iosPhysicalTested": true,
+    "screenshotsFromThatBuild": true,
+    "webAndAndroidChecks": "Preserved historical results; neither platform was rebuilt, installed or tested today."
+  },
+  "monetization": {
+    "productionAdUnitsConfigured": false,
+    "purchaseProviderConfigured": false,
+    "unavailablePurchaseButtonsHidden": true,
+    "releaseUsesDevelopmentTestAds": false,
+    "note": "No .env or .env.local is present. Release ads have no fallback unit IDs. Remove Ads requires store metadata before its button is shown; consumable buttons require provider readiness and priced store products. Restore remains available for existing entitlements."
+  },
+  "runtimeBranch": "feat/diamonds-tutorial-analytics",
+  "verification": {
+    "checkedAt": "2026-12-11",
+    "lintAndTypecheck": "passed",
+    "appTests": {
+      "passed": 51,
+      "failed": 0
+    },
+    "backendTests": {
+      "passed": 21,
+      "failed": 0
+    },
+    "iosProductionJsExport": "passed",
+    "iosArchive": "passed",
+    "iosExport": "passed",
+    "codesignDeepStrict": "passed",
+    "evidenceDirectory": "/Users/liorpollak/Web/apps/evade/build/ios-submission-2026-12-11",
+    "listingLimits": {
+      "name": 20,
+      "subtitle": 21,
+      "keywords": 63
+    },
+    "screenshots": "New files preserved from concurrent commit 6eafae5; exact exported-candidate provenance unverified."
   }
 }

@@ -1,3 +1,21 @@
+# iOS candidate verification — 2026-12-11
+
+Final runtime source: `76ba5d7` on `feat/diamonds-tutorial-analytics` in `/Users/liorpollak/Web/apps/evade`. The delivery worktree ends at older runtime `50b06e9`; it was preserved. Concurrent metadata/screenshots commit `6eafae5` was preserved; listing URLs, keywords and unconfigured-feature claims were corrected afterward.
+
+- `npm run check`: passed (Biome and tsgo).
+- `npm test`: 51 passed, zero failures; covers billing recovery/verification, provider gates, durable grants, ad consent/reward timing, audio, scenes, movement and tutorial/debug behavior.
+- `npm --prefix backend run check`: syntax check plus 21 passing tests; no live store purchase claimed.
+- `npx expo export --platform ios --output-dir build/ios-submission-2026-12-11/js-export`: passed with production Hermes bundle.
+- `npx expo prebuild --platform ios --no-install` and `pod install`: passed; regenerated moved CocoaPods absolute paths. CocoaPods required network access for its existing dependencies.
+- Listing assertions: name 20/30, subtitle 21/30, keywords 63/100; comma-separated, no spaces, unique, no repeated name/subtitle words. Exact owner-provided support/privacy/terms URLs and email recorded. URL-live check remains false as requested.
+- Release environment: iOS interstitial/rewarded unit IDs and purchase verifier URL are unset; no local env file. Production ad constants have no test-ID fallback, and the ad manager exits before consent/SDK initialization without units. Consumable checkout requires a configured provider plus store prices; unavailable pack buttons are hidden. Remove Ads is hidden without a store price. Existing entitlement restoration and earned currency/cosmetics are preserved.
+
+No physical device installation/launch, Android work, store mutation, upload, push or submission was performed. Previous physical/web/Android proof below is historical. New screenshots arrived from another session in `store/screenshots/`; their exact candidate/build provenance was not verified here, so the final-build screenshot gate is false. No new security-audit claim is made; the prior audit report below is historical.
+
+Build logs, JS export, archive and IPA are under ignored `build/ios-submission-2026-12-11/`. Archive and App Store export both succeeded. `codesign --verify --deep --strict` passed on the extracted IPA. Embedded provisioning confirms team `KQU2J94F2F`, exact bundle `com.liorpolak.evade`, no device list and no debug entitlement. Exported version is 1.1.0 (2); destination is `export`. IPA: `build/ios-submission-2026-12-11/export/evade.ipa` (21,117,693 bytes). SHA-256: `3f501965a95fd8ca89438662120f5acce1a12627de8b24daa096cf77cc24d8a7`. Profile expiry: 2027-12-04T10:23:00Z. Full artifact/signing data is in `release-status.json`. `DELIVERY.md` starts with the remaining owner steps.
+
+## Historical verification (2026-12-04)
+
 # Evade release verification — 2026-12-04
 
 The redesigned game runs on the connected Samsung SM-A075F (Android 16) and iPhone 17 Pro Max (iOS 27.2.1). Physical evidence is retained locally in `build/evidence/physical/` and excluded from Git.

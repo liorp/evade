@@ -1,4 +1,19 @@
-# Evade delivery evidence
+# iOS submission handoff — 2026-12-11
+
+Human-only steps remaining, in order:
+
+1. Restore the public support/privacy pages and verify https://liorp.dev/evade/ and https://liorp.dev/privacy/#evade load. Confirm the support mailbox works. Terms: https://liorp.dev/terms/ .
+2. In App Store Connect, confirm the owned Evade app record uses bundle `com.liorpolak.evade` under team `KQU2J94F2F`; create the record if absent. Complete any account agreements required for submission. No record was changed or reverified today.
+3. Upload the locally exported IPA recorded in `store/release-status.json` using Transporter/Xcode, wait for processing, and select version 1.1.0 (build 2). If build 2 already exists, increment the build number and rebuild/export before uploading.
+4. Test this exact processed build through TestFlight: tutorial, hold/drag/release/retry, cosmetics, music/mute and relaunch. Confirm no ads load and unavailable purchases stay hidden. Earlier physical proof applies only to runtime `50b06e9`, not this candidate. Verify the new screenshots in `store/screenshots/` match this candidate; replace any that do not. iPhone and iPad are both supported.
+5. Enter `store/listing.en-US.json` metadata and screenshots; fill review contact details, age rating, App Privacy (including actual Firebase Analytics collection), encryption/export compliance, content rights, pricing and availability. Review SDK privacy manifests and disclosures. No login is required.
+6. Keep production ad units and purchase providers unconfigured for this submission; real ad and purchase/restore checks remain false and are deferred while these features are unavailable. Do not claim them tested. If enabling monetization, configure the actual products/credentials/ad units and complete sandbox purchase/restore and consent/ad tests in a newly exported build first.
+7. Resolve App Store Connect validation issues, confirm the selected build and public URLs, then press Submit for Review.
+
+The local checks, signing evidence, artifact hash and unresolved gates are in `store/VERIFICATION.md` and `store/release-status.json`. Nothing was uploaded or submitted today.
+
+## Historical delivery evidence
+
 
 Branch: codex/evade-delivery. Base: 7060ff4. Worktree: .worktrees/delivery.
 
@@ -84,7 +99,7 @@ Native regeneration passed after new assets. iPhone development-signed Release b
 
 ## Separate Google Play upload signer and AAB (2026-12-04)
 
-Created a separate permanent Evade upload key at `/Users/liorpollak/Web/evade/.local/android-upload.jks`, alias `evade-upload`, RSA2048, self-signed certificate validity10000days. Random passwords live only in mode600 `.local/android-upload.json`; the keystore is also mode600 inside mode700 `.local/`. No credentials or key material were printed or committed. Shared Git excludes guard `.local/` and `/build/` in main/all worktrees; tracked branch `.gitignore` includes both. Main checkout remains clean.
+Created a separate permanent Evade upload key at `/Users/liorpollak/Web/apps/evade/.local/android-upload.jks`, alias `evade-upload`, RSA2048, self-signed certificate validity10000days. Random passwords live only in mode600 `.local/android-upload.json`; the keystore is also mode600 inside mode700 `.local/`. No credentials or key material were printed or committed. Shared Git excludes guard `.local/` and `/build/` in main/all worktrees; tracked branch `.gitignore` includes both. Main checkout remains clean.
 
 `scripts/build-android-upload.py` reuses existing credentials, refuses incomplete/invalid signing setups, passes passwords using environment references and standard AGP `android.injected.signing.*` environment properties, and leaves generated Gradle sources untouched. Its self-check validates required credentials, file modes, RSA strength, non-debug subject, AAB ZIP structure/integrity, strict JAR signature verification against the owned key, and exact DER certificate equality. No new dependency or Gradle framework added; settings survive Expo prebuild because signing overrides are supplied at build time.
 

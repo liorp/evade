@@ -1,16 +1,16 @@
 {
   "status": "ready_for_store_entry",
   "name": "Evade: Shape Dodging",
-  "subtitle": "Hold, drag, dodge the shapes",
+  "subtitle": "Quick Reflex Survival",
   "shortDescription": "Hold, drag and dodge shapes in fast 30-second arcade runs.",
-  "description": "Keep moving. Evade is a fast arcade game you can play in under a minute.\n\nHold your finger on the screen and drag to move. Shapes rush in from the edges: circles, diamonds, triangles, squares, hexagons and stars, each with its own speed. Outlast them as they fly off the screen. Lift your finger and the run is over.\n\n• Instant action: shapes arrive in the first second and the pace keeps climbing\n• Boosters: shields, bonus points and 3x score multipliers\n• Debuffs that make you bigger, so watch what you grab\n• Earn diamonds 💎 every run and spend them on colors, shapes, trails, glows and themes\n• Left- or right-handed layouts\n• Game Center leaderboards\n• Quick intro tutorial, replayable any time\n• No account needed\n\nEvade is free with ads. A one-time purchase removes automatic ads, and diamond packs are available if you want to unlock things faster.",
-  "keywords": "arcade,dodge,shapes,reflex,casual,quick,one finger,hyper casual,survive,avoid,score,offline",
+  "description": "Keep moving. Evade is a fast arcade game you can play in under a minute.\n\nHold your finger on the screen and drag to move. Shapes rush in from the edges: circles, diamonds, triangles, squares, hexagons and stars, each with its own speed. Outlast them as they fly off the screen. Lift your finger and the run is over.\n\n• Instant action: shapes arrive in the first second and the pace keeps climbing\n• Boosters: shields, bonus points and 3x score multipliers\n• Debuffs that make you bigger, so watch what you grab\n• Earn diamonds 💎 every run and spend them on colors, shapes, trails, glows and themes\n• Left- or right-handed layouts\n• Quick intro tutorial, replayable any time\n• No account needed\n\nEvade is free to play. Earn diamonds through gameplay to unlock cosmetics.",
+  "keywords": "arcade,dodge,casual,offline,diamonds,boosters,highscore,endless",
   "category": "Games",
   "secondaryCategory": "Arcade",
   "originalAppleAppId": "689937942",
   "configuredBundleId": "com.liorpolak.evade",
-  "privacyPolicyUrl": "https://www.liorp.dev/privacy/",
-  "supportUrl": "https://www.liorp.dev/evade/",
+  "privacyPolicyUrl": "https://liorp.dev/privacy/#evade",
+  "supportUrl": "https://liorp.dev/evade/",
   "supportEmail": "yellows_drivels.3o@icloud.com",
   "releaseNotes": "Faster starts and faster shapes that fly off the screen edges. Six enemy shapes with new colors. Shards are now diamonds 💎. New intro tutorial (replay it from Settings), plus ad privacy choices in Settings.",
   "purchase": {
@@ -20,10 +20,10 @@
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "No login required. Touch and hold anywhere, then drag to move; lifting your finger ends the run. Ads use Google's UMP consent form. Remove Ads can be restored from Settings.",
-  "termsUrl": "https://www.liorp.dev/terms/",
+  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. This build has no configured production ad units or consumable provider: no ads load and unavailable purchase buttons are hidden. Earn diamonds through gameplay. Restore Purchases remains available for existing verified entitlements. Native leaderboards require a configured leaderboard ID.",
+  "termsUrl": "https://liorp.dev/terms/",
   "promotionalText": "New: faster runs, six enemy shapes, diamonds 💎 and a quick intro tutorial.",
-  "marketingUrl": "https://www.liorp.dev/evade/",
+  "marketingUrl": "https://liorp.dev/evade/",
   "screenshots": {
     "iphone_6_9": [
       "store/screenshots/iphone69-1-play.png",
