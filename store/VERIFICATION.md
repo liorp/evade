@@ -1,3 +1,9 @@
+# Accounts and tablet build 7 verification — 2026-12-11
+
+The current local candidate is 1.2.0 (7) on `feat/1.2.0`. Lint, strict TypeScript, Knip and 95 unit tests pass. Final Maestro passes 7/7 on iPhone, iPad and Samsung, and 14/14 across the small/large tablet viewports. The signed IPA and AAB are verified; all 37 IPA privacy manifests pass. The Apple capability is enabled and both Android SHA-1 fingerprints are registered. Apple account deletion remains blocked by missing Firebase code-flow keys, which this run forbids entering. Real provider consent/authenticated sync and physical controller/pointer checks remain unverified. See [DELIVERY.md](../DELIVERY.md) and [release-status.json](release-status.json) for exact evidence and hashes. No upload, push, backend deployment or site deployment occurred. Material below is historical.
+
+---
+
 # RevenueCat build 6 verification — 2026-12-11
 
 The current candidate is 1.1.1 (6). See [DELIVERY.md](../DELIVERY.md) and [release-status.json](release-status.json) for current artifacts and hashes. Lint, strict TypeScript and Knip pass; 60 unit tests, 2 selected native UI tests, 4/4 iOS Maestro flows and 4/4 Samsung flows pass. All 23 IPA privacy manifests validate. RevenueCat is the only purchase path; backend/ and its Pages API wrapper are deleted. Samsung was upgraded in place with its original signing certificate; BEST 21 and diamonds 0 survived. Real-store purchases were not exercised; the real SDK passed the local StoreKit purchase/restart/recovery test. The material below is historical.

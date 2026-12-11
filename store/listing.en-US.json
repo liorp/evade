@@ -1,5 +1,5 @@
 {
-  "status": "ready_for_store_entry",
+  "status": "local_draft_not_published",
   "name": "Evade: Shape Dodging",
   "subtitle": "Quick Reflex Survival",
   "shortDescription": "Hold, drag and dodge shapes in fast 30-second arcade runs.",
@@ -20,27 +20,41 @@
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. RevenueCat handles Remove Ads and the 100, 500 and 1500 diamond packs using store-localized prices. Purchase controls appear only when their package and price are available. Restore Purchases is in Settings. No production ad units are configured. Native leaderboards require a configured leaderboard ID. Optional accounts are in Settings. On iOS use Apple or Google. Android uses Google. Delete account is in Settings. Apple-linked accounts require an iPhone for Apple token revocation.",
+  "reviewNotes": "No login required. Complete the first-launch tutorial, then hold and drag to move; lifting your finger ends the run. Replay the tutorial from Settings. RevenueCat handles Remove Ads and the 100, 500 and 1500 diamond packs using store-localized prices. Purchase controls appear only when their package and price are available. Restore Purchases is in Settings. No production ad units are configured. Native leaderboards require a configured leaderboard ID. Optional accounts are in Settings. On iOS use Apple or Google. Android uses Google. Delete account is in Settings. Apple-linked accounts require an iPhone for Apple token revocation. Local 1.2.0 submission is blocked: Firebase Apple code-flow keys for token revocation are absent. No private key was entered under this run’s instructions.",
   "termsUrl": "https://liorp.dev/terms/",
   "promotionalText": "New: faster runs, six enemy shapes, diamonds and a quick intro tutorial.",
   "marketingUrl": "https://liorp.dev/evade/",
   "screenshots": {
     "iphone_6_9": [
-      "store/screenshots/iphone69-1-play.png",
-      "store/screenshots/iphone69-2-tutorial.png",
-      "store/screenshots/iphone69-3-play.png",
-      "store/screenshots/iphone69-4-menu.png",
-      "store/screenshots/iphone69-5-shop.png"
+      "store/screenshots/1.2.0/iphone/01-menu.png",
+      "store/screenshots/1.2.0/iphone/08-shop.png",
+      "store/screenshots/1.2.0/iphone/12-tutorial-move.png",
+      "store/screenshots/1.2.0/iphone/03-results.png",
+      "store/screenshots/1.2.0/iphone/05-accounts.png"
     ],
     "ipad_13": [
-      "store/screenshots/ipad13-1-play.png",
-      "store/screenshots/ipad13-2-tutorial.png",
-      "store/screenshots/ipad13-3-play.png",
-      "store/screenshots/ipad13-4-menu.png",
-      "store/screenshots/ipad13-5-shop.png"
+      "store/screenshots/1.2.0/ipad13/01-menu.png",
+      "store/screenshots/1.2.0/ipad13/08-shop.png",
+      "store/screenshots/1.2.0/ipad13/12-tutorial-move.png",
+      "store/screenshots/1.2.0/ipad13/03-results.png",
+      "store/screenshots/1.2.0/ipad13/05-accounts.png"
+    ],
+    "android_tablet_7": [
+      "store/screenshots/1.2.0/android-tablet7/01-menu.png",
+      "store/screenshots/1.2.0/android-tablet7/08-shop.png",
+      "store/screenshots/1.2.0/android-tablet7/12-tutorial-move.png",
+      "store/screenshots/1.2.0/android-tablet7/03-results.png",
+      "store/screenshots/1.2.0/android-tablet7/05-accounts.png"
+    ],
+    "android_tablet_10": [
+      "store/screenshots/1.2.0/android-tablet10/01-menu.png",
+      "store/screenshots/1.2.0/android-tablet10/08-shop.png",
+      "store/screenshots/1.2.0/android-tablet10/12-tutorial-move.png",
+      "store/screenshots/1.2.0/android-tablet10/03-results.png",
+      "store/screenshots/1.2.0/android-tablet10/05-accounts.png"
     ]
   },
-  "version": "1.1.1",
+  "version": "1.2.0",
   "consumables": [
     {
       "productId": "com.liorpolak.evade.diamonds100",
