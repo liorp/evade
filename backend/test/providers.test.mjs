@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
 import { createHash, X509Certificate } from 'node:crypto';
-import { exportPKCS8, generateKeyPair, jwtVerify } from 'jose';
+import { test } from 'node:test';
 import {
   APIException,
   AppStoreServerAPIClient,
@@ -10,8 +9,9 @@ import {
   Type,
   VerificationException,
 } from '@apple/app-store-server-library';
-import { providerConfigured, verifyProvider } from '../src/providers.mjs';
+import { exportPKCS8, generateKeyPair, jwtVerify } from 'jose';
 import { appleRoots } from '../src/apple-roots.mjs';
+import { providerConfigured, verifyProvider } from '../src/providers.mjs';
 
 const wallet = '12345678-abcd-4abc-8abc-123456789abc';
 const android = {

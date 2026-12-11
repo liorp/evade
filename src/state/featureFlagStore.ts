@@ -32,7 +32,7 @@ export const useFeatureFlags = create<FeatureFlagState>()(
   persist(
     (set) => ({
       ...DEFAULT_FLAGS,
-      setFlag: (key, value) => set({ [key]: value } as Partial<FeatureFlags>),
+      setFlag: (key, value) => set((state) => ({ ...state, [key]: value })),
       resetFlags: () => set(DEFAULT_FLAGS),
     }),
     { name: 'evade-feature-flags', storage: createJSONStorage(() => AsyncStorage) },

@@ -9,7 +9,24 @@ export interface AnalyticsProvider {
   reset(): void | Promise<void>;
 }
 
-type Operation = Exclude<keyof AnalyticsProvider, 'name' | 'init'>;
+type Operation =
+  | ['reset']
+  | ['setUserProperties', AnalyticsProps]
+  | ['track' | 'screen' | 'identify', string, AnalyticsProps];
+async function invoke(provider: AnalyticsProvider, operation: Operation) {
+  switch (operation[0]) {
+    case 'reset':
+      return provider.reset();
+    case 'setUserProperties':
+      return provider.setUserProperties(operation[1]);
+    case 'track':
+      return provider.track(operation[1], operation[2]);
+    case 'screen':
+      return provider.screen(operation[1], operation[2]);
+    case 'identify':
+      return provider.identify(operation[1], operation[2]);
+  }
+}
 
 // Each provider has its own queue: slow or broken SDKs cannot block another SDK.
 export function createFanout(providers: AnalyticsProvider[]) {
@@ -23,18 +40,15 @@ export function createFanout(providers: AnalyticsProvider[]) {
       });
     return { provider, ready, tail: Promise.resolve() };
   });
-  return async <K extends Operation>(method: K, ...args: Parameters<AnalyticsProvider[K]>) => {
+  return async (...operation: Operation) => {
     await Promise.all(
       states.map((state) => {
         state.tail = state.tail.then(async () => {
           if (!(await state.ready)) return;
           try {
-            const call = state.provider[method] as (
-              ...args: Parameters<AnalyticsProvider[K]>
-            ) => void | Promise<void>;
-            await call.apply(state.provider, args);
+            await invoke(state.provider, operation);
           } catch (error) {
-            console.warn(`[Analytics] ${state.provider.name} ${method} failed`, error);
+            console.warn(`[Analytics] ${state.provider.name} ${operation[0]} failed`, error);
           }
         });
         return state.tail;

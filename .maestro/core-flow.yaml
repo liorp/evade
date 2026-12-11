@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+---
+- runFlow: smoke.yaml
+- tapOn:
+    id: menu.play
+- extendedWaitUntil:
+    visible:
+      id: play.screen
+    timeout: 10000
+- takeScreenshot: 02-play
+- tapOn:
+    id: play.screen
+- extendedWaitUntil:
+    visible:
+      id: results.menu
+    timeout: 15000
+- assertVisible:
+    id: results.best
+- copyTextFrom:
+    id: results.score
+- assertTrue: ${/^\d+$/.test(maestro.copiedText)}
+- takeScreenshot: 03-results
+- tapOn:
+    id: results.menu
+- assertVisible:
+    id: menu.play

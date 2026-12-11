@@ -7,6 +7,16 @@ import { ENEMY_THEMES, type EnemyTheme } from '../cosmetics/constants';
 import { GAME } from '../game/constants';
 import type { EnemyShape, SpeedTier } from '../game/types';
 
+const DEFAULT_SHAPES = { slow: 'circle', medium: 'diamond', fast: 'triangle' } as const;
+const POLYGON_SIDES = {
+  circle: 4,
+  square: 4,
+  diamond: 4,
+  triangle: 3,
+  hexagon: 6,
+  star: 10,
+} as const;
+
 interface EnemyProps {
   x: number;
   y: number;
@@ -42,7 +52,7 @@ export const Enemy: React.FC<EnemyProps> = ({
   y,
   speedTier,
   ttlPercent,
-  shape = speedTier === 'slow' ? 'circle' : speedTier === 'medium' ? 'diamond' : 'triangle',
+  shape = DEFAULT_SHAPES[speedTier],
   colorVariant = 0,
   showHitbox = false,
   isNew = false,
@@ -60,7 +70,7 @@ export const Enemy: React.FC<EnemyProps> = ({
 
   const palette = themeData.colors.palette;
   const shapeOffset = ['circle', 'hexagon', 'square', 'diamond', 'triangle', 'star'].indexOf(shape);
-  const baseColor = palette[(shapeOffset + colorVariant) % palette.length];
+  const baseColor = palette[(shapeOffset + colorVariant) % palette.length] ?? COLORS.neonMagenta;
   const color = outline ? COLORS.neonMagenta : getTTLColor(ttlPercent, baseColor);
   const fadeOut = ttlPercent < 0.025 ? ttlPercent / 0.025 : 1;
 
@@ -70,7 +80,7 @@ export const Enemy: React.FC<EnemyProps> = ({
   }));
 
   const r = GAME.ENEMY_RADIUS;
-  const sides = shape === 'triangle' ? 3 : shape === 'hexagon' ? 6 : shape === 'star' ? 10 : 4;
+  const sides = POLYGON_SIDES[shape];
   const rotation = shape === 'square' ? Math.PI / 4 : -Math.PI / 2;
   const points = Array.from({ length: sides }, (_, index) => {
     const radius = shape === 'star' && index % 2 === 1 ? r * 0.45 : r - 1;

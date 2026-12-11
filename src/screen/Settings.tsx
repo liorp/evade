@@ -30,21 +30,9 @@ interface SettingsProps {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Settings'>;
 }
 
-export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
+function useSettingsScreen({ navigation }: SettingsProps) {
   const { t } = useTranslation();
-  const {
-    handedness,
-    musicEnabled,
-    soundtrack,
-    sfxEnabled,
-    hapticsEnabled,
-    setHandedness,
-    setMusicEnabled,
-    setSoundtrack,
-    setSfxEnabled,
-    setHapticsEnabled,
-    reset: resetSettings,
-  } = useSettingsStore();
+  const settingsStore = useSettingsStore();
   const { adsRemoved } = usePurchaseStore();
   const { clearScores } = useHighscoreStore();
   const debugMode = useFeatureFlags((state) => state.debugMode);
@@ -52,7 +40,6 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
   const [versionTaps, setVersionTaps] = useState(0);
   const showDebugRow = canAccessDebug(__DEV__, debugMode);
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
-
   const handleVersionPress = () => {
     const { count, unlocked } = advanceDebugUnlockTaps(versionTaps, debugMode);
     setVersionTaps(count);
@@ -61,9 +48,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
       Alert.alert(t('settings.debugUnlockedTitle'), t('settings.debugUnlockedMessage'));
     }
   };
-
   const handlePurchaseRemoveAds = () => usePaywall.getState().open('settings');
-
   const handleRestorePurchases = async () => {
     const hasRemoveAds = await iapManager.restorePurchases();
     Alert.alert(
@@ -73,246 +58,138 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ navigation }) => {
         : t('settings.noPurchases', 'No verified purchase could be restored.'),
     );
   };
-
-  const handleMusicChange = (value: boolean) => {
-    setMusicEnabled(value);
+  const handleResetAll = createResetGameplay(t, settingsStore, clearScores);
+  return {
+    t,
+    navigation,
+    musicEnabled: settingsStore.musicEnabled,
+    handleMusicChange: settingsStore.setMusicEnabled,
+    soundtrack: settingsStore.soundtrack,
+    setSoundtrack: settingsStore.setSoundtrack,
+    sfxEnabled: settingsStore.sfxEnabled,
+    handleSfxChange: settingsStore.setSfxEnabled,
+    hapticsEnabled: settingsStore.hapticsEnabled,
+    handleHapticsChange: settingsStore.setHapticsEnabled,
+    handedness: settingsStore.handedness,
+    handleHandednessChange: settingsStore.setHandedness,
+    adsRemoved,
+    handlePurchaseRemoveAds,
+    handleRestorePurchases,
+    handleResetAll,
+    showDebugRow,
+    handleVersionPress,
+    appVersion,
   };
+}
 
-  const handleSfxChange = (value: boolean) => {
-    setSfxEnabled(value);
-  };
-
-  const handleHapticsChange = (value: boolean) => {
-    setHapticsEnabled(value);
-  };
-
-  const handleHandednessChange = (value: 'left' | 'right') => {
-    setHandedness(value);
-  };
-
-  const handleResetAll = () => {
-    Alert.alert(
-      t('settings.resetConfirmTitle'),
-      t(
-        'settings.resetGameplayMessage',
-        'Reset scores and settings? Diamonds and owned cosmetics will be kept.',
-      ),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('settings.resetAll'),
-          style: 'destructive',
-          onPress: () => {
-            resetSettings();
-            clearScores();
-          },
-        },
-      ],
-    );
-  };
+export const SettingsScreen: React.FC<SettingsProps> = (props) => {
+  const view = useSettingsScreen(props);
 
   return (
     <View style={styles.container}>
       <SynthwaveBackground showStars={false} showSun={false} showHalos={false} />
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <GlassButton
-            title="←"
-            accessibilityLabel={t('common.back')}
-            onPress={() => navigation.goBack()}
-            variant="secondary"
-            style={styles.backButton}
-          />
-          <ChromeText size={24}>{t('settings.title')}</ChromeText>
-          <View style={styles.headerSpacer} />
-        </View>
+        <SettingsHeader t={view.t} navigation={view.navigation} />
 
-        <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
-          {/* Audio Section */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('settings.audio')}</Text>
-            <View style={styles.sectionLine} />
-          </View>
-          <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>{t('settings.backgroundMusic')}</Text>
-            <NeonToggle
-              accessibilityLabel={t('settings.backgroundMusic')}
-              value={musicEnabled}
-              onValueChange={handleMusicChange}
-            />
-          </View>
-          <Text style={[styles.settingLabel, { marginTop: 16 }]}>
-            {t('settings.soundtrack', 'Soundtrack')}
-          </Text>
-          <View
-            accessibilityRole="radiogroup"
-            accessibilityLabel={t('settings.soundtrack', 'Soundtrack')}
-            style={styles.segmentedControl}
-          >
-            {SOUNDTRACKS.map((track) => (
-              <Pressable
-                key={track.id}
-                accessibilityRole="radio"
-                aria-checked={soundtrack === track.id}
-                accessibilityLabel={track.name}
-                accessibilityState={{ checked: soundtrack === track.id }}
-                onPress={() => setSoundtrack(track.id)}
-                style={[styles.segment, soundtrack === track.id && styles.segmentActive]}
-              >
-                <Text
-                  style={[styles.segmentText, soundtrack === track.id && styles.segmentTextActive]}
-                >
-                  {track.name}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>{t('settings.soundEffects')}</Text>
-            <NeonToggle
-              accessibilityLabel={t('settings.soundEffects')}
-              value={sfxEnabled}
-              onValueChange={handleSfxChange}
-            />
-          </View>
-          <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>{t('settings.vibration')}</Text>
-            <NeonToggle
-              accessibilityLabel={t('settings.vibration')}
-              value={hapticsEnabled}
-              onValueChange={handleHapticsChange}
-            />
-          </View>
-
+        <ScrollView
+          testID="settings.scroll"
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+        >
+          <SettingsAudio view={view} />
           {/* Controls Section */}
           <View style={[styles.sectionHeader, styles.sectionMargin]}>
-            <Text style={styles.sectionTitle}>{t('settings.controls')}</Text>
+            <Text style={styles.sectionTitle}>{view.t('settings.controls')}</Text>
             <View style={styles.sectionLine} />
           </View>
-          <Text style={styles.settingLabel}>{t('settings.handedness')}</Text>
-          <View style={styles.segmentedControl}>
-            <Pressable
-              style={[styles.segment, handedness === 'left' && styles.segmentActive]}
-              onPress={() => handleHandednessChange('left')}
-            >
-              <Text style={[styles.segmentText, handedness === 'left' && styles.segmentTextActive]}>
-                {t('settings.left')}
-              </Text>
-            </Pressable>
-            <Pressable
-              style={[styles.segment, handedness === 'right' && styles.segmentActive]}
-              onPress={() => handleHandednessChange('right')}
-            >
-              <Text
-                style={[styles.segmentText, handedness === 'right' && styles.segmentTextActive]}
-              >
-                {t('settings.right')}
-              </Text>
-            </Pressable>
-          </View>
-          <Text style={styles.helpText}>{t('settings.handednessHelp')}</Text>
+          <Text style={styles.settingLabel}>{view.t('settings.handedness')}</Text>
+          <SettingsSegmentedControlSection
+            handedness={view.handedness}
+            handleHandednessChange={view.handleHandednessChange}
+            t={view.t}
+          />
+          <Text style={styles.helpText}>{view.t('settings.handednessHelp')}</Text>
 
-          {gameServicesAvailable() && (
-            <View style={styles.purchaseButtonContainer}>
-              <GlassButton
-                title={t('settings.gameSignIn', 'Sign in to game services')}
-                onPress={() => {
-                  void signInToGames()
-                    .then((name) => {
-                      Alert.alert(
-                        t('settings.gameSignIn', 'Game services'),
-                        name ?? t('settings.gameSignInFailed', 'Sign-in unavailable.'),
-                      );
-                    })
-                    .catch(() =>
-                      Alert.alert(
-                        t('common.error', 'Error'),
-                        t('settings.gameSignInFailed', 'Sign-in unavailable.'),
-                      ),
-                    );
-                }}
-                variant="secondary"
-              />
-            </View>
-          )}
+          {gameServicesAvailable() && <SettingsPurchaseButtonContainer t={view.t} />}
 
           {/* Purchases Section */}
           <View style={[styles.sectionHeader, styles.sectionMargin]}>
-            <Text style={styles.sectionTitle}>{t('settings.purchases', 'Purchases')}</Text>
+            <Text style={styles.sectionTitle}>{view.t('settings.purchases', 'Purchases')}</Text>
             <View style={styles.sectionLine} />
           </View>
 
-          {!adsRemoved && iapManager.getRemoveAdsPrice() && (
+          {!view.adsRemoved && (
             <View style={styles.purchaseButtonContainer}>
               <GlassButton
-                title={t('settings.removeAds', 'Remove Ads')}
-                disabled={!iapManager.isAvailable()}
-                onPress={handlePurchaseRemoveAds}
+                testID="settings.paywall"
+                title={view.t('settings.removeAds', 'Remove Ads')}
+                onPress={view.handlePurchaseRemoveAds}
                 variant="primary"
               />
             </View>
           )}
 
-          {adsRemoved && (
+          {view.adsRemoved && (
             <View style={styles.settingRow}>
-              <Text style={styles.settingLabel}>{t('settings.adsRemoved', 'Ads Removed')}</Text>
+              <Text style={styles.settingLabel}>
+                {view.t('settings.adsRemoved', 'Ads Removed')}
+              </Text>
               <Text style={[styles.settingValue, styles.checkmark]}>{'\u2713'}</Text>
             </View>
           )}
 
           <View style={styles.purchaseButtonContainer}>
             <GlassButton
-              title={t('settings.restorePurchases', 'Restore Purchases')}
+              testID="settings.restore"
+              title={view.t('settings.restorePurchases', 'Restore Purchases')}
               disabled={!iapManager.isAvailable()}
-              onPress={handleRestorePurchases}
+              onPress={view.handleRestorePurchases}
               variant="secondary"
             />
           </View>
 
           <View style={styles.purchaseButtonContainer}>
-            <GlassButton title={t('settings.resetAll')} onPress={handleResetAll} variant="danger" />
+            <GlassButton
+              title={view.t('settings.resetAll')}
+              onPress={view.handleResetAll}
+              variant="danger"
+            />
           </View>
 
-          {adManager.privacyOptionsRequired && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.adPrivacy')}
-              onPress={() => void adManager.showPrivacyOptions().catch(() => {})}
-              style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
-            >
-              <Text style={styles.settingLabel}>{t('settings.adPrivacy')}</Text>
-              <Text style={styles.chevron}>→</Text>
-            </Pressable>
-          )}
+          <SettingsAdPrivacy view={view} />
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('settings.replayTutorial')}
-            onPress={() => navigation.navigate('Tutorial', { replay: true })}
+            accessibilityLabel={view.t('settings.replayTutorial')}
+            onPress={() => view.navigation.navigate('Tutorial', { replay: true })}
             style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
           >
-            <Text style={styles.settingLabel}>{t('settings.replayTutorial')}</Text>
+            <Text style={styles.settingLabel}>{view.t('settings.replayTutorial')}</Text>
             <Text style={styles.chevron}>→</Text>
           </Pressable>
 
-          {showDebugRow && (
+          {view.showDebugRow && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('settings.debug')}
-              onPress={() => navigation.navigate('Debug')}
+              accessibilityLabel={view.t('settings.debug')}
+              onPress={() => view.navigation.navigate('Debug')}
               style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
             >
-              <Text style={[styles.settingLabel, styles.debugLabel]}>{t('settings.debug')}</Text>
+              <Text style={[styles.settingLabel, styles.debugLabel]}>
+                {view.t('settings.debug')}
+              </Text>
               <Text style={styles.chevron}>→</Text>
             </Pressable>
           )}
 
           <Pressable
-            onPress={handleVersionPress}
+            onPress={view.handleVersionPress}
             style={styles.versionFooter}
             accessibilityRole="text"
           >
-            <Text style={styles.versionText}>{t('settings.version', { version: appVersion })}</Text>
+            <Text style={styles.versionText}>
+              {view.t('settings.version', { version: view.appVersion })}
+            </Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>
@@ -457,3 +334,204 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
 });
+
+function createResetGameplay(
+  t: ReturnType<typeof useTranslation>['t'],
+  settingsStore: ReturnType<typeof useSettingsStore.getState>,
+  clearScores: () => void,
+) {
+  return () => {
+    Alert.alert(
+      t('settings.resetConfirmTitle'),
+      t(
+        'settings.resetGameplayMessage',
+        'Reset scores and settings? Diamonds and owned cosmetics will be kept.',
+      ),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('settings.resetAll'),
+          style: 'destructive',
+          onPress: () => {
+            settingsStore.reset();
+            clearScores();
+          },
+        },
+      ],
+    );
+  };
+}
+
+function SettingsSegmentedControl({
+  t,
+  soundtrack,
+  setSoundtrack,
+}: Pick<ReturnType<typeof useSettingsScreen>, 't' | 'soundtrack' | 'setSoundtrack'>) {
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={t('settings.soundtrack', 'Soundtrack')}
+      style={styles.segmentedControl}
+    >
+      {SOUNDTRACKS.map((track) => (
+        <Pressable
+          key={track.id}
+          accessibilityRole="radio"
+          aria-checked={soundtrack === track.id}
+          accessibilityLabel={track.name}
+          accessibilityState={{ checked: soundtrack === track.id }}
+          onPress={() => setSoundtrack(track.id)}
+          style={[styles.segment, soundtrack === track.id && styles.segmentActive]}
+        >
+          <Text style={[styles.segmentText, soundtrack === track.id && styles.segmentTextActive]}>
+            {track.name}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function SettingsPurchaseButtonContainer({ t }: Pick<ReturnType<typeof useSettingsScreen>, 't'>) {
+  return (
+    <View style={styles.purchaseButtonContainer}>
+      <GlassButton
+        title={t('settings.gameSignIn', 'Sign in to game services')}
+        onPress={() => {
+          void signInToGames()
+            .then((name) => {
+              Alert.alert(
+                t('settings.gameSignIn', 'Game services'),
+                name ?? t('settings.gameSignInFailed', 'Sign-in unavailable.'),
+              );
+            })
+            .catch(() =>
+              Alert.alert(
+                t('common.error', 'Error'),
+                t('settings.gameSignInFailed', 'Sign-in unavailable.'),
+              ),
+            );
+        }}
+        variant="secondary"
+      />
+    </View>
+  );
+}
+
+function SettingsSegmentedControlSection({
+  handedness,
+  handleHandednessChange,
+  t,
+}: Pick<ReturnType<typeof useSettingsScreen>, 'handedness' | 'handleHandednessChange' | 't'>) {
+  return (
+    <View style={styles.segmentedControl}>
+      <Pressable
+        style={[styles.segment, handedness === 'left' && styles.segmentActive]}
+        onPress={() => handleHandednessChange('left')}
+      >
+        <Text style={[styles.segmentText, handedness === 'left' && styles.segmentTextActive]}>
+          {t('settings.left')}
+        </Text>
+      </Pressable>
+      <Pressable
+        style={[styles.segment, handedness === 'right' && styles.segmentActive]}
+        onPress={() => handleHandednessChange('right')}
+      >
+        <Text style={[styles.segmentText, handedness === 'right' && styles.segmentTextActive]}>
+          {t('settings.right')}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function SettingsHeader({
+  t,
+  navigation,
+}: Pick<ReturnType<typeof useSettingsScreen>, 't' | 'navigation'>) {
+  return (
+    <View style={styles.header}>
+      <GlassButton
+        testID="settings.back"
+        title="←"
+        accessibilityLabel={t('common.back')}
+        onPress={() => navigation.goBack()}
+        variant="secondary"
+        style={styles.backButton}
+      />
+      <ChromeText size={24}>{t('settings.title')}</ChromeText>
+      <View style={styles.headerSpacer} />
+    </View>
+  );
+}
+
+function SettingsAudio({ view }: { view: ReturnType<typeof useSettingsScreen> }) {
+  return (
+    <>
+      {/* Audio Section */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>{view.t('settings.audio')}</Text>
+        <View style={styles.sectionLine} />
+      </View>
+      <View style={styles.settingRow}>
+        <Text style={styles.settingLabel}>{view.t('settings.backgroundMusic')}</Text>
+        <NeonToggle
+          accessibilityLabel={view.t('settings.backgroundMusic')}
+          value={view.musicEnabled}
+          onValueChange={view.handleMusicChange}
+        />
+      </View>
+      <Text style={[styles.settingLabel, { marginTop: 16 }]}>
+        {view.t('settings.soundtrack', 'Soundtrack')}
+      </Text>
+      <SettingsSegmentedControl
+        t={view.t}
+        soundtrack={view.soundtrack}
+        setSoundtrack={view.setSoundtrack}
+      />
+      <View style={styles.settingRow}>
+        <Text style={styles.settingLabel}>{view.t('settings.soundEffects')}</Text>
+        <NeonToggle
+          accessibilityLabel={view.t('settings.soundEffects')}
+          value={view.sfxEnabled}
+          onValueChange={view.handleSfxChange}
+        />
+      </View>
+      <View style={styles.settingRow}>
+        <Text style={styles.settingLabel}>{view.t('settings.vibration')}</Text>
+        <NeonToggle
+          accessibilityLabel={view.t('settings.vibration')}
+          value={view.hapticsEnabled}
+          onValueChange={view.handleHapticsChange}
+        />
+      </View>
+    </>
+  );
+}
+
+function SettingsAdPrivacy({ view }: { view: ReturnType<typeof useSettingsScreen> }) {
+  return (
+    <>
+      {adManager.privacyOptionsRequired && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={view.t('settings.adPrivacy')}
+          onPress={() =>
+            void adManager
+              .showPrivacyOptions()
+              .catch((error: unknown) =>
+                Alert.alert(
+                  'Privacy options unavailable',
+                  error instanceof Error ? error.message : 'Please try again later.',
+                ),
+              )
+          }
+          style={({ pressed }) => [styles.actionRow, pressed && styles.actionRowPressed]}
+        >
+          <Text style={styles.settingLabel}>{view.t('settings.adPrivacy')}</Text>
+          <Text style={styles.chevron}>→</Text>
+        </Pressable>
+      )}
+    </>
+  );
+}

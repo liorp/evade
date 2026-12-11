@@ -48,6 +48,7 @@ export function getNextTutorialStep(
 }
 
 export interface DebugAnalyticsEntry {
+  id?: number;
   name: string;
   params?: Record<string, unknown>;
   timestamp?: number | string;
@@ -69,24 +70,28 @@ export function readDebugEventLog(
     if (typeof item === 'string') {
       return { name: item };
     }
-    if (item && typeof item === 'object') {
-      const record = item as Record<string, unknown>;
-      const name =
-        typeof record.name === 'string'
-          ? record.name
-          : typeof record.event === 'string'
-            ? record.event
-            : JSON.stringify(record);
-      const params =
-        record.params && typeof record.params === 'object'
-          ? (record.params as Record<string, unknown>)
-          : undefined;
+    if (isRecord(item)) {
+      const record = item;
+      const name = (() => {
+        if (typeof record.name === 'string') {
+          return record.name;
+        }
+        if (typeof record.event === 'string') {
+          return record.event;
+        }
+        return JSON.stringify(record);
+      })();
+      const params = isRecord(record.params) ? record.params : undefined;
       const timestamp =
         typeof record.timestamp === 'number' || typeof record.timestamp === 'string'
           ? record.timestamp
           : undefined;
-      return { name, params, timestamp };
+      return { id: typeof record.id === 'number' ? record.id : undefined, name, params, timestamp };
     }
     return { name: String(item) };
   });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object';
 }

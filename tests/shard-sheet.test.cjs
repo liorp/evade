@@ -51,6 +51,7 @@ function sheet(platform) {
   const root = exports.ShardBalance();
   function find(predicate, current) {
     if (!current || typeof current !== 'object') return;
+    if (typeof current.type === 'function') return find(predicate, current.type(current.props));
     if (predicate(current)) return current;
     for (const child of [current.props?.children].flat(Infinity)) {
       const result = find(predicate, child);

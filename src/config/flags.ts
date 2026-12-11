@@ -22,45 +22,36 @@ export type Flags = {
       ? number
       : string;
 };
-export type FlagKey = keyof Flags;
+type FlagKey = keyof Flags;
+function isFlagKey(key: string): key is FlagKey {
+  return key in FLAG_DEFAULTS;
+}
+function numericLimits(key: FlagKey): [number, number] {
+  if (key === 'ads_interstitial_min_interval_s') return [60, 86400];
+  if (key === 'ads_interstitial_daily_cap') return [0, 8];
+  if (key === 'ads_interstitial_after_tasks' || key === 'ads_interstitial_min_session')
+    return [1, 10000];
+  return [0, 10000];
+}
+function sanitizeFlag(key: FlagKey, value: unknown): string | number | boolean {
+  const fallback = FLAG_DEFAULTS[key];
+  if (typeof fallback === 'boolean') {
+    if (value === true || value === 'true') return true;
+    if (value === false || value === 'false') return false;
+    return fallback;
+  }
+  if (typeof fallback === 'number') {
+    const n = numericValue(value);
+    const [min, max] = numericLimits(key);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : fallback;
+  }
+  const allowed = key === 'paywall_variant' ? ['a', 'b'] : ['yearly', 'monthly', 'lifetime'];
+  return typeof value === 'string' && allowed.includes(value) ? value : fallback;
+}
 export function sanitizeFlags(values: Partial<Record<FlagKey, unknown>>): Flags {
   const result: Flags = { ...FLAG_DEFAULTS };
-  for (const key of Object.keys(FLAG_DEFAULTS) as FlagKey[]) {
-    const value = values[key];
-    const fallback = FLAG_DEFAULTS[key];
-    if (typeof fallback === 'boolean') {
-      Object.assign(result, {
-        [key]:
-          value === true || value === 'true'
-            ? true
-            : value === false || value === 'false'
-              ? false
-              : fallback,
-      });
-    } else if (typeof fallback === 'number') {
-      const n =
-        typeof value === 'number' || (typeof value === 'string' && value.trim())
-          ? Number(value)
-          : NaN;
-      const min =
-        key === 'ads_interstitial_min_interval_s'
-          ? 60
-          : key === 'ads_interstitial_after_tasks' || key === 'ads_interstitial_min_session'
-            ? 1
-            : 0;
-      const max =
-        key === 'ads_interstitial_daily_cap'
-          ? 8
-          : key === 'ads_interstitial_min_interval_s'
-            ? 86400
-            : 10000;
-      Object.assign(result, {
-        [key]: Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : fallback,
-      });
-    } else {
-      const allowed = key === 'paywall_variant' ? ['a', 'b'] : ['yearly', 'monthly', 'lifetime'];
-      Object.assign(result, { [key]: allowed.includes(String(value)) ? value : fallback });
-    }
+  for (const key of Object.keys(FLAG_DEFAULTS).filter(isFlagKey)) {
+    Object.assign(result, { [key]: sanitizeFlag(key, values[key]) });
   }
   return result;
 }
@@ -72,14 +63,13 @@ export function setFlagOverrides(values: Partial<Record<FlagKey, unknown>>): voi
   overrides = values;
 }
 export function isUITest(): boolean {
-  return Platform.OS === 'ios'
-    ? Boolean(Settings.get('uitest'))
-    : androidLaunch.uitest === true || androidLaunch.uitest === 'true';
+  const value = Platform.OS === 'ios' ? Settings.get('uitest') : androidLaunch.uitest;
+  return value === true || value === 'true' || value === 'YES';
 }
 export function getRemoteFlags(): Flags {
   const launch: Partial<Record<FlagKey, unknown>> = {};
   if (Platform.OS === 'ios' || Platform.OS === 'android')
-    for (const key of Object.keys(FLAG_DEFAULTS) as FlagKey[]) {
+    for (const key of Object.keys(FLAG_DEFAULTS).filter(isFlagKey)) {
       const value = Platform.OS === 'ios' ? Settings.get(`rc.${key}`) : androidLaunch[`rc.${key}`];
       if (value !== undefined && value !== null) launch[key] = value;
     }
@@ -88,8 +78,9 @@ export function getRemoteFlags(): Flags {
 export async function initializeFlags(): Promise<() => void> {
   if (isWeb || isExpoGo || isUITest()) return () => {};
   try {
-    const { getApps } =
-      require('@react-native-firebase/app') as typeof import('@react-native-firebase/app');
+    const {
+      getApps,
+    }: typeof import('@react-native-firebase/app') = require('@react-native-firebase/app');
     if (!getApps().length) return () => {};
     const {
       getRemoteConfig,
@@ -99,8 +90,7 @@ export async function initializeFlags(): Promise<() => void> {
       fetchAndActivate,
       getAll,
       onConfigUpdate,
-    } =
-      require('@react-native-firebase/remote-config') as typeof import('@react-native-firebase/remote-config');
+    }: typeof import('@react-native-firebase/remote-config') = require('@react-native-firebase/remote-config');
     const config = getRemoteConfig();
     await setDefaults(config, { ...FLAG_DEFAULTS });
     await setConfigSettings(config, { minimumFetchIntervalMillis: __DEV__ ? 0 : 3600000 });
@@ -124,4 +114,10 @@ export async function initializeFlags(): Promise<() => void> {
     console.warn('Remote Config unavailable; using defaults', error);
     return () => {};
   }
+}
+
+function numericValue(value: unknown): number {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string' && value.trim()) return Number(value);
+  return NaN;
 }

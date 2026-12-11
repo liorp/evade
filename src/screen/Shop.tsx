@@ -37,125 +37,36 @@ const CATEGORIES: { key: CosmeticCategory; label: string }[] = [
   { key: 'backgroundTheme', label: 'Background' },
 ];
 
-export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
+function useShopScreen({ navigation }: ShopScreenProps) {
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<CosmeticCategory>('playerColor');
   const { balance, buyCosmetic } = useShardStore();
   const { isOwned, equipItem, equipped } = useCosmeticStore();
-
   useEffect(() => {
     trackShopCategoryViewed({ category: 'playerColor' });
   }, []);
-
   const items = getCosmeticItems(selectedCategory);
-
-  const handlePurchase = (item: CosmeticItem) => {
-    if (item.price === 0) return; // Free items don't need purchase
-
-    trackItemPreviewed({
-      item_id: item.id,
-      category: item.category,
-      price: item.price,
-    });
-
-    if (balance < item.price) {
-      Alert.alert(
-        t('shop.insufficientShards', 'Not Enough Diamonds'),
-        t('shop.needMoreShards', 'You need {{amount}} more diamonds.', {
-          amount: item.price - balance,
-        }),
-      );
-      return;
-    }
-
-    Alert.alert(
-      t('shop.confirmPurchase', 'Confirm Purchase'),
-      t('shop.purchaseMessage', 'Buy {{name}} for {{price}} diamonds?', {
-        name: item.name,
-        price: item.price,
-      }),
-      [
-        { text: t('common.cancel', 'Cancel'), style: 'cancel' },
-        {
-          text: t('shop.buy', 'Buy'),
-          onPress: async () => {
-            if (buyCosmetic(item.category, item.id)) {
-              try {
-                await flushCommerce();
-              } catch {
-                Alert.alert('Save failed', 'Your progress could not be saved. Please try again.');
-                return;
-              }
-              trackItemEquipped({ item_id: item.id, category: item.category });
-              trackItemPurchased({
-                item_id: item.id,
-                category: item.category,
-                price: item.price,
-              });
-            }
-          },
-        },
-      ],
-    );
-  };
-
+  const handlePurchase = createCosmeticPurchase(balance, t, buyCosmetic);
   const handleEquip = (item: CosmeticItem) => {
     equipItem(item.category, item.id);
     trackItemEquipped({ item_id: item.id, category: item.category });
   };
-
   const isItemEquipped = (item: CosmeticItem): boolean => {
     return equipped[item.category] === item.id;
   };
+  const renderItem = createShopItemRenderer(
+    isOwned,
+    isItemEquipped,
+    handleEquip,
+    handlePurchase,
+    t,
+  );
+  return { t, navigation, selectedCategory, setSelectedCategory, items, renderItem };
+}
 
-  const renderItem = (item: CosmeticItem) => {
-    const owned = isOwned(item.category, item.id);
-    const itemEquipped = isItemEquipped(item);
-    const isLocked = !owned && item.price > 0;
-
-    return (
-      <Pressable
-        key={item.id}
-        style={[
-          styles.itemCard,
-          itemEquipped && styles.itemCardEquipped,
-          owned && !itemEquipped && styles.itemCardOwned,
-          isLocked && styles.itemCardLocked,
-        ]}
-        onPress={() => (owned ? handleEquip(item) : handlePurchase(item))}
-      >
-        {/* Preview */}
-        <View style={styles.previewContainer}>
-          {item.preview ? (
-            <View style={[styles.colorPreview, { backgroundColor: item.preview }]} />
-          ) : (
-            <View style={styles.placeholderPreview}>
-              <Text style={styles.placeholderText}>{item.name[0]}</Text>
-            </View>
-          )}
-        </View>
-
-        {/* Info */}
-        <Text style={styles.itemName}>{item.name}</Text>
-
-        {/* Status */}
-        {itemEquipped ? (
-          <View style={styles.equippedBadge}>
-            <Text style={styles.equippedText}>{t('shop.equipped', 'Equipped')}</Text>
-          </View>
-        ) : owned ? (
-          <Text style={styles.ownedText}>{t('shop.owned', 'Owned')}</Text>
-        ) : item.price === 0 ? (
-          <Text style={styles.freeText}>{t('shop.free', 'Free')}</Text>
-        ) : (
-          <View style={styles.priceContainer}>
-            <Text style={styles.priceText}>{item.price}</Text>
-            <View style={styles.shardIcon} />
-          </View>
-        )}
-      </Pressable>
-    );
-  };
+export const ShopScreen: React.FC<ShopScreenProps> = (props) => {
+  const context = useShopScreen(props);
+  const { t, navigation, selectedCategory, setSelectedCategory, items, renderItem } = context;
 
   return (
     <View style={styles.container}>
@@ -175,33 +86,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ navigation }) => {
         </View>
 
         {/* Category Tabs */}
-        <View style={styles.tabsWrapper}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.tabsContainer}
-            contentContainerStyle={styles.tabsContent}
-          >
-            {CATEGORIES.map((cat) => (
-              <Pressable
-                key={cat.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: selectedCategory === cat.key }}
-                style={[styles.tab, selectedCategory === cat.key && styles.tabActive]}
-                onPress={() => {
-                  setSelectedCategory(cat.key);
-                  trackShopCategoryViewed({ category: cat.key });
-                }}
-              >
-                <Text
-                  style={[styles.tabText, selectedCategory === cat.key && styles.tabTextActive]}
-                >
-                  {cat.label}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
+        <ShopTabsWrapper
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+        />
 
         {/* Items Grid */}
         <ScrollView style={styles.itemsContainer} contentContainerStyle={styles.itemsGrid}>
@@ -358,3 +246,156 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
+
+function createCosmeticPurchase(
+  balance: number,
+  t: ReturnType<typeof useTranslation>['t'],
+  buyCosmetic: (category: CosmeticCategory, id: string) => boolean,
+) {
+  return (item: CosmeticItem) => {
+    if (item.price === 0) return; // Free items don't need purchase
+
+    trackItemPreviewed({
+      item_id: item.id,
+      category: item.category,
+      price: item.price,
+    });
+
+    if (balance < item.price) {
+      Alert.alert(
+        t('shop.insufficientShards', 'Not Enough Diamonds'),
+        t('shop.needMoreShards', 'You need {{amount}} more diamonds.', {
+          amount: item.price - balance,
+        }),
+      );
+      return;
+    }
+
+    Alert.alert(
+      t('shop.confirmPurchase', 'Confirm Purchase'),
+      t('shop.purchaseMessage', 'Buy {{name}} for {{price}} diamonds?', {
+        name: item.name,
+        price: item.price,
+      }),
+      [
+        { text: t('common.cancel', 'Cancel'), style: 'cancel' },
+        {
+          text: t('shop.buy', 'Buy'),
+          onPress: async () => {
+            if (buyCosmetic(item.category, item.id)) {
+              try {
+                await flushCommerce();
+              } catch {
+                Alert.alert('Save failed', 'Your progress could not be saved. Please try again.');
+                return;
+              }
+              trackItemEquipped({ item_id: item.id, category: item.category });
+              trackItemPurchased({
+                item_id: item.id,
+                category: item.category,
+                price: item.price,
+              });
+            }
+          },
+        },
+      ],
+    );
+  };
+}
+
+function createShopItemRenderer(
+  isOwned: (category: CosmeticCategory, id: string) => boolean,
+  isItemEquipped: (item: CosmeticItem) => boolean,
+  handleEquip: (item: CosmeticItem) => void,
+  handlePurchase: (item: CosmeticItem) => void,
+  t: ReturnType<typeof useTranslation>['t'],
+) {
+  return (item: CosmeticItem) => {
+    const owned = isOwned(item.category, item.id);
+    const itemEquipped = isItemEquipped(item);
+    const isLocked = !owned && item.price > 0;
+
+    return (
+      <Pressable
+        key={item.id}
+        style={[
+          styles.itemCard,
+          itemEquipped && styles.itemCardEquipped,
+          owned && !itemEquipped && styles.itemCardOwned,
+          isLocked && styles.itemCardLocked,
+        ]}
+        onPress={() => (owned ? handleEquip(item) : handlePurchase(item))}
+      >
+        {/* Preview */}
+        <View style={styles.previewContainer}>
+          {item.preview ? (
+            <View style={[styles.colorPreview, { backgroundColor: item.preview }]} />
+          ) : (
+            <View style={styles.placeholderPreview}>
+              <Text style={styles.placeholderText}>{item.name[0]}</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Info */}
+        <Text style={styles.itemName}>{item.name}</Text>
+
+        {/* Status */}
+        {(() => {
+          if (itemEquipped) {
+            return (
+              <View style={styles.equippedBadge}>
+                <Text style={styles.equippedText}>{t('shop.equipped', 'Equipped')}</Text>
+              </View>
+            );
+          }
+          if (owned) {
+            return <Text style={styles.ownedText}>{t('shop.owned', 'Owned')}</Text>;
+          }
+          if (item.price === 0) {
+            return <Text style={styles.freeText}>{t('shop.free', 'Free')}</Text>;
+          }
+          return (
+            <View style={styles.priceContainer}>
+              <Text style={styles.priceText}>{item.price}</Text>
+              <View style={styles.shardIcon} />
+            </View>
+          );
+        })()}
+      </Pressable>
+    );
+  };
+}
+
+function ShopTabsWrapper({
+  selectedCategory,
+  setSelectedCategory,
+}: Pick<ReturnType<typeof useShopScreen>, 'selectedCategory' | 'setSelectedCategory'>) {
+  return (
+    <View style={styles.tabsWrapper}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.tabsContainer}
+        contentContainerStyle={styles.tabsContent}
+      >
+        {CATEGORIES.map((cat) => (
+          <Pressable
+            key={cat.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: selectedCategory === cat.key }}
+            style={[styles.tab, selectedCategory === cat.key && styles.tabActive]}
+            onPress={() => {
+              setSelectedCategory(cat.key);
+              trackShopCategoryViewed({ category: cat.key });
+            }}
+          >
+            <Text style={[styles.tabText, selectedCategory === cat.key && styles.tabTextActive]}>
+              {cat.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}

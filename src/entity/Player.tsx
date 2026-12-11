@@ -32,7 +32,7 @@ interface PlayerProps {
   glow?: PlayerGlow;
 }
 
-export const Player: React.FC<PlayerProps> = ({
+function usePlayer({
   x,
   y,
   hasShield = false,
@@ -42,37 +42,14 @@ export const Player: React.FC<PlayerProps> = ({
   colorId = 'green',
   trail = 'none',
   glow = 'none',
-}) => {
+}: PlayerProps) {
   const colorData = PLAYER_COLORS[colorId];
   const playerColor = colorData.hex;
   const glowColor = colorData.glowHex;
-
   const shieldPulse = useSharedValue(1);
   const glowPulse = useSharedValue(1);
   const rgbProgress = useSharedValue(0);
-
-  // Glow animation based on type
-  useEffect(() => {
-    if (glow === 'pulse') {
-      glowPulse.value = withRepeat(
-        withTiming(1.3, { duration: 800, easing: Easing.inOut(Easing.ease) }),
-        -1,
-        true,
-      );
-    } else if (glow === 'rgb') {
-      rgbProgress.value = withRepeat(
-        withTiming(1, { duration: 2000, easing: Easing.linear }),
-        -1,
-        false,
-      );
-    } else if (glow === 'constant') {
-      glowPulse.value = 1.2;
-    } else {
-      glowPulse.value = 1;
-    }
-  }, [glow, glowPulse, rgbProgress]);
-
-  // Shield animation
+  useGlowAnimation(glow, glowPulse, rgbProgress);
   useEffect(() => {
     if (hasShield) {
       shieldPulse.value = withRepeat(withTiming(1.2, { duration: 300 }), -1, true);
@@ -80,9 +57,7 @@ export const Player: React.FC<PlayerProps> = ({
       shieldPulse.value = 1;
     }
   }, [hasShield, shieldPulse]);
-
   const isEnlarged = scale > 1;
-
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: x.value - GAME.PLAYER_RADIUS },
@@ -90,16 +65,13 @@ export const Player: React.FC<PlayerProps> = ({
       { scale: scale },
     ],
   }));
-
   const enlargeIndicatorStyle = useAnimatedStyle(() => ({
     opacity: isEnlarged ? 0.3 : 0,
   }));
-
   const shieldStyle = useAnimatedStyle(() => ({
     transform: [{ scale: shieldPulse.value }],
     opacity: hasShield ? 0.6 : 0,
   }));
-
   const glowStyle = useAnimatedStyle(() => {
     if (glow === 'rgb') {
       const color = interpolateColor(
@@ -117,35 +89,36 @@ export const Player: React.FC<PlayerProps> = ({
       transform: [{ scale: glowPulse.value }],
     };
   });
-
-  // Render shape
-  const renderShape = () => {
-    const baseStyle = {
-      width: GAME.PLAYER_RADIUS * 2,
-      height: GAME.PLAYER_RADIUS * 2,
-      backgroundColor: playerColor,
-    };
-
-    switch (shape) {
-      case 'square':
-        return <View style={[baseStyle, styles.square]} />;
-      case 'triangle':
-        return (
-          <View style={styles.triangleContainer}>
-            <View style={[styles.triangle, { borderBottomColor: playerColor }]} />
-          </View>
-        );
-      case 'hexagon':
-        return <View style={[baseStyle, styles.hexagon]} />;
-      case 'star':
-        return <View style={[baseStyle, styles.star]} />;
-      default:
-        return <View style={[baseStyle, styles.circle]} />;
-    }
-  };
-
-  // Trail effect - simplified (just shows when trail is active)
+  const renderShape = createPlayerShape(playerColor, shape);
   const showTrail = trail !== 'none';
+  return {
+    animatedStyle,
+    hasShield,
+    shieldStyle,
+    isEnlarged,
+    enlargeIndicatorStyle,
+    glow,
+    showTrail,
+    glowStyle,
+    renderShape,
+    showHitbox,
+  };
+}
+
+export const Player: React.FC<PlayerProps> = (props) => {
+  const context = usePlayer(props);
+  const {
+    animatedStyle,
+    hasShield,
+    shieldStyle,
+    isEnlarged,
+    enlargeIndicatorStyle,
+    glow,
+    showTrail,
+    glowStyle,
+    renderShape,
+    showHitbox,
+  } = context;
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
@@ -234,3 +207,56 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
 });
+
+function createPlayerShape(playerColor: string, shape: string) {
+  return () => {
+    const baseStyle = {
+      width: GAME.PLAYER_RADIUS * 2,
+      height: GAME.PLAYER_RADIUS * 2,
+      backgroundColor: playerColor,
+    };
+
+    switch (shape) {
+      case 'square':
+        return <View style={[baseStyle, styles.square]} />;
+      case 'triangle':
+        return (
+          <View style={styles.triangleContainer}>
+            <View style={[styles.triangle, { borderBottomColor: playerColor }]} />
+          </View>
+        );
+      case 'hexagon':
+        return <View style={[baseStyle, styles.hexagon]} />;
+      case 'star':
+        return <View style={[baseStyle, styles.star]} />;
+      default:
+        return <View style={[baseStyle, styles.circle]} />;
+    }
+  };
+}
+
+function useGlowAnimation(
+  glow: string,
+  glowPulse: SharedValue<number>,
+  rgbProgress: SharedValue<number>,
+) {
+  useEffect(() => {
+    if (glow === 'pulse') {
+      glowPulse.value = withRepeat(
+        withTiming(1.3, { duration: 800, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        true,
+      );
+    } else if (glow === 'rgb') {
+      rgbProgress.value = withRepeat(
+        withTiming(1, { duration: 2000, easing: Easing.linear }),
+        -1,
+        false,
+      );
+    } else if (glow === 'constant') {
+      glowPulse.value = 1.2;
+    } else {
+      glowPulse.value = 1;
+    }
+  }, [glow, glowPulse, rgbProgress]);
+}

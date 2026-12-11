@@ -62,7 +62,7 @@ export const PLAYER_COLORS: Record<
 };
 
 // Player shape definitions
-export const PLAYER_SHAPES: Record<PlayerShape, { name: string; price: number }> = {
+const PLAYER_SHAPES: Record<PlayerShape, { name: string; price: number }> = {
   circle: { name: 'Circle', price: 0 },
   square: { name: 'Square', price: 150 },
   triangle: { name: 'Triangle', price: 200 },
@@ -71,7 +71,7 @@ export const PLAYER_SHAPES: Record<PlayerShape, { name: string; price: number }>
 };
 
 // Player trail definitions
-export const PLAYER_TRAILS: Record<PlayerTrail, { name: string; price: number }> = {
+const PLAYER_TRAILS: Record<PlayerTrail, { name: string; price: number }> = {
   none: { name: 'None', price: 0 },
   particle: { name: 'Particle', price: 300 },
   ghost: { name: 'Ghost', price: 400 },
@@ -80,7 +80,7 @@ export const PLAYER_TRAILS: Record<PlayerTrail, { name: string; price: number }>
 };
 
 // Player glow definitions
-export const PLAYER_GLOWS: Record<PlayerGlow, { name: string; price: number }> = {
+const PLAYER_GLOWS: Record<PlayerGlow, { name: string; price: number }> = {
   none: { name: 'None', price: 0 },
   pulse: { name: 'Pulse', price: 200 },
   constant: { name: 'Constant', price: 300 },

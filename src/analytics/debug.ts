@@ -1,11 +1,12 @@
 import { getFlags } from '../state/featureFlagStore';
 import type { AnalyticsProps, AnalyticsProvider } from './provider';
 
-const events: { event: string; props: AnalyticsProps; timestamp: number }[] = [];
+let sequence = 0;
+const events: { id: number; event: string; props: AnalyticsProps; timestamp: number }[] = [];
 export const getDebugEventLog = () =>
   events.map((entry) => ({ ...entry, props: { ...entry.props } }));
 function record(event: string, props: AnalyticsProps) {
-  events.push({ event, props: { ...props }, timestamp: Date.now() });
+  events.push({ id: ++sequence, event, props: { ...props }, timestamp: Date.now() });
   if (events.length > 50) events.shift();
   if (getFlags().analyticsConsole) console.log(`[Analytics] ${event}`, props);
 }

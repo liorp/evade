@@ -18,160 +18,45 @@ function setup({
   walletMissing = false,
   quantity = 1,
 } = {}) {
-  let updated;
-  let failed;
-  let granted = false;
-  let restoring = false;
-  const finished = [];
-  const requests = [];
-  const sku = 'remove_ads';
-  const purchase = {
+  const state = {
+    platform,
+    valid,
+    env,
+    response,
+    recover,
     productId,
+    configured,
+    persistFails,
+    ackFails,
+    finishFails,
+    walletMissing,
+    quantity,
+  };
+  state.updated = undefined;
+  state.failed = undefined;
+  state.granted = false;
+  state.restoring = false;
+  state.finished = [];
+  state.requests = [];
+  state.sku = 'remove_ads';
+  state.purchase = {
+    productId: state.productId,
     id: 'transaction-1',
     purchaseState: 'purchased',
     purchaseToken: 'test-token',
-    quantity,
+    quantity: state.quantity,
   };
-  const events = [];
-  let balance = 0,
-    delivered = false;
-  const grantIds = new Set();
-  const wallet = { id: '11111111-1111-4111-8111-111111111111', token: 'a'.repeat(64) };
-  const commerce = {
-    wallet: walletMissing ? null : wallet,
-    async saveWallet(value) {
-      events.push('wallet');
-      commerce.wallet = value;
-    },
-    async applyPurchaseGrant(grant) {
-      events.push('persist');
-      if (persistFails) throw new Error('disk full');
-      if (!grant.delivered && !grantIds.has(grant.id)) balance += grant.shards;
-      grantIds.add(grant.id);
-    },
-  };
-
-  const sdk = {
-    purchaseUpdatedListener: (fn) => {
-      updated = fn;
-      return { remove() {} };
-    },
-    purchaseErrorListener: (fn) => {
-      failed = fn;
-      return { remove() {} };
-    },
-    initConnection: async () => true,
-    endConnection: async () => {},
-    fetchProducts: async () => [
-      { id: sku, displayPrice: '$3.99' },
-      { id: 'shards_100', displayPrice: '₪4.90' },
-    ],
-    requestPurchase: async (request) => {
-      events.push('request');
-      requests.push(request);
-    },
-    verifyPurchase: async () => ({ isValid: valid, latestTransaction: purchase }),
-    finishTransaction: async (transaction) => {
-      events.push('finish');
-      if (finishFails) {
-        finishFails = false;
-        throw new Error('finish interrupted');
-      }
-      finished.push(transaction);
-    },
-    restorePurchases: async () => {
-      restoring = true;
-    },
-    getAvailablePurchases: async () => (restoring || recover === 'available' ? [purchase] : []),
-    getPendingTransactionsIOS: async () => (recover === 'pending' ? [purchase] : []),
-  };
-  const exports = {};
-  const imports = {
-    'react-native': {
-      Platform: { OS: platform, select: (options) => options[platform] ?? options.default },
-    },
-    '../analytics': { trackIapInitiated() {}, trackIapCompleted() {}, trackIapFailed() {} },
-    '../utils/environment': { isWeb: false, isExpoGo: false },
-    './constants': {
-      IAP_PRODUCTS: { REMOVE_ADS: sku, SHARDS_100: 'shards_100' },
-      SHARD_PACKS: [{ productId: 'shards_100', shards: 100 }],
-    },
-    '../state/commerceStore': {
-      waitForCommerce: async () => {},
-      useCommerceStore: { getState: () => commerce },
-    },
-    '../state/purchaseStore': {
-      usePurchaseStore: {
-        getState: () => ({
-          setAdsRemoved(value) {
-            granted = value;
-          },
-        }),
-      },
-    },
-    'expo-iap': sdk,
-  };
-  const source = ts.transpileModule(readFileSync('src/iap/iapManager.ts', 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  vm.runInNewContext(source, {
-    exports,
-    require: (name) => {
-      if (!(name in imports)) throw new Error(`Unexpected import: ${name}`);
-      return imports[name];
-    },
-    console,
-    URL,
-    AbortController,
-    process: { env },
-    fetch: async (url) => {
-      const path = new URL(url).pathname;
-      if (path === '/health')
-        return {
-          ok: true,
-          json: async () => ({
-            verificationConfigured: configured,
-            consumables: { ios: configured, android: configured },
-          }),
-        };
-      if (path === '/wallet') return { ok: true, json: async () => wallet };
-      if (path === '/ack-purchase') {
-        events.push('ack');
-        if (ackFails) return { ok: false };
-        delivered = true;
-        return { ok: true, json: async () => ({ delivered: true }) };
-      }
-      return {
-        ok: true,
-        json: async () =>
-          response ?? {
-            verified: true,
-            productId: purchase.productId,
-            transactionId: purchase.id,
-            grant: { id: 'grant-1', shards: 100 * quantity, delivered },
-          },
-      };
-    },
-    setTimeout,
-    clearTimeout,
-  });
-  return {
-    sdk,
-    manager: exports.iapManager,
-    purchase,
-    finished,
-    requests,
-    granted: () => granted,
-    update: async (p = purchase) => {
-      updated(p);
-      await new Promise(setImmediate);
-    },
-    fail: (productId) => failed({ message: 'cancelled', ...(productId ? { productId } : {}) }),
-    events,
-    balance: () => balance,
-    wallet,
-    commerce,
-  };
+  state.events = [];
+  state.balance = 0;
+  state.delivered = false;
+  state.grantIds = new Set();
+  state.wallet = { id: '11111111-1111-4111-8111-111111111111', token: 'a'.repeat(64) };
+  state.commerce = createCommerceFixture(state);
+  state.sdk = createStoreSDK(state);
+  state.exports = {};
+  state.imports = createStoreImports(state);
+  loadStoreModule(state);
+  return storeFixtureResult(state);
 }
 
 test('request does not grant until a verified completed store event, then finishes nonconsumable', async () => {
@@ -421,3 +306,160 @@ test('a native error for another product cannot cancel the current checkout', as
   s.fail('shards_100');
   assert.equal(await checkout, false);
 });
+
+function createStoreSDK(state) {
+  return {
+    purchaseUpdatedListener: (fn) => {
+      state.updated = fn;
+      return { remove() {} };
+    },
+    purchaseErrorListener: (fn) => {
+      state.failed = fn;
+      return { remove() {} };
+    },
+    initConnection: async () => true,
+    endConnection: async () => {},
+    fetchProducts: async () => [
+      { id: state.sku, displayPrice: '$3.99' },
+      { id: 'shards_100', displayPrice: '₪4.90' },
+    ],
+    requestPurchase: async (request) => {
+      state.events.push('request');
+      state.requests.push(request);
+    },
+    verifyPurchase: async () => ({ isValid: state.valid, latestTransaction: state.purchase }),
+    finishTransaction: async (transaction) => {
+      state.events.push('finish');
+      if (state.finishFails) {
+        state.finishFails = false;
+        throw new Error('finish interrupted');
+      }
+      state.finished.push(transaction);
+    },
+    restorePurchases: async () => {
+      state.restoring = true;
+    },
+    getAvailablePurchases: async () =>
+      state.restoring || state.recover === 'available' ? [state.purchase] : [],
+    getPendingTransactionsIOS: async () => (state.recover === 'pending' ? [state.purchase] : []),
+  };
+}
+
+function createStoreImports(state) {
+  return {
+    'react-native': {
+      Platform: {
+        OS: state.platform,
+        select: (options) => options[state.platform] ?? options.default,
+      },
+    },
+    '../analytics': { trackIapInitiated() {}, trackIapCompleted() {}, trackIapFailed() {} },
+    '../utils/environment': { isWeb: false, isExpoGo: false },
+    './constants': {
+      IAP_PRODUCTS: { REMOVE_ADS: state.sku, SHARDS_100: 'shards_100' },
+      SHARD_PACKS: [{ productId: 'shards_100', shards: 100 }],
+    },
+    '../state/commerceStore': {
+      waitForCommerce: async () => {},
+      useCommerceStore: { getState: () => state.commerce },
+    },
+    '../state/purchaseStore': {
+      usePurchaseStore: {
+        getState: () => ({
+          setAdsRemoved(value) {
+            state.granted = value;
+          },
+        }),
+      },
+    },
+    'expo-iap': state.sdk,
+  };
+}
+
+function createBackendFetch(state) {
+  return async (url) => {
+    const path = new URL(url).pathname;
+    if (path === '/health')
+      return {
+        ok: true,
+        json: async () => ({
+          verificationConfigured: state.configured,
+          consumables: { ios: state.configured, android: state.configured },
+        }),
+      };
+    if (path === '/wallet') return { ok: true, json: async () => state.wallet };
+    if (path === '/ack-purchase') {
+      state.events.push('ack');
+      if (state.ackFails) return { ok: false };
+      state.delivered = true;
+      return { ok: true, json: async () => ({ delivered: true }) };
+    }
+    return {
+      ok: true,
+      json: async () =>
+        state.response ?? {
+          verified: true,
+          productId: state.purchase.productId,
+          transactionId: state.purchase.id,
+          grant: { id: 'grant-1', shards: 100 * state.quantity, delivered: state.delivered },
+        },
+    };
+  };
+}
+
+function loadStoreModule(state) {
+  state.source = ts.transpileModule(readFileSync('src/iap/iapManager.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  vm.runInNewContext(state.source, {
+    exports: state.exports,
+    require: (name) => {
+      if (!(name in state.imports)) throw new Error(`Unexpected import: ${name}`);
+      return state.imports[name];
+    },
+    console,
+    URL,
+    AbortController,
+    process: { env: state.env },
+    fetch: createBackendFetch(state),
+    setTimeout,
+    clearTimeout,
+  });
+}
+
+function createCommerceFixture(state) {
+  return {
+    wallet: state.walletMissing ? null : state.wallet,
+    async saveWallet(value) {
+      state.events.push('wallet');
+      state.commerce.wallet = value;
+    },
+    async applyPurchaseGrant(grant) {
+      state.events.push('persist');
+      if (state.persistFails) throw new Error('disk full');
+      if (!grant.delivered && !state.grantIds.has(grant.id)) state.balance += grant.shards;
+      state.grantIds.add(grant.id);
+    },
+  };
+}
+
+function storeFixtureResult(state) {
+  return {
+    sdk: state.sdk,
+    manager: state.exports.iapManager,
+    purchase: state.purchase,
+    finished: state.finished,
+    requests: state.requests,
+    granted: () => state.granted,
+    update: async (p = state.purchase) => {
+      state.updated(p);
+      await new Promise(setImmediate);
+    },
+    fail: (productId) =>
+      state.failed({ message: 'cancelled', ...(productId ? { productId } : {}) }),
+    events: state.events,
+    balance: () => state.balance,
+    wallet: state.wallet,
+    commerce: state.commerce,
+  };
+}

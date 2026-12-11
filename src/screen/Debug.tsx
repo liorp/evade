@@ -38,75 +38,41 @@ const BOOLEAN_FLAGS: readonly BooleanFlagKey[] = [
   'adsEnabled',
 ];
 
-export const DebugScreen: React.FC<DebugProps> = ({ navigation }) => {
+function useDebugScreen({ navigation }: DebugProps) {
   const { t } = useTranslation();
   const flags = useFeatureFlags();
   const setHasSeenTutorial = useSettingsStore((state) => state.setHasSeenTutorial);
   const addShards = useCommerceStore((state) => state.addShards);
   const [events, setEvents] = useState<DebugAnalyticsEntry[] | null>(() =>
-    readDebugEventLog(analytics as Record<string, unknown>, 50),
+    readDebugEventLog(analytics, 50),
   );
-
   const refreshEvents = useCallback(() => {
-    setEvents(readDebugEventLog(analytics as Record<string, unknown>, 50));
+    setEvents(readDebugEventLog(analytics, 50));
   }, []);
-
   const handleResetTutorial = () => {
     setHasSeenTutorial(false);
     Alert.alert(t('debug.resetTutorial'), t('debug.resetTutorialDone'));
   };
-
   const handleAddDiamonds = () => {
     addShards(1000, 'score');
     const balance = useCommerceStore.getState().balance;
     Alert.alert(t('debug.addDiamonds'), t('debug.addDiamondsDone', { balance }));
   };
-
-  const renderStepper = (
-    key: 'enemySpeedMultiplier' | 'startAtSeconds',
-    formattedValue: string,
-  ) => {
-    const spec = NUMERIC_FLAG_SPECS[key];
-    const current = flags[key];
-    const label = t(`debug.flags.${key}`);
-    const atMin = current <= spec.min;
-    const atMax = current >= spec.max;
-
-    return (
-      <View key={key} style={styles.row}>
-        <Text style={styles.label}>{label}</Text>
-        <View style={styles.stepper}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('debug.decrease', { label })}
-            accessibilityState={{ disabled: atMin }}
-            disabled={atMin}
-            onPress={() => flags.setFlag(key, stepNumericFlag(current, -1, spec))}
-            style={({ pressed }) => [
-              styles.stepButton,
-              (atMin || pressed) && styles.stepButtonDimmed,
-            ]}
-          >
-            <Text style={styles.stepButtonText}>−</Text>
-          </Pressable>
-          <Text style={styles.stepperValue}>{formattedValue}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('debug.increase', { label })}
-            accessibilityState={{ disabled: atMax }}
-            disabled={atMax}
-            onPress={() => flags.setFlag(key, stepNumericFlag(current, 1, spec))}
-            style={({ pressed }) => [
-              styles.stepButton,
-              (atMax || pressed) && styles.stepButtonDimmed,
-            ]}
-          >
-            <Text style={styles.stepButtonText}>+</Text>
-          </Pressable>
-        </View>
-      </View>
-    );
+  const renderStepper = createDebugStepper(flags, t);
+  return {
+    t,
+    navigation,
+    flags,
+    renderStepper,
+    handleResetTutorial,
+    handleAddDiamonds,
+    events,
+    refreshEvents,
   };
+}
+
+export const DebugScreen: React.FC<DebugProps> = (props) => {
+  const view = useDebugScreen(props);
 
   return (
     <View style={styles.container}>
@@ -115,65 +81,35 @@ export const DebugScreen: React.FC<DebugProps> = ({ navigation }) => {
         <View style={styles.header}>
           <GlassButton
             title="←"
-            accessibilityLabel={t('common.back')}
-            onPress={() => navigation.goBack()}
+            accessibilityLabel={view.t('common.back')}
+            onPress={() => view.navigation.goBack()}
             variant="secondary"
             style={styles.backButton}
           />
-          <ChromeText size={24}>{t('debug.title')}</ChromeText>
+          <ChromeText size={24}>{view.t('debug.title')}</ChromeText>
           <View style={styles.headerSpacer} />
         </View>
 
         <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
-          {/* Feature Flags */}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('debug.flagsSection')}</Text>
-            <View style={styles.sectionLine} />
-          </View>
-
-          {BOOLEAN_FLAGS.map((key) => {
-            const label = t(`debug.flags.${key}`);
-            return (
-              <View key={key} style={styles.row}>
-                <Text style={styles.label}>{label}</Text>
-                <NeonToggle
-                  accessibilityLabel={label}
-                  value={flags[key]}
-                  onValueChange={(value) => flags.setFlag(key, value)}
-                />
-              </View>
-            );
-          })}
-
-          {renderStepper('enemySpeedMultiplier', `${flags.enemySpeedMultiplier.toFixed(2)}x`)}
-          {renderStepper('startAtSeconds', `${flags.startAtSeconds}s`)}
-
-          <View style={styles.actionButton}>
-            <GlassButton
-              title={t('debug.resetFlags')}
-              onPress={flags.resetFlags}
-              variant="danger"
-            />
-          </View>
-
+          <DebugFlags view={view} />
           {/* Actions */}
           <View style={[styles.sectionHeader, styles.sectionMargin]}>
-            <Text style={styles.sectionTitle}>{t('debug.actionsSection')}</Text>
+            <Text style={styles.sectionTitle}>{view.t('debug.actionsSection')}</Text>
             <View style={styles.sectionLine} />
           </View>
 
           <View style={styles.actionButton}>
             <GlassButton
-              title={t('debug.resetTutorial')}
-              onPress={handleResetTutorial}
+              title={view.t('debug.resetTutorial')}
+              onPress={view.handleResetTutorial}
               variant="secondary"
               style={styles.borderedButton}
             />
           </View>
           <View style={styles.actionButton}>
             <GlassButton
-              title={t('debug.addDiamonds')}
-              onPress={handleAddDiamonds}
+              title={view.t('debug.addDiamonds')}
+              onPress={view.handleAddDiamonds}
               variant="primary"
             />
           </View>
@@ -181,11 +117,11 @@ export const DebugScreen: React.FC<DebugProps> = ({ navigation }) => {
           {/* Analytics Log */}
           <View style={[styles.sectionHeader, styles.sectionMargin]}>
             <View style={styles.analyticsHeaderRow}>
-              <Text style={styles.sectionTitle}>{t('debug.analyticsSection')}</Text>
-              {events !== null && (
+              <Text style={styles.sectionTitle}>{view.t('debug.analyticsSection')}</Text>
+              {view.events !== null && (
                 <GlassButton
-                  title={t('debug.refresh')}
-                  onPress={refreshEvents}
+                  title={view.t('debug.refresh')}
+                  onPress={view.refreshEvents}
                   variant="secondary"
                   style={styles.refreshButton}
                 />
@@ -194,30 +130,34 @@ export const DebugScreen: React.FC<DebugProps> = ({ navigation }) => {
             <View style={styles.sectionLine} />
           </View>
 
-          {events === null ? (
-            <Text style={styles.mutedText}>{t('debug.analyticsUnavailable')}</Text>
-          ) : events.length === 0 ? (
-            <Text style={styles.mutedText}>{t('debug.noEvents')}</Text>
-          ) : (
-            <ScrollView style={styles.eventList} nestedScrollEnabled>
-              {[...events].reverse().map((entry, idx) => (
-                <View
-                  key={`${entry.name}-${entry.timestamp ?? idx}-${idx}`}
-                  style={styles.eventRow}
-                >
-                  <View style={styles.eventTop}>
-                    <Text style={styles.eventName}>{entry.name}</Text>
-                    {entry.timestamp !== undefined && (
-                      <Text style={styles.eventTime}>{String(entry.timestamp)}</Text>
+          {(() => {
+            if (view.events === null) {
+              return <Text style={styles.mutedText}>{view.t('debug.analyticsUnavailable')}</Text>;
+            }
+            if (view.events.length === 0) {
+              return <Text style={styles.mutedText}>{view.t('debug.noEvents')}</Text>;
+            }
+            return (
+              <ScrollView style={styles.eventList} nestedScrollEnabled>
+                {[...view.events].reverse().map((entry) => (
+                  <View
+                    key={entry.id ?? `${entry.name}-${entry.timestamp}`}
+                    style={styles.eventRow}
+                  >
+                    <View style={styles.eventTop}>
+                      <Text style={styles.eventName}>{entry.name}</Text>
+                      {entry.timestamp !== undefined && (
+                        <Text style={styles.eventTime}>{String(entry.timestamp)}</Text>
+                      )}
+                    </View>
+                    {entry.params && Object.keys(entry.params).length > 0 && (
+                      <Text style={styles.eventParams}>{JSON.stringify(entry.params)}</Text>
                     )}
                   </View>
-                  {entry.params && Object.keys(entry.params).length > 0 && (
-                    <Text style={styles.eventParams}>{JSON.stringify(entry.params)}</Text>
-                  )}
-                </View>
-              ))}
-            </ScrollView>
-          )}
+                ))}
+              </ScrollView>
+            );
+          })()}
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -373,3 +313,88 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 });
+
+function createDebugStepper(
+  flags: ReturnType<typeof useFeatureFlags.getState>,
+  t: ReturnType<typeof useTranslation>['t'],
+) {
+  return (key: 'enemySpeedMultiplier' | 'startAtSeconds', formattedValue: string) => {
+    const spec = NUMERIC_FLAG_SPECS[key];
+    const current = flags[key];
+    const label = t(`debug.flags.${key}`);
+    const atMin = current <= spec.min;
+    const atMax = current >= spec.max;
+
+    return (
+      <View key={key} style={styles.row}>
+        <Text style={styles.label}>{label}</Text>
+        <View style={styles.stepper}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('debug.decrease', { label })}
+            accessibilityState={{ disabled: atMin }}
+            disabled={atMin}
+            onPress={() => flags.setFlag(key, stepNumericFlag(current, -1, spec))}
+            style={({ pressed }) => [
+              styles.stepButton,
+              (atMin || pressed) && styles.stepButtonDimmed,
+            ]}
+          >
+            <Text style={styles.stepButtonText}>−</Text>
+          </Pressable>
+          <Text style={styles.stepperValue}>{formattedValue}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('debug.increase', { label })}
+            accessibilityState={{ disabled: atMax }}
+            disabled={atMax}
+            onPress={() => flags.setFlag(key, stepNumericFlag(current, 1, spec))}
+            style={({ pressed }) => [
+              styles.stepButton,
+              (atMax || pressed) && styles.stepButtonDimmed,
+            ]}
+          >
+            <Text style={styles.stepButtonText}>+</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  };
+}
+
+function DebugFlags({ view }: { view: ReturnType<typeof useDebugScreen> }) {
+  return (
+    <>
+      {/* Feature Flags */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>{view.t('debug.flagsSection')}</Text>
+        <View style={styles.sectionLine} />
+      </View>
+
+      {BOOLEAN_FLAGS.map((key) => {
+        const label = view.t(`debug.flags.${key}`);
+        return (
+          <View key={key} style={styles.row}>
+            <Text style={styles.label}>{label}</Text>
+            <NeonToggle
+              accessibilityLabel={label}
+              value={view.flags[key]}
+              onValueChange={(value) => view.flags.setFlag(key, value)}
+            />
+          </View>
+        );
+      })}
+
+      {view.renderStepper('enemySpeedMultiplier', `${view.flags.enemySpeedMultiplier.toFixed(2)}x`)}
+      {view.renderStepper('startAtSeconds', `${view.flags.startAtSeconds}s`)}
+
+      <View style={styles.actionButton}>
+        <GlassButton
+          title={view.t('debug.resetFlags')}
+          onPress={view.flags.resetFlags}
+          variant="danger"
+        />
+      </View>
+    </>
+  );
+}

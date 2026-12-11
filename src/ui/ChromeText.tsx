@@ -3,13 +3,15 @@ import { Text, type TextStyle } from 'react-native';
 import { COLORS } from '../const/colors';
 
 interface ChromeTextProps {
+  testID?: string;
   children: string;
   size?: number;
   style?: TextStyle;
 }
 
-export const ChromeText: React.FC<ChromeTextProps> = ({ children, size = 48, style }) => (
+export const ChromeText: React.FC<ChromeTextProps> = ({ children, size = 48, style, testID }) => (
   <Text
+    testID={testID}
     style={{
       fontFamily: 'HazardDisplay',
       fontSize: size,

@@ -12,22 +12,15 @@ import { getFlags } from '../state/featureFlagStore';
 import { isExpoGo, isWeb } from '../utils/environment';
 import { AD_UNIT_IDS } from './constants';
 
-const Ads =
-  require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
+const Ads: typeof import('react-native-google-mobile-ads') = require('react-native-google-mobile-ads');
 const { InterstitialAd, RewardedAd, AdEventType, RewardedAdEventType } = Ads;
-
-interface AdInstance {
-  addAdEventListener: (event: string, callback: (arg?: unknown) => void) => () => void;
-  load: () => void;
-  show: () => Promise<void>;
-}
 
 class AdManager {
   private adsRemoved = false;
   privacyOptionsRequired = false;
   private active = false;
-  private interstitial: AdInstance | null = null;
-  private rewarded: AdInstance | null = null;
+  private interstitial: ReturnType<typeof InterstitialAd.createForAdRequest> | null = null;
+  private rewarded: ReturnType<typeof RewardedAd.createForAdRequest> | null = null;
   private isInterstitialLoaded = false;
   private isRewardedLoaded = false;
   private showingRewarded = false;
@@ -74,9 +67,9 @@ class AdManager {
     this.cleanupInterstitial();
     if (!this.active || this.adsRemoved || !AD_UNIT_IDS.interstitial) return;
 
-    const interstitial: AdInstance = InterstitialAd.createForAdRequest(AD_UNIT_IDS.interstitial, {
+    const interstitial = InterstitialAd.createForAdRequest(AD_UNIT_IDS.interstitial, {
       requestNonPersonalizedAdsOnly: true,
-    }) as unknown as AdInstance;
+    });
     this.interstitial = interstitial;
 
     this.interstitialUnsubscribers.push(
@@ -112,9 +105,9 @@ class AdManager {
     this.cleanupRewarded();
     if (!this.active || this.adsRemoved || !AD_UNIT_IDS.rewarded) return;
 
-    const rewarded: AdInstance = RewardedAd.createForAdRequest(AD_UNIT_IDS.rewarded, {
+    const rewarded = RewardedAd.createForAdRequest(AD_UNIT_IDS.rewarded, {
       requestNonPersonalizedAdsOnly: true,
-    }) as unknown as AdInstance;
+    });
     this.rewarded = rewarded;
 
     this.rewardedUnsubscribers.push(

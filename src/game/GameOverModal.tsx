@@ -34,7 +34,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   const { t } = useTranslation();
   if (!visible) return null;
   return (
-    <View style={styles.overlay}>
+    <View testID="results.screen" style={styles.overlay}>
       {fatalHazard?.collisionPosition && fatalHazard.enemySpeedTier && (
         <Enemy
           x={fatalHazard.collisionPosition.x}
@@ -46,6 +46,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       )}
       <SafeAreaView style={styles.content}>
         <GlassButton
+          testID="results.menu"
           title="×"
           size="large"
           accessibilityLabel={t('common.menu')}
@@ -55,8 +56,12 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           style={styles.menu}
         />
         <View style={styles.score}>
-          <ChromeText size={120}>{String(score)}</ChromeText>
-          <Text style={styles.best}>BEST {Math.max(bestScore, score)}</Text>
+          <ChromeText testID="results.score" size={120}>
+            {String(score)}
+          </ChromeText>
+          <Text testID="results.best" style={styles.best}>
+            BEST {Math.max(bestScore, score)}
+          </Text>
           {isNewBest && <Text style={styles.newBest}>New best</Text>}
           {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
         </View>

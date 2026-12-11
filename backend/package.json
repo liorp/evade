@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "node --check src/worker.mjs && node --test test/*.test.mjs",
-    "deploy": "npm run check && cd .. && sh web-deploy/build.sh && cd web-deploy && ../backend/node_modules/.bin/wrangler pages deploy ../dist --project-name evade-game --branch main --force"
+    "deploy": "npm run check && cd .. && sh web-deploy/build.sh && cd web-deploy && wrangler pages deploy ../dist --project-name evade-game --branch main --force"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.1.0",

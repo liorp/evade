@@ -14,22 +14,7 @@ module.exports = {
   plugins: [
     './plugins/withIosSceneLifecycle',
     './plugins/withAndroidLaunchFlags',
-    ...base.plugins.map((plugin) =>
-      plugin === '@react-native-firebase/app'
-        ? './plugins/withOptionalFirebase'
-        : Array.isArray(plugin) && plugin[0] === 'react-native-google-mobile-ads'
-          ? [
-              plugin[0],
-              {
-                ...plugin[1],
-                delayAppMeasurementInit: true,
-                androidAppId:
-                  process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID || plugin[1].androidAppId,
-                iosAppId: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID || plugin[1].iosAppId,
-              },
-            ]
-          : plugin,
-    ),
+    ...base.plugins.map(configurePlugin),
     [
       '@tubinex/expo-game-services',
       {
@@ -39,3 +24,17 @@ module.exports = {
     ],
   ],
 };
+
+function configurePlugin(plugin) {
+  if (plugin === '@react-native-firebase/app') return './plugins/withOptionalFirebase';
+  if (!Array.isArray(plugin) || plugin[0] !== 'react-native-google-mobile-ads') return plugin;
+  return [
+    plugin[0],
+    {
+      ...plugin[1],
+      delayAppMeasurementInit: true,
+      androidAppId: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID || plugin[1].androidAppId,
+      iosAppId: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID || plugin[1].iosAppId,
+    },
+  ];
+}

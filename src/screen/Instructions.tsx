@@ -25,7 +25,8 @@ interface InstructionsProps {
 export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const enemyColor =
-    ENEMY_THEMES[useCosmeticStore((state) => state.equipped.enemyTheme)].colors.palette[0];
+    ENEMY_THEMES[useCosmeticStore((state) => state.equipped.enemyTheme)].colors.palette[0] ??
+    COLORS.neonMagenta;
   const fromFirstPlay = route.params?.fromFirstPlay ?? false;
 
   const handleContinue = () => {

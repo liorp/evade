@@ -24,9 +24,9 @@ import type {
 
 const providers = [firebaseProvider, debugProvider];
 let fanout: ReturnType<typeof createFanout> | undefined;
-const dispatch: ReturnType<typeof createFanout> = (method, ...args) => {
+const dispatch: ReturnType<typeof createFanout> = (...operation) => {
   fanout ??= createFanout(providers);
-  return fanout(method, ...args);
+  return fanout(...operation);
 };
 export const identify = (userId: string, traits: AnalyticsProps = {}) =>
   dispatch('identify', userId, traits);

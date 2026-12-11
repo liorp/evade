@@ -45,40 +45,20 @@ const STEPS: readonly TutorialStepId[] = ['move', 'dodge', 'items', 'diamonds'];
 const STAGE_WIDTH = 280;
 const STAGE_HEIGHT = 180;
 
-export const TutorialScreen: React.FC<TutorialProps> = ({ navigation, route }) => {
+function useTutorialScreen({ navigation, route }: TutorialProps) {
   const { t } = useTranslation();
   const [stepIndex, setStepIndex] = useState(0);
   const setHasSeenTutorial = useSettingsStore((state) => state.setHasSeenTutorial);
   const equipped = useCosmeticStore((state) => state.equipped);
   const reducedMotion = useReducedMotion();
   const replay = route.params?.replay ?? false;
-
   const playerX = useSharedValue(STAGE_WIDTH / 2);
   const playerY = useSharedValue(STAGE_HEIGHT / 2);
-
-  useEffect(() => {
-    if (stepIndex === 0 && !reducedMotion) {
-      playerX.value = STAGE_WIDTH / 2 - 56;
-      playerX.value = withRepeat(
-        withSequence(
-          withTiming(STAGE_WIDTH / 2 + 56, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
-          withTiming(STAGE_WIDTH / 2 - 56, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
-        ),
-        -1,
-        false,
-      );
-    } else {
-      cancelAnimation(playerX);
-      playerX.value = STAGE_WIDTH / 2;
-    }
-    return () => cancelAnimation(playerX);
-  }, [stepIndex, reducedMotion, playerX]);
-
+  useTutorialMotion(stepIndex, reducedMotion, playerX);
   useEffect(() => trackTutorialStarted(), []);
   useEffect(() => {
-    trackTutorialStepViewed({ step: stepIndex, step_name: STEPS[stepIndex] });
+    trackTutorialStepViewed({ step: stepIndex, step_name: STEPS[stepIndex] ?? 'move' });
   }, [stepIndex]);
-
   const finish = useCallback(() => {
     setHasSeenTutorial(true);
     if (replay) {
@@ -87,7 +67,6 @@ export const TutorialScreen: React.FC<TutorialProps> = ({ navigation, route }) =
       navigation.replace('MainMenu');
     }
   }, [setHasSeenTutorial, replay, navigation]);
-
   const handleNext = useCallback(() => {
     const { nextStep, done } = getNextTutorialStep(stepIndex, STEPS.length);
     if (done) {
@@ -97,121 +76,28 @@ export const TutorialScreen: React.FC<TutorialProps> = ({ navigation, route }) =
       setStepIndex(nextStep);
     }
   }, [stepIndex, finish]);
-
   const step = STEPS[stepIndex];
   const isLastStep = stepIndex === STEPS.length - 1;
+  const renderVisual = createTutorialVisual(step, playerX, playerY, equipped, t);
+  return { t, stepIndex, step, finish, renderVisual, isLastStep, handleNext };
+}
 
-  const renderVisual = () => {
-    switch (step) {
-      case 'move':
-        return (
-          <View style={styles.stage} accessible={false}>
-            <View style={styles.dragTrack} />
-            <Player
-              x={playerX}
-              y={playerY}
-              shape={equipped.playerShape}
-              colorId={equipped.playerColor}
-              glow={equipped.playerGlow}
-              trail={equipped.playerTrail}
-            />
-          </View>
-        );
-      case 'dodge':
-        return (
-          <View style={styles.stage} accessible={false}>
-            <Enemy x={62} y={54} speedTier="slow" ttlPercent={1} theme={equipped.enemyTheme} />
-            <Enemy
-              x={144}
-              y={118}
-              speedTier="medium"
-              ttlPercent={0.55}
-              theme={equipped.enemyTheme}
-            />
-            <Enemy x={222} y={64} speedTier="fast" ttlPercent={0.15} theme={equipped.enemyTheme} />
-          </View>
-        );
-      case 'items':
-        return (
-          <View style={styles.stage} accessible={false}>
-            <View style={styles.itemsSplit}>
-              <View style={styles.itemsColumn}>
-                <Text style={styles.collectLabel}>{t('tutorial.steps.collectLabel')}</Text>
-                <View style={styles.entityRow}>
-                  <Booster x={34} y={48} type="plus" ttlPercent={1} />
-                  <Booster x={100} y={48} type="shield" ttlPercent={1} />
-                  <Booster x={166} y={48} type="multiplier" ttlPercent={1} />
-                </View>
-              </View>
-              <View style={styles.itemsDivider} />
-              <View style={styles.itemsColumnNarrow}>
-                <Text style={styles.avoidLabel}>{t('tutorial.steps.avoidLabel')}</Text>
-                <View style={styles.entitySingle}>
-                  <Debuff x={36} y={48} type="enlarge" ttlPercent={1} />
-                </View>
-              </View>
-            </View>
-          </View>
-        );
-      case 'diamonds':
-        return (
-          <View style={[styles.stage, styles.diamondsStage]} accessible={false}>
-            <View style={styles.diamondGlyph} />
-            <View style={styles.diamondBadge}>
-              <Text style={styles.diamondBadgeText}>+10 → {t('mainMenu.shop')}</Text>
-            </View>
-          </View>
-        );
-    }
-  };
+export const TutorialScreen: React.FC<TutorialProps> = (props) => {
+  const context = useTutorialScreen(props);
+  const { t, stepIndex, step, finish, renderVisual, isLastStep, handleNext } = context;
 
   return (
     <View style={styles.container}>
       <SynthwaveBackground />
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.content}>
-          <View style={styles.topBar}>
-            <Text style={styles.stepCounter}>
-              {t('tutorial.stepCounter', { current: stepIndex + 1, total: STEPS.length })}
-            </Text>
-            <GlassButton
-              title={t('tutorial.skip').toUpperCase()}
-              onPress={() => {
-                trackTutorialSkipped({ step: stepIndex });
-                finish();
-              }}
-              variant="secondary"
-              style={styles.skipButton}
-            />
-          </View>
-
-          <View style={styles.progressRow} accessible={false}>
-            {STEPS.map((id, index) => (
-              <View
-                key={id}
-                style={[styles.progressSegment, index <= stepIndex && styles.progressSegmentActive]}
-              />
-            ))}
-          </View>
-
-          <View style={styles.body}>
-            {renderVisual()}
-            <ChromeText size={44} style={styles.title}>
-              {t(`tutorial.steps.${step}Title`)}
-            </ChromeText>
-            <Text style={styles.description}>{t(`tutorial.steps.${step}Body`)}</Text>
-          </View>
-
-          <View style={styles.footer}>
-            <GlassButton
-              title={isLastStep ? t('tutorial.done') : t('tutorial.next')}
-              onPress={handleNext}
-              variant="primary"
-              size="large"
-            />
-          </View>
-        </View>
-      </SafeAreaView>
+      <TutorialSafeArea
+        t={t}
+        stepIndex={stepIndex}
+        step={step}
+        finish={finish}
+        renderVisual={renderVisual}
+        isLastStep={isLastStep}
+        handleNext={handleNext}
+      />
     </View>
   );
 };
@@ -363,3 +249,184 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
 });
+
+function createTutorialVisual(
+  step: string | undefined,
+  playerX: ReturnType<typeof useSharedValue<number>>,
+  playerY: ReturnType<typeof useSharedValue<number>>,
+  equipped: ReturnType<typeof useCosmeticStore.getState>['equipped'],
+  t: ReturnType<typeof useTranslation>['t'],
+) {
+  return () => {
+    switch (step) {
+      case 'move':
+        return (
+          <View style={styles.stage} accessible={false}>
+            <View style={styles.dragTrack} />
+            <Player
+              x={playerX}
+              y={playerY}
+              shape={equipped.playerShape}
+              colorId={equipped.playerColor}
+              glow={equipped.playerGlow}
+              trail={equipped.playerTrail}
+            />
+          </View>
+        );
+      case 'dodge':
+        return (
+          <View style={styles.stage} accessible={false}>
+            <Enemy x={62} y={54} speedTier="slow" ttlPercent={1} theme={equipped.enemyTheme} />
+            <Enemy
+              x={144}
+              y={118}
+              speedTier="medium"
+              ttlPercent={0.55}
+              theme={equipped.enemyTheme}
+            />
+            <Enemy x={222} y={64} speedTier="fast" ttlPercent={0.15} theme={equipped.enemyTheme} />
+          </View>
+        );
+      case 'items':
+        return (
+          <View style={styles.stage} accessible={false}>
+            <View style={styles.itemsSplit}>
+              <View style={styles.itemsColumn}>
+                <Text style={styles.collectLabel}>{t('tutorial.steps.collectLabel')}</Text>
+                <View style={styles.entityRow}>
+                  <Booster x={34} y={48} type="plus" ttlPercent={1} />
+                  <Booster x={100} y={48} type="shield" ttlPercent={1} />
+                  <Booster x={166} y={48} type="multiplier" ttlPercent={1} />
+                </View>
+              </View>
+              <View style={styles.itemsDivider} />
+              <View style={styles.itemsColumnNarrow}>
+                <Text style={styles.avoidLabel}>{t('tutorial.steps.avoidLabel')}</Text>
+                <View style={styles.entitySingle}>
+                  <Debuff x={36} y={48} type="enlarge" ttlPercent={1} />
+                </View>
+              </View>
+            </View>
+          </View>
+        );
+      case 'diamonds':
+        return (
+          <View style={[styles.stage, styles.diamondsStage]} accessible={false}>
+            <View style={styles.diamondGlyph} />
+            <View style={styles.diamondBadge}>
+              <Text style={styles.diamondBadgeText}>+10 → {t('mainMenu.shop')}</Text>
+            </View>
+          </View>
+        );
+    }
+  };
+}
+
+function useTutorialMotion(
+  stepIndex: number,
+  reducedMotion: boolean,
+  playerX: ReturnType<typeof useSharedValue<number>>,
+) {
+  useEffect(() => {
+    if (stepIndex === 0 && !reducedMotion) {
+      playerX.value = STAGE_WIDTH / 2 - 56;
+      playerX.value = withRepeat(
+        withSequence(
+          withTiming(STAGE_WIDTH / 2 + 56, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
+          withTiming(STAGE_WIDTH / 2 - 56, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
+        ),
+        -1,
+        false,
+      );
+    } else {
+      cancelAnimation(playerX);
+      playerX.value = STAGE_WIDTH / 2;
+    }
+    return () => cancelAnimation(playerX);
+  }, [stepIndex, reducedMotion, playerX]);
+}
+
+function TutorialSafeArea({
+  t,
+  stepIndex,
+  step,
+  finish,
+  renderVisual,
+  isLastStep,
+  handleNext,
+}: Pick<
+  ReturnType<typeof useTutorialScreen>,
+  't' | 'stepIndex' | 'step' | 'finish' | 'renderVisual' | 'isLastStep' | 'handleNext'
+>) {
+  return (
+    <TutorialSafeAreaSection
+      t={t}
+      stepIndex={stepIndex}
+      step={step}
+      finish={finish}
+      renderVisual={renderVisual}
+      isLastStep={isLastStep}
+      handleNext={handleNext}
+    />
+  );
+}
+
+function TutorialSafeAreaSection({
+  t,
+  stepIndex,
+  step,
+  finish,
+  renderVisual,
+  isLastStep,
+  handleNext,
+}: Pick<
+  ReturnType<typeof useTutorialScreen>,
+  't' | 'stepIndex' | 'step' | 'finish' | 'renderVisual' | 'isLastStep' | 'handleNext'
+>) {
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.content}>
+        <View style={styles.topBar}>
+          <Text style={styles.stepCounter}>
+            {t('tutorial.stepCounter', { current: stepIndex + 1, total: STEPS.length })}
+          </Text>
+          <GlassButton
+            title={t('tutorial.skip').toUpperCase()}
+            onPress={() => {
+              trackTutorialSkipped({ step: stepIndex });
+              finish();
+            }}
+            variant="secondary"
+            style={styles.skipButton}
+          />
+        </View>
+
+        <View style={styles.progressRow} accessible={false}>
+          {STEPS.map((id, index) => (
+            <View
+              key={id}
+              style={[styles.progressSegment, index <= stepIndex && styles.progressSegmentActive]}
+            />
+          ))}
+        </View>
+
+        <View style={styles.body}>
+          {renderVisual()}
+          <ChromeText size={44} style={styles.title}>
+            {t(`tutorial.steps.${step}Title`)}
+          </ChromeText>
+          <Text style={styles.description}>{t(`tutorial.steps.${step}Body`)}</Text>
+        </View>
+
+        <View style={styles.footer}>
+          <GlassButton
+            title={isLastStep ? t('tutorial.done') : t('tutorial.next')}
+            onPress={handleNext}
+            variant="primary"
+            size="large"
+          />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}

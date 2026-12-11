@@ -24,14 +24,14 @@ export interface GameOverData {
   enemySpeedTier?: Enemy['speedTier'];
 }
 
-export type GameEventType =
-  | 'gameOver'
-  | 'scoreUpdate'
-  | 'stateChange'
-  | 'boosterCollected'
-  | 'debuffCollected'
-  | 'closeDodge';
-export type GameEventCallback = (event: GameEventType, data?: unknown) => void;
+type GameEvent =
+  | [event: 'gameOver', data: GameOverData]
+  | [event: 'scoreUpdate', data: number]
+  | [event: 'stateChange', data?: undefined]
+  | [event: 'boosterCollected', data: Booster['type']]
+  | [event: 'debuffCollected', data: Debuff['type']]
+  | [event: 'closeDodge', data: Enemy['speedTier']];
+export type GameEventCallback = (...event: GameEvent) => void;
 
 export class GameEngine {
   private state: GameState;
@@ -88,8 +88,8 @@ export class GameEngine {
     this.eventCallback = callback;
   }
 
-  private emit(event: GameEventType, data?: unknown): void {
-    this.eventCallback?.(event, data);
+  private emit(...event: GameEvent): void {
+    this.eventCallback?.(...event);
   }
 
   getState(): GameState {
@@ -208,25 +208,28 @@ export class GameEngine {
   };
 
   private update(timestamp: number, deltaTime: number): void {
-    // Accumulate actual play time (not pause time)
     this.state.playTime += deltaTime;
-    const flags = getFlags();
     const difficulty = getDifficultyParams(this.state.playTime);
-
-    // Update active effects
     this.updateActiveEffects(timestamp);
-
-    // 1. Check collision first (but shield protects)
     const playerRadius = this.state.activeEffects.enlarge.active
       ? GAME.PLAYER_RADIUS * this.state.activeEffects.enlarge.scale
       : GAME.PLAYER_RADIUS;
+    if (this.resolveCollision(playerRadius)) return;
+    this.trackCloseDodges(playerRadius);
+    this.collectItems(timestamp);
+    this.spawnEnemies(timestamp, difficulty);
+    this.spawnBoosters(timestamp);
+    this.spawnDebuffs(timestamp);
+    this.moveEnemies(timestamp, deltaTime, difficulty);
+  }
 
+  private resolveCollision(playerRadius: number): boolean {
     const collidedEnemy = checkCollision(
       this.state.playerPosition,
       this.state.enemies,
       playerRadius,
     );
-    if (collidedEnemy && !flags.godMode) {
+    if (collidedEnemy && !getFlags().godMode) {
       if (this.state.activeEffects.shield.active) {
         // Shield absorbs hit - clear all nearby enemies
         this.state.enemies = this.state.enemies.filter(
@@ -249,10 +252,13 @@ export class GameEngine {
           enemySpeedTier: collidedEnemy.speedTier,
         };
         this.emit('gameOver', gameOverData);
-        return;
+        return true;
       }
     }
+    return false;
+  }
 
+  private trackCloseDodges(playerRadius: number): void {
     // Count a close dodge once, after an enemy leaves the near-collision band alive.
     const collisionRadius = playerRadius + GAME.ENEMY_RADIUS;
     for (const enemy of this.state.enemies) {
@@ -272,7 +278,9 @@ export class GameEngine {
         this.emit('closeDodge', enemy.speedTier);
       }
     }
+  }
 
+  private collectItems(timestamp: number): void {
     // 2. Check booster collection
     const collectedBooster = this.checkBoosterCollection();
     if (collectedBooster) {
@@ -290,7 +298,12 @@ export class GameEngine {
       this.runStats.debuffs_collected++;
       this.emit('debuffCollected', collectedDebuff.type);
     }
+  }
 
+  private spawnEnemies(
+    timestamp: number,
+    difficulty: ReturnType<typeof getDifficultyParams>,
+  ): void {
     // 3. Spawn enemies
     if (
       shouldSpawn(
@@ -312,7 +325,9 @@ export class GameEngine {
       this.state.enemies.push(enemy);
       this.state.lastSpawnTime = timestamp;
     }
+  }
 
+  private spawnBoosters(timestamp: number): void {
     // 4. Spawn boosters
     if (
       shouldSpawnBooster(this.state.lastBoosterSpawnTime, timestamp, this.state.boosters.length)
@@ -326,7 +341,9 @@ export class GameEngine {
       this.state.boosters.push(booster);
       this.state.lastBoosterSpawnTime = timestamp;
     }
+  }
 
+  private spawnDebuffs(timestamp: number): void {
     // 4b. Spawn debuffs
     if (
       shouldSpawnDebuff(
@@ -347,7 +364,13 @@ export class GameEngine {
       this.state.debuffs.push(debuff);
       this.state.lastDebuffSpawnTime = timestamp;
     }
+  }
 
+  private moveEnemies(
+    timestamp: number,
+    deltaTime: number,
+    difficulty: ReturnType<typeof getDifficultyParams>,
+  ): void {
     // 5. Remove expired boosters
     this.state.boosters = this.state.boosters.filter(
       (booster) => !isBoosterExpired(booster, timestamp),
@@ -362,19 +385,24 @@ export class GameEngine {
       this.state.playerPosition,
       deltaTime,
       timestamp,
-      difficulty.jitterIntensity,
-      this.state.screenWidth,
-      this.state.screenHeight,
-      flags.enemySpeedMultiplier,
+      {
+        jitterIntensity: difficulty.jitterIntensity,
+        screenWidth: this.state.screenWidth,
+        screenHeight: this.state.screenHeight,
+        speedMultiplier: getFlags().enemySpeedMultiplier,
+      },
     );
     this.runStats.enemies_dodged += result.removedCount;
     this.state.enemies = result.enemies;
     const liveIds = new Set(result.enemies.map((enemy) => enemy.id));
     for (const id of this.nearEnemies) if (!liveIds.has(id)) this.nearEnemies.delete(id);
     for (const id of this.dodgedEnemies) if (!liveIds.has(id)) this.dodgedEnemies.delete(id);
+    this.updateScore(result.removedCount);
+  }
 
+  private updateScore(removedCount: number): void {
     // 7. Update score - points per enemy despawned, scaled by elapsed time and enemy count
-    if (result.removedCount > 0) {
+    if (removedCount > 0) {
       const timeMultiplier = 1 + this.state.playTime / 60000; // +1x per minute
       const enemyCountMultiplier = this.getEnemyCountMultiplier();
       let pointsPerEnemy = Math.floor(
@@ -386,7 +414,7 @@ export class GameEngine {
         pointsPerEnemy *= this.state.activeEffects.multiplier.value;
       }
 
-      this.state.score += result.removedCount * pointsPerEnemy;
+      this.state.score += removedCount * pointsPerEnemy;
       this.emit('scoreUpdate', this.state.score);
     }
   }

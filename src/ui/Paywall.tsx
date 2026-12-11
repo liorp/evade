@@ -26,43 +26,24 @@ export function Paywall() {
     if (source && price && !owned) trackPaywallView(source, variant);
   }, [source, variant, price, owned]);
   return (
-    <Modal
-      visible={!!source && !!price && !owned}
-      transparent
-      animationType="fade"
-      onRequestClose={close}
-    >
+    <Modal visible={!!source && !owned} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.overlay}>
         <ScrollView contentContainerStyle={styles.sheet}>
-          <Text style={styles.title}>
-            {variant === 'b' ? `Play ad-free · ${price ?? ''}` : 'Remove Ads'}
+          <Text testID="paywall.title" style={styles.title}>
+            {variant === 'b' ? 'Play ad-free' : 'Remove Ads'}
           </Text>
-          {variant === 'b' && (
-            <GlassButton
-              title={`Remove Ads · ${price ?? ''}`}
-              onPress={() => {
-                void iapManager.purchaseRemoveAds().then((ok) => {
-                  if (ok) close();
-                  else Alert.alert('Purchase not completed');
-                });
-              }}
-            />
+          {variant === 'b' && <RemoveAdsButton price={price} close={close} />}
+          {!price && (
+            <Text testID="paywall.unavailable" style={styles.body}>
+              Store unavailable. Try again later.
+            </Text>
           )}
           <Text style={styles.body}>
             One-time purchase removes ads. Your progress and cosmetics stay on this device.
           </Text>
-          {variant === 'a' && (
-            <GlassButton
-              title={`Remove Ads · ${price ?? ''}`}
-              onPress={() => {
-                void iapManager.purchaseRemoveAds().then((ok) => {
-                  if (ok) close();
-                  else Alert.alert('Purchase not completed');
-                });
-              }}
-            />
-          )}
+          {variant === 'a' && <RemoveAdsButton price={price} close={close} />}
           <GlassButton
+            testID="paywall.restore"
             title="Restore Purchases"
             variant="secondary"
             onPress={() => {
@@ -73,16 +54,18 @@ export function Paywall() {
             }}
           />
           <GlassButton
+            testID="paywall.privacy"
             title="Privacy"
             variant="secondary"
             onPress={() => void Linking.openURL('https://liorp.dev/privacy/#evade')}
           />
           <GlassButton
+            testID="paywall.terms"
             title="Terms"
             variant="secondary"
             onPress={() => void Linking.openURL('https://liorp.dev/terms/')}
           />
-          <GlassButton title="Close" variant="secondary" onPress={close} />
+          <GlassButton testID="paywall.close" title="Close" variant="secondary" onPress={close} />
         </ScrollView>
       </View>
     </Modal>
@@ -94,3 +77,19 @@ const styles = StyleSheet.create({
   title: { color: COLORS.chromeGold, fontSize: 32, fontFamily: 'HazardDisplay' },
   body: { color: COLORS.textPrimary, fontSize: 17 },
 });
+
+function RemoveAdsButton({ price, close }: { price: string | undefined; close: () => void }) {
+  return (
+    <GlassButton
+      disabled={!price || !iapManager.isAvailable()}
+      testID="paywall.purchase"
+      title={price ? `Remove Ads · ${price}` : 'Remove Ads'}
+      onPress={() => {
+        void iapManager.purchaseRemoveAds().then((ok) => {
+          if (ok) close();
+          else Alert.alert('Purchase not completed');
+        });
+      }}
+    />
+  );
+}

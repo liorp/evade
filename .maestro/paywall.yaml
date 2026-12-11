@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+---
+- runFlow: smoke.yaml
+- tapOn:
+    id: menu.settings
+- scrollUntilVisible:
+    element:
+      id: settings.paywall
+    direction: DOWN
+- tapOn:
+    id: settings.paywall
+- extendedWaitUntil:
+    visible:
+      id: paywall.close
+    timeout: 10000
+- assertVisible:
+    id: paywall.purchase
+- assertVisible:
+    id: paywall.restore
+- assertVisible:
+    id: paywall.privacy
+- assertVisible:
+    id: paywall.terms
+- tapOn:
+    id: paywall.close
+- assertVisible:
+    id: settings.back

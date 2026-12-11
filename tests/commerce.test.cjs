@@ -41,7 +41,7 @@ function setup(initial = new Map()) {
         require(name) {
           if (name === '@react-native-async-storage/async-storage') return { default: storage };
           if (name === '../analytics') return { trackShardsChanged() {} };
-          if (name.startsWith('.')) return load(path.resolve(path.dirname(file), name + '.ts'));
+          if (name.startsWith('.')) return load(path.resolve(path.dirname(file), `${name}.ts`));
           return require(name);
         },
       },

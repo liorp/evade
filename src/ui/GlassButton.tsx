@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { COLORS } from '../const/colors';
 
 interface GlassButtonProps {
+  testID?: string;
   title: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger';
@@ -13,6 +14,7 @@ interface GlassButtonProps {
 }
 
 export const GlassButton: React.FC<GlassButtonProps> = ({
+  testID,
   title,
   onPress,
   variant = 'primary',
@@ -22,6 +24,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   accessibilityLabel,
 }) => (
   <Pressable
+    testID={testID}
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel ?? title}
     accessibilityState={{ disabled }}

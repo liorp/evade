@@ -85,15 +85,15 @@
         {
           "ios": {
             "useFrameworks": "static",
-            "forceStaticLinking": [
-              "RNFBApp",
-              "RNFBAnalytics",
-              "RNFBRemoteConfig"
-            ]
+            "forceStaticLinking": ["RNFBApp", "RNFBAnalytics", "RNFBRemoteConfig"]
           }
         }
       ],
-      "expo-tracking-transparency"
-    ]
+      "expo-tracking-transparency",
+      "./plugins/withIosLaunchFlags"
+    ],
+    "updates": {
+      "enabled": false
+    }
   }
 }

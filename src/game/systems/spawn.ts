@@ -133,13 +133,13 @@ export function getSpawnPosition(
   if (spawnZone === 'corner') {
     const corners = getCornerSpawnPoints(screenWidth, screenHeight, handedness);
     const selected = corners[Math.floor(Math.random() * corners.length)];
-    return selected.position;
+    return selected?.position ?? getRandomEdgePoint(screenWidth, screenHeight, handedness);
   } else if (spawnZone === 'edge') {
     const corners = getCornerSpawnPoints(screenWidth, screenHeight, handedness);
     const edges = getEdgeSpawnPoints(screenWidth, screenHeight, handedness);
     const all = [...corners, ...edges];
     const selected = all[Math.floor(Math.random() * all.length)];
-    return selected.position;
+    return selected?.position ?? getRandomEdgePoint(screenWidth, screenHeight, handedness);
   } else {
     return getRandomEdgePoint(screenWidth, screenHeight, handedness);
   }
@@ -198,7 +198,8 @@ export function createEnemy(position: Position, currentTime: number, playTime: n
     id: generateId(),
     position,
     heading: 0,
-    shape: SHAPES_BY_TIER[tier][Math.floor(Math.random() * SHAPES_BY_TIER[tier].length)],
+    shape:
+      SHAPES_BY_TIER[tier][Math.floor(Math.random() * SHAPES_BY_TIER[tier].length)] ?? 'circle',
     colorVariant: Math.floor(Math.random() * 3),
     jitterAngle: 0,
     lastJitterUpdate: currentTime,
@@ -222,7 +223,7 @@ export function shouldSpawn(
 // Booster spawning
 function getRandomBoosterType(): BoosterType {
   const types: BoosterType[] = ['plus', 'shield', 'multiplier'];
-  return types[Math.floor(Math.random() * types.length)];
+  return types[Math.floor(Math.random() * types.length)] ?? 'plus';
 }
 
 export function getBoosterSpawnPosition(

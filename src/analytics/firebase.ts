@@ -33,10 +33,10 @@ async function getWebAnalytics(): Promise<FirebaseAnalyticsWeb | null> {
     if (getApps().length === 0) {
       webApp = initializeApp(firebaseWebConfig);
     } else {
-      webApp = getApps()[0];
+      webApp = getApps()[0] ?? initializeApp(firebaseWebConfig);
     }
 
-    webAnalytics = getAnalytics(webApp);
+    webAnalytics = getAnalytics(webApp ?? undefined);
     return webAnalytics;
   } catch (error) {
     console.warn('[Analytics] Firebase web SDK not available:', error);
@@ -54,8 +54,9 @@ async function getNativeAnalytics(): Promise<FirebaseAnalyticsNative | null> {
   }
 
   try {
-    const { getApps } =
-      require('@react-native-firebase/app') as typeof import('@react-native-firebase/app');
+    const {
+      getApps,
+    }: typeof import('@react-native-firebase/app') = require('@react-native-firebase/app');
     if (!getApps().length) return null;
     nativeAnalytics = require('@react-native-firebase/analytics').default;
     return nativeAnalytics;
@@ -65,7 +66,7 @@ async function getNativeAnalytics(): Promise<FirebaseAnalyticsNative | null> {
   }
 }
 
-export async function logEvent(eventName: string, params?: object): Promise<void> {
+async function logEvent(eventName: string, params?: object): Promise<void> {
   try {
     if (isWeb) {
       const analytics = await getWebAnalytics();
@@ -84,7 +85,7 @@ export async function logEvent(eventName: string, params?: object): Promise<void
   }
 }
 
-export async function setUserProperty(name: string, value: string | null): Promise<void> {
+async function setUserProperty(name: string, value: string | null): Promise<void> {
   try {
     if (isWeb) {
       const analytics = await getWebAnalytics();

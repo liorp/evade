@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { create } from 'zustand';
+import { create, type StoreApi } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { trackShardsChanged } from '../analytics';
 import type {
@@ -99,7 +99,9 @@ const storage = createJSONStorage<CommerceData>(() => ({
     );
     const defaults = initial();
     const owned = { ...defaults.owned };
-    for (const category of Object.keys(legacyCategories) as CosmeticCategory[]) {
+    for (const category of Object.keys(legacyCategories).filter(
+      (key): key is CosmeticCategory => key in legacyCategories,
+    )) {
       const previous = cosmetics?.[legacyCategories[category]];
       if (Array.isArray(previous))
         owned[category] = [
@@ -121,8 +123,8 @@ const storage = createJSONStorage<CommerceData>(() => ({
   },
   setItem(key, value) {
     // One ordered whole-snapshot write keeps balance, receipts and unlocks together.
-    writes = writes.catch(() => {}).then(() => AsyncStorage.setItem(key, value));
-    return writes.catch(() => {});
+    writes = writes.catch(reportPersistenceError).then(() => AsyncStorage.setItem(key, value));
+    return writes.catch(reportPersistenceError);
   },
   removeItem: () => Promise.reject(new Error('Commerce data cannot be cleared by progress reset')),
 }));
@@ -138,7 +140,7 @@ export const useCommerceStore = create<CommerceState>()(
         if (!get().ready) {
           void waitForCommerce()
             .then(() => get().addShards(amount, source))
-            .catch(() => {});
+            .catch(reportPersistenceError);
           return;
         }
         const previous = get().balance;
@@ -173,48 +175,8 @@ export const useCommerceStore = create<CommerceState>()(
           set((state) => ({ equipped: { ...state.equipped, [category]: id } }));
       },
       isOwned: (category, id) => get().owned[category]?.includes(id) ?? false,
-      canWatchRewardedAd: () =>
-        get().ready &&
-        (get().lastRewardedAdDate !== new Date().toDateString() || get().rewardedAdsToday < 3),
-      recordRewardedAd() {
-        if (!get().canWatchRewardedAd()) return;
-        const previous = get().balance;
-        const today = new Date().toDateString();
-        set((state) => ({
-          balance: state.balance + 10,
-          totalEarned: state.totalEarned + 10,
-          lastRewardedAdDate: today,
-          rewardedAdsToday: state.lastRewardedAdDate === today ? state.rewardedAdsToday + 1 : 1,
-        }));
-        trackShardsChanged({ previous, new: get().balance, reason: 'earned' });
-      },
-      async applyPurchaseGrant(grant) {
-        await waitForCommerce();
-        if (
-          typeof grant.id !== 'string' ||
-          !grant.id ||
-          grant.id.length > 256 ||
-          !validAmount(grant.shards) ||
-          typeof grant.delivered !== 'boolean'
-        )
-          throw new Error('Invalid purchase grant');
-        const duplicate = get().processedGrants.includes(grant.id);
-        const previous = get().balance;
-        const credit = !duplicate && !grant.delivered ? grant.shards : 0;
-        set((state) => ({
-          balance: state.balance + credit,
-          totalEarned: state.totalEarned + credit,
-          processedGrants: duplicate ? state.processedGrants : [...state.processedGrants, grant.id],
-        }));
-        await flushCommerce();
-        if (credit > 0)
-          trackShardsChanged({ previous, new: previous + credit, reason: 'purchased' });
-      },
-      async saveWallet(wallet) {
-        await waitForCommerce();
-        set({ wallet });
-        await flushCommerce();
-      },
+      ...rewardedActions(set, get),
+      ...grantActions(set, get),
     }),
     {
       name: KEY,
@@ -233,7 +195,68 @@ const hydration = Promise.resolve(useCommerceStore.persist.rehydrate()).then(asy
   useCommerceStore.setState({ ready: true });
   await flushCommerce();
 });
-void hydration.catch(() => {});
+void hydration.catch(reportPersistenceError);
 export async function waitForCommerce(): Promise<void> {
   await hydration;
+}
+
+function rewardedActions(
+  set: StoreApi<CommerceState>['setState'],
+  get: StoreApi<CommerceState>['getState'],
+) {
+  return {
+    canWatchRewardedAd: () =>
+      get().ready &&
+      (get().lastRewardedAdDate !== new Date().toDateString() || get().rewardedAdsToday < 3),
+    recordRewardedAd() {
+      if (!get().canWatchRewardedAd()) return;
+      const previous = get().balance;
+      const today = new Date().toDateString();
+      set((state) => ({
+        balance: state.balance + 10,
+        totalEarned: state.totalEarned + 10,
+        lastRewardedAdDate: today,
+        rewardedAdsToday: state.lastRewardedAdDate === today ? state.rewardedAdsToday + 1 : 1,
+      }));
+      trackShardsChanged({ previous, new: get().balance, reason: 'earned' });
+    },
+  };
+}
+
+function grantActions(
+  set: StoreApi<CommerceState>['setState'],
+  get: StoreApi<CommerceState>['getState'],
+): Pick<CommerceState, 'applyPurchaseGrant' | 'saveWallet'> {
+  return {
+    async applyPurchaseGrant(grant) {
+      await waitForCommerce();
+      if (
+        typeof grant.id !== 'string' ||
+        !grant.id ||
+        grant.id.length > 256 ||
+        !validAmount(grant.shards) ||
+        typeof grant.delivered !== 'boolean'
+      )
+        throw new Error('Invalid purchase grant');
+      const duplicate = get().processedGrants.includes(grant.id);
+      const previous = get().balance;
+      const credit = !duplicate && !grant.delivered ? grant.shards : 0;
+      set((state) => ({
+        balance: state.balance + credit,
+        totalEarned: state.totalEarned + credit,
+        processedGrants: duplicate ? state.processedGrants : [...state.processedGrants, grant.id],
+      }));
+      await flushCommerce();
+      if (credit > 0) trackShardsChanged({ previous, new: previous + credit, reason: 'purchased' });
+    },
+    async saveWallet(wallet) {
+      await waitForCommerce();
+      set({ wallet });
+      await flushCommerce();
+    },
+  };
+}
+
+function reportPersistenceError(error: unknown): void {
+  console.warn('Progress storage failed', error);
 }

@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+---
+- runFlow: smoke.yaml
+- tapOn:
+    id: menu.settings
+- extendedWaitUntil:
+    visible:
+      id: settings.scroll
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: settings.restore
+    direction: DOWN
+- assertVisible:
+    id: settings.restore
+- takeScreenshot: 04-settings
+- tapOn:
+    id: settings.back
+- assertVisible:
+    id: menu.play

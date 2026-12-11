@@ -13,21 +13,28 @@ export function productionAndroidUnit(unit: string | undefined): string | undefi
     : undefined;
 }
 
+function adUnit(
+  iosTest: string,
+  androidTest: string,
+  iosRelease: string,
+  androidRelease: string | undefined,
+): string | undefined {
+  if (__DEV__) return Platform.OS === 'ios' ? iosTest : androidTest;
+  return Platform.OS === 'ios' ? iosRelease : productionAndroidUnit(androidRelease);
+}
 export const AD_UNIT_IDS = {
-  interstitial: __DEV__
-    ? Platform.OS === 'ios'
-      ? 'ca-app-pub-3940256099942544/4411468910'
-      : 'ca-app-pub-3940256099942544/1033173712'
-    : Platform.OS === 'ios'
-      ? 'ca-app-pub-4529248472834919/1993519072'
-      : productionAndroidUnit(process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID),
-  rewarded: __DEV__
-    ? Platform.OS === 'ios'
-      ? 'ca-app-pub-3940256099942544/1712485313'
-      : 'ca-app-pub-3940256099942544/5224354917'
-    : Platform.OS === 'ios'
-      ? 'ca-app-pub-4529248472834919/6035484671'
-      : productionAndroidUnit(process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID),
+  interstitial: adUnit(
+    'ca-app-pub-3940256099942544/4411468910',
+    'ca-app-pub-3940256099942544/1033173712',
+    'ca-app-pub-4529248472834919/1993519072',
+    process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID,
+  ),
+  rewarded: adUnit(
+    'ca-app-pub-3940256099942544/1712485313',
+    'ca-app-pub-3940256099942544/5224354917',
+    'ca-app-pub-4529248472834919/6035484671',
+    process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID,
+  ),
 } as const;
 
 export const AD_CONFIG = {

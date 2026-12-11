@@ -1,14 +1,15 @@
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
 import {
-  createWallet,
-  authenticateWallet,
-  recordGrant,
-  findGrant,
   acknowledgeGrant,
+  authenticateWallet,
+  createWallet,
+  findGrant,
+  recordGrant,
 } from '../src/ledger.mjs';
+
 function database() {
   const sql = new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys=ON');

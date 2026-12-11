@@ -19,7 +19,7 @@ import { iapManager } from '../iap/iapManager';
 import { useShardStore } from '../state/shardStore';
 import { GlassButton } from './GlassButton';
 
-export function ShardBalance() {
+function useDiamondSheet() {
   const { balance, canWatchRewardedAd, recordRewardedAd } = useShardStore();
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
@@ -32,35 +32,8 @@ export function ShardBalance() {
     pendingAd.current = null;
     start?.();
   };
-
-  useEffect(() => {
-    if (!visible) return;
-    let active = true;
-    void iapManager.initialize().then(() => {
-      if (active) setStoreLoaded(true);
-    });
-    const refresh = () => setAdReady(adManager.isRewardedReady());
-    refresh();
-    const timer = setInterval(refresh, 1000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [visible]);
-
-  const buy = async (productId: string) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (!(await iapManager.purchaseShards(productId)))
-        Alert.alert(
-          'Purchase unavailable',
-          'The purchase was not completed. Pending store purchases will retry when the app opens.',
-        );
-    } finally {
-      setBusy(false);
-    }
-  };
+  useStoreAvailability(visible, setStoreLoaded, setAdReady);
+  const buy = createDiamondCheckout(busy, setBusy);
   const watchAd = () => {
     if (busy || !canWatchRewardedAd() || !adManager.isRewardedReady()) return;
     setBusy(true);
@@ -79,41 +52,92 @@ export function ShardBalance() {
     setVisible(false);
     if (Platform.OS !== 'ios') InteractionManager.runAfterInteractions(afterDismiss);
   };
-  const checkoutEnabled = storeLoaded && iapManager.canPurchaseShards();
-  const dailyLimit = !canWatchRewardedAd();
+  return {
+    balance,
+    setVisible,
+    visible,
+    afterDismiss,
+    insets,
+    checkoutEnabled: storeLoaded && iapManager.canPurchaseShards(),
+    buy,
+    storeLoaded,
+    busy,
+    watchAd,
+    dailyLimit: !canWatchRewardedAd(),
+    adReady,
+  };
+}
+function createDiamondCheckout(busy: boolean, setBusy: (busy: boolean) => void) {
+  return async (productId: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (!(await iapManager.purchaseShards(productId)))
+        Alert.alert(
+          'Purchase unavailable',
+          'The purchase was not completed. Pending store purchases will retry when the app opens.',
+        );
+    } finally {
+      setBusy(false);
+    }
+  };
+}
 
+function useStoreAvailability(
+  visible: boolean,
+  setStoreLoaded: (value: boolean) => void,
+  setAdReady: (value: boolean) => void,
+) {
+  useEffect(() => {
+    if (!visible) return;
+    let active = true;
+    void iapManager.initialize().then(() => {
+      if (active) setStoreLoaded(true);
+    });
+    const refresh = () => setAdReady(adManager.isRewardedReady());
+    refresh();
+    const timer = setInterval(refresh, 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [visible, setStoreLoaded, setAdReady]);
+}
+
+export function ShardBalance() {
+  const diamondSheet = useDiamondSheet();
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Diamonds: ${balance}. Get more diamonds`}
+        accessibilityLabel={`Diamonds: ${diamondSheet.balance}. Get more diamonds`}
         accessibilityHint="Opens diamond purchases and rewarded ads"
         onPress={() => {
           trackDiamondSheetOpened();
-          setVisible(true);
+          diamondSheet.setVisible(true);
         }}
         style={styles.balance}
       >
-        <Text style={styles.balanceText}>{balance} +</Text>
+        <Text style={styles.balanceText}>{diamondSheet.balance} +</Text>
       </Pressable>
       <Modal
-        visible={visible}
+        visible={diamondSheet.visible}
         transparent
         animationType="none"
-        onDismiss={afterDismiss}
-        onRequestClose={() => setVisible(false)}
+        onDismiss={diamondSheet.afterDismiss}
+        onRequestClose={() => diamondSheet.setVisible(false)}
       >
         <View style={styles.overlay}>
           <Pressable
             style={StyleSheet.absoluteFill}
             accessibilityLabel="Dismiss diamonds sheet"
             accessibilityRole="button"
-            onPress={() => setVisible(false)}
+            onPress={() => diamondSheet.setVisible(false)}
           />
           <View
             accessibilityViewIsModal
             accessibilityLabel="Get diamonds"
-            style={[styles.sheet, { paddingBottom: Math.max(16, insets.bottom) }]}
+            style={[styles.sheet, { paddingBottom: Math.max(16, diamondSheet.insets.bottom) }]}
           >
             <View style={styles.header}>
               <Text accessibilityRole="header" style={styles.title}>
@@ -123,48 +147,19 @@ export function ShardBalance() {
                 title="Close"
                 accessibilityLabel="Close diamonds"
                 variant="secondary"
-                onPress={() => setVisible(false)}
+                onPress={() => diamondSheet.setVisible(false)}
               />
             </View>
-            <ScrollView contentContainerStyle={styles.rows}>
-              <Text style={styles.currentBalance}>{balance}</Text>
-              {SHARD_PACKS.filter(
-                (pack) => checkoutEnabled && iapManager.canPurchaseShards(pack.productId),
-              ).map((pack) => {
-                const price = iapManager.getProductPrice(pack.productId);
-                return (
-                  <GlassButton
-                    key={pack.productId}
-                    title={`${pack.shards} diamonds${price ? ` · ${price}` : ''}`}
-                    accessibilityLabel={`Buy ${pack.shards} diamonds${price ? ` for ${price}` : ''}`}
-                    onPress={() => void buy(pack.productId)}
-                    disabled={!storeLoaded || busy || !iapManager.canPurchaseShards(pack.productId)}
-                    variant="secondary"
-                    style={styles.row}
-                  />
-                );
-              })}
-              {!checkoutEnabled && (
-                <Text style={styles.notice}>Diamond purchases unavailable.</Text>
-              )}
-              <GlassButton
-                title="Watch ad · +10"
-                onPress={watchAd}
-                disabled={busy || dailyLimit || !adReady}
-                style={styles.row}
-              />
-              {(dailyLimit || !adReady) && (
-                <Text style={styles.notice}>
-                  {dailyLimit ? 'Daily ad limit reached.' : 'Ad unavailable.'}
-                </Text>
-              )}
-              {checkoutEnabled && (
-                <Text style={styles.notice}>
-                  Consumable diamonds stay on this device. They cannot be restored after clearing
-                  app data.
-                </Text>
-              )}
-            </ScrollView>
+            <DiamondOffers
+              balance={diamondSheet.balance}
+              checkoutEnabled={diamondSheet.checkoutEnabled}
+              buy={diamondSheet.buy}
+              storeLoaded={diamondSheet.storeLoaded}
+              busy={diamondSheet.busy}
+              watchAd={diamondSheet.watchAd}
+              dailyLimit={diamondSheet.dailyLimit}
+              adReady={diamondSheet.adReady}
+            />
           </View>
         </View>
       </Modal>
@@ -192,3 +187,63 @@ const styles = StyleSheet.create({
   row: { borderWidth: 1, borderColor: COLORS.gridLines, minHeight: 48 },
   notice: { color: COLORS.textMuted, fontSize: 12, lineHeight: 18 },
 });
+
+function DiamondOffers({
+  balance,
+  checkoutEnabled,
+  buy,
+  storeLoaded,
+  busy,
+  watchAd,
+  dailyLimit,
+  adReady,
+}: Pick<
+  ReturnType<typeof useDiamondSheet>,
+  | 'balance'
+  | 'checkoutEnabled'
+  | 'buy'
+  | 'storeLoaded'
+  | 'busy'
+  | 'watchAd'
+  | 'dailyLimit'
+  | 'adReady'
+>) {
+  return (
+    <ScrollView contentContainerStyle={styles.rows}>
+      <Text style={styles.currentBalance}>{balance}</Text>
+      {SHARD_PACKS.filter(
+        (pack) => checkoutEnabled && iapManager.canPurchaseShards(pack.productId),
+      ).map((pack) => {
+        const price = iapManager.getProductPrice(pack.productId);
+        return (
+          <GlassButton
+            key={pack.productId}
+            title={`${pack.shards} diamonds${price ? ` · ${price}` : ''}`}
+            accessibilityLabel={`Buy ${pack.shards} diamonds${price ? ` for ${price}` : ''}`}
+            onPress={() => void buy(pack.productId)}
+            disabled={!storeLoaded || busy || !iapManager.canPurchaseShards(pack.productId)}
+            variant="secondary"
+            style={styles.row}
+          />
+        );
+      })}
+      {!checkoutEnabled && <Text style={styles.notice}>Diamond purchases unavailable.</Text>}
+      <GlassButton
+        title="Watch ad · +10"
+        onPress={watchAd}
+        disabled={busy || dailyLimit || !adReady}
+        style={styles.row}
+      />
+      {(dailyLimit || !adReady) && (
+        <Text style={styles.notice}>
+          {dailyLimit ? 'Daily ad limit reached.' : 'Ad unavailable.'}
+        </Text>
+      )}
+      {checkoutEnabled && (
+        <Text style={styles.notice}>
+          Consumable diamonds stay on this device. They cannot be restored after clearing app data.
+        </Text>
+      )}
+    </ScrollView>
+  );
+}

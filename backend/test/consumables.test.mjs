@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
 import { exportPKCS8, generateKeyPair } from 'jose';
 import worker from '../src/worker.mjs';
+
 function database() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
@@ -37,16 +38,7 @@ test('unconfigured consumables cannot mint a wallet or accept a charge', async (
   assert.equal((await worker.fetch(request('/wallet', { platform: 'android' }), env)).status, 503);
 });
 test('verified consumable grant, durable ack and consumed-token replay are idempotent and wallet bound', async () => {
-  const { privateKey } = await generateKeyPair('RS256', { extractable: true });
-  const env = {
-    PURCHASES_DB: database(),
-    ANDROID_PACKAGE: 'com.liorpolak.evade',
-    GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: JSON.stringify({
-      type: 'service_account',
-      client_email: 'consumable@evade.iam.gserviceaccount.com',
-      private_key: await exportPKCS8(privateKey),
-    }),
-  };
+  const env = await providerEnvironment();
   const wallet = await (
     await worker.fetch(request('/wallet', { platform: 'android' }), env)
   ).json();
@@ -76,10 +68,7 @@ test('verified consumable grant, durable ack and consumed-token replay are idemp
       [1, 2].map(() => worker.fetch(request('/verify-purchase', input, wallet.token), env)),
     );
     const [a, b] = await Promise.all(responses.map((response) => response.json()));
-    assert.equal(a.verified, true);
-    assert.equal(a.grant.id, b.grant.id);
-    assert.equal(a.grant.shards, 200);
-    assert.equal(a.grant.delivered, false);
+    assertVerifiedGrant(a, b);
     assert.equal(
       (await worker.fetch(request('/verify-purchase', input, other.token), env)).status,
       403,
@@ -106,3 +95,25 @@ test('verified consumable grant, durable ack and consumed-token replay are idemp
     globalThis.fetch = original;
   }
 });
+
+async function providerEnvironment() {
+  const { privateKey } = await generateKeyPair('RS256', { extractable: true });
+  const env = {
+    PURCHASES_DB: database(),
+    ANDROID_PACKAGE: 'com.liorpolak.evade',
+    GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: JSON.stringify({
+      type: 'service_account',
+      client_email: 'consumable@evade.iam.gserviceaccount.com',
+      private_key: await exportPKCS8(privateKey),
+    }),
+  };
+
+  return env;
+}
+
+function assertVerifiedGrant(a, b) {
+  assert.equal(a.verified, true);
+  assert.equal(a.grant.id, b.grant.id);
+  assert.equal(a.grant.shards, 200);
+  assert.equal(a.grant.delivered, false);
+}

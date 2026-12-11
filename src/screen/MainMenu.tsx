@@ -71,6 +71,7 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
                 style={styles.secondaryButton}
               />
               <GlassButton
+                testID="menu.settings"
                 title={t('mainMenu.settings').toUpperCase()}
                 onPress={() => {
                   void audioManager.playMusic();
@@ -81,6 +82,7 @@ export const MainMenuScreen: React.FC<MainMenuProps> = ({ navigation }) => {
               />
             </View>
             <GlassButton
+              testID="menu.play"
               title={t('common.play')}
               onPress={handlePlay}
               variant="primary"

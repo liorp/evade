@@ -29,26 +29,18 @@ const RING_STROKE_WIDTH = 6;
 const RING_RADIUS = (RING_SIZE - RING_STROKE_WIDTH) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-export const ContinueModal: React.FC<ContinueModalProps> = ({
-  visible,
-  canContinue,
-  onContinue,
-  onDecline,
-}) => {
+function useContinueModal({ visible, onContinue, onDecline }: ContinueModalProps) {
   const { t } = useTranslation();
   const [countdown, setCountdown] = useState(COUNTDOWN_DURATION);
   const [isLoading, setIsLoading] = useState(false);
   const [countdownExpired, setCountdownExpired] = useState(false);
   const isProcessingRef = useRef(false);
-
   const ringProgress = useSharedValue(1);
-
   useEffect(() => {
     if (countdownExpired && !isProcessingRef.current) {
       onDecline();
     }
   }, [countdownExpired, onDecline]);
-
   useEffect(() => {
     if (!visible) {
       setCountdown(COUNTDOWN_DURATION);
@@ -80,11 +72,9 @@ export const ContinueModal: React.FC<ContinueModalProps> = ({
       cancelAnimation(ringProgress);
     };
   }, [visible, ringProgress]);
-
   const animatedCircleProps = useAnimatedProps(() => ({
     strokeDashoffset: RING_CIRCUMFERENCE * (1 - ringProgress.value),
   }));
-
   const handleWatchAd = async () => {
     isProcessingRef.current = true;
     setIsLoading(true);
@@ -98,43 +88,23 @@ export const ContinueModal: React.FC<ContinueModalProps> = ({
       onDecline();
     }
   };
+  return { t, animatedCircleProps, countdown, isLoading, handleWatchAd, onDecline };
+}
 
-  if (!visible || !canContinue) return null;
-
+export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
+  const context = useContinueModal(props);
+  const { t, animatedCircleProps, countdown, isLoading, handleWatchAd, onDecline } = context;
+  if (!props.visible || !props.canContinue) return null;
   return (
     <View style={styles.overlay}>
       <HexFrame width={340} height={380} color="cyan" glowPulse style={styles.frame}>
         <View style={styles.content}>
           <ChromeText size={32}>{t('continue.title', 'Continue?')}</ChromeText>
 
-          <View style={styles.countdownContainer}>
-            <Svg width={RING_SIZE} height={RING_SIZE} style={styles.ringSvg}>
-              <Circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
-                stroke={COLORS.backgroundPanel}
-                strokeWidth={RING_STROKE_WIDTH}
-                fill="none"
-              />
-              <AnimatedCircle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
-                stroke={COLORS.neonCyan}
-                strokeWidth={RING_STROKE_WIDTH}
-                fill="none"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                animatedProps={animatedCircleProps}
-                strokeLinecap="round"
-                rotation="-90"
-                origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
-              />
-            </Svg>
-            <View style={styles.countdownTextContainer}>
-              <ChromeText size={48}>{String(countdown)}</ChromeText>
-            </View>
-          </View>
+          <ContinueModalCountdownContainer
+            animatedCircleProps={animatedCircleProps}
+            countdown={countdown}
+          />
 
           <View style={styles.buttonsContainer}>
             {isLoading ? (
@@ -216,3 +186,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
 });
+
+function ContinueModalCountdownContainer({
+  animatedCircleProps,
+  countdown,
+}: Pick<ReturnType<typeof useContinueModal>, 'animatedCircleProps' | 'countdown'>) {
+  return (
+    <View style={styles.countdownContainer}>
+      <Svg width={RING_SIZE} height={RING_SIZE} style={styles.ringSvg}>
+        <Circle
+          cx={RING_SIZE / 2}
+          cy={RING_SIZE / 2}
+          r={RING_RADIUS}
+          stroke={COLORS.backgroundPanel}
+          strokeWidth={RING_STROKE_WIDTH}
+          fill="none"
+        />
+        <AnimatedCircle
+          cx={RING_SIZE / 2}
+          cy={RING_SIZE / 2}
+          r={RING_RADIUS}
+          stroke={COLORS.neonCyan}
+          strokeWidth={RING_STROKE_WIDTH}
+          fill="none"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          animatedProps={animatedCircleProps}
+          strokeLinecap="round"
+          rotation="-90"
+          origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
+        />
+      </Svg>
+      <View style={styles.countdownTextContainer}>
+        <ChromeText size={48}>{String(countdown)}</ChromeText>
+      </View>
+    </View>
+  );
+}

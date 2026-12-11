@@ -93,7 +93,7 @@ class IAPManager {
         (await iap.fetchProducts({ skus: Object.values(IAP_PRODUCTS), type: 'in-app' })) ?? [];
       this.entitlementChecked = entitlementChecked;
     } catch {
-      this.subscriptions.forEach((subscription) => subscription.remove());
+      for (const subscription of this.subscriptions) subscription.remove();
       this.subscriptions = [];
       this.connection = null;
       this.serverReady = false;
@@ -138,78 +138,85 @@ class IAPManager {
   }
   private async deliverPurchase(purchase: Purchase): Promise<boolean> {
     try {
-      const iap = getIAP(),
-        pack = SHARD_PACKS.find((pack) => pack.productId === purchase.productId);
-      if (pack) {
-        await waitForCommerce();
-        const wallet = useCommerceStore.getState().wallet;
-        if (!wallet || !purchase.purchaseToken) return false;
-        const result = await this.backend(
-          '/verify-purchase',
-          {
-            platform: Platform.OS,
-            productId: purchase.productId,
-            purchaseToken: purchase.purchaseToken,
-            transactionId: purchase.id,
-          },
-          wallet,
-        );
-        if (
-          result.verified !== true ||
-          result.productId !== purchase.productId ||
-          result.transactionId !== purchase.id
-        )
-          return false;
-        const grant = result.grant as PurchaseGrant | undefined;
-        const quantity = purchase.quantity ?? 1;
-        if (
-          !Number.isSafeInteger(quantity) ||
-          quantity < 1 ||
-          !grant ||
-          grant.shards !== pack.shards * quantity
-        )
-          return false;
-        await useCommerceStore.getState().applyPurchaseGrant(grant);
-        const ack = await this.backend('/ack-purchase', { grantId: grant.id }, wallet);
-        if (ack.delivered !== true) return false;
-        await iap.finishTransaction({ purchase, isConsumable: true });
-      } else {
-        if (Platform.OS === 'ios') {
-          const result = await iap.verifyPurchase({ apple: { sku: purchase.productId } });
-          if (!('isValid' in result) || !result.isValid || !('latestTransaction' in result))
-            return false;
-          const verified = result.latestTransaction;
-          if (
-            !verified ||
-            verified.id !== purchase.id ||
-            verified.productId !== purchase.productId ||
-            !['purchased', 'restored'].includes(verified.purchaseState) ||
-            ('revocationDateIOS' in verified && verified.revocationDateIOS)
-          )
-            return false;
-        } else {
-          if (!purchase.purchaseToken) return false;
-          const result = await this.backend('/verify-purchase', {
-            platform: 'android',
-            productId: purchase.productId,
-            purchaseToken: purchase.purchaseToken,
-            transactionId: purchase.id,
-          });
-          if (
-            result.verified !== true ||
-            result.productId !== purchase.productId ||
-            result.transactionId !== purchase.id
-          )
-            return false;
-        }
-        usePurchaseStore.getState().setAdsRemoved(true);
-        await iap.finishTransaction({ purchase, isConsumable: false });
-      }
+      const pack = SHARD_PACKS.find((pack) => pack.productId === purchase.productId);
+      if (pack) return await this.deliverShards(purchase, pack);
+      if (!(await this.verifyRemoveAds(purchase))) return false;
+      usePurchaseStore.getState().setAdsRemoved(true);
+      await getIAP().finishTransaction({ purchase, isConsumable: false });
       return true;
     } catch {
       console.warn('Purchase verification or durable delivery unavailable.');
       return false;
     }
+  }
+  private async deliverShards(
+    purchase: Purchase,
+    pack: (typeof SHARD_PACKS)[number],
+  ): Promise<boolean> {
+    await waitForCommerce();
+    const wallet = useCommerceStore.getState().wallet;
+    if (!wallet || !purchase.purchaseToken) return false;
+    const result = await this.backend(
+      '/verify-purchase',
+      {
+        platform: Platform.OS,
+        productId: purchase.productId,
+        purchaseToken: purchase.purchaseToken,
+        transactionId: purchase.id,
+      },
+      wallet,
+    );
+    if (
+      result.verified !== true ||
+      result.productId !== purchase.productId ||
+      result.transactionId !== purchase.id
+    )
+      return false;
+    const grant = parseGrant(result.grant);
+    const quantity = purchase.quantity ?? 1;
+    if (
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      !grant ||
+      grant.shards !== pack.shards * quantity
+    )
+      return false;
+    await useCommerceStore.getState().applyPurchaseGrant(grant);
+    const ack = await this.backend('/ack-purchase', { grantId: grant.id }, wallet);
+    if (ack.delivered !== true) return false;
+    await getIAP().finishTransaction({ purchase, isConsumable: true });
+    return true;
+  }
+  private async verifyRemoveAds(purchase: Purchase): Promise<boolean> {
+    if (Platform.OS === 'ios') {
+      const result = await getIAP().verifyPurchase({ apple: { sku: purchase.productId } });
+      if (!('isValid' in result) || !result.isValid || !('latestTransaction' in result))
+        return false;
+      const verified = result.latestTransaction;
+      if (
+        !verified ||
+        verified.id !== purchase.id ||
+        verified.productId !== purchase.productId ||
+        !['purchased', 'restored'].includes(verified.purchaseState) ||
+        ('revocationDateIOS' in verified && verified.revocationDateIOS)
+      )
+        return false;
+    } else {
+      if (!purchase.purchaseToken) return false;
+      const result = await this.backend('/verify-purchase', {
+        platform: 'android',
+        productId: purchase.productId,
+        purchaseToken: purchase.purchaseToken,
+        transactionId: purchase.id,
+      });
+      if (
+        result.verified !== true ||
+        result.productId !== purchase.productId ||
+        result.transactionId !== purchase.id
+      )
+        return false;
+    }
+    return true;
   }
   private async purchase(productId: string): Promise<boolean> {
     if (this.requesting) return false;
@@ -225,76 +232,85 @@ class IAPManager {
         (pack ? !this.canPurchaseShards(productId) : !this.isAvailable())
       )
         return false;
-      let wallet: Wallet | null = null;
-      if (pack) {
-        try {
-          wallet = useCommerceStore.getState().wallet;
-          if (!wallet) {
-            const result = await this.backend('/wallet', { platform: Platform.OS });
-            if (
-              typeof result.id !== 'string' ||
-              !/^[0-9a-f-]{36}$/.test(result.id) ||
-              typeof result.token !== 'string' ||
-              !/^[0-9a-f]{64}$/.test(result.token)
-            )
-              return false;
-            wallet = { id: result.id, token: result.token };
-          }
-          await useCommerceStore.getState().saveWallet(wallet);
-        } catch {
-          return false;
-        }
-      }
+      const wallet = pack ? await this.checkoutWallet() : null;
+      if (pack && !wallet) return false;
       if (this.pending) return false;
       trackIapInitiated({ product_id: productId, price: this.getProductPrice(productId) });
-      return new Promise((resolve) => {
-        const pending = {
-          productId,
-          previousTransactions: new Set(this.seenTransactions),
-          complete: (success: boolean, error = 'Purchase not completed') => {
-            if (this.pending !== pending) return;
-            clearTimeout(timeout);
-            this.pending = null;
-            if (success)
-              trackIapCompleted({
-                product_id: productId,
-                price: this.getProductPrice(productId),
-                shards_granted: pack?.shards ?? 0,
-              });
-            else trackIapFailed({ product_id: productId, error });
-            resolve(success);
-          },
-        };
-        const timeout = setTimeout(() => pending.complete(false, 'Checkout timed out'), 120000);
-        this.pending = pending;
-        getIAP()
-          .requestPurchase({
-            request:
-              Platform.OS === 'ios'
-                ? {
-                    apple: {
-                      sku: productId,
-                      ...(wallet ? { appAccountToken: wallet.id, quantity: 1 } : {}),
-                    },
-                  }
-                : {
-                    google: {
-                      skus: [productId],
-                      ...(wallet ? { obfuscatedAccountIdAndroid: wallet.id } : {}),
-                    },
-                  },
-            type: 'in-app',
-          })
-          .catch((error: unknown) =>
-            pending.complete(
-              false,
-              error instanceof Error ? error.message : 'Purchase request failed',
-            ),
-          );
-      });
+      return this.startCheckout(productId, wallet, pack?.shards ?? 0);
     } finally {
       this.requesting = false;
     }
+  }
+  private async checkoutWallet(): Promise<Wallet | null> {
+    try {
+      let wallet = useCommerceStore.getState().wallet;
+      if (!wallet) {
+        const result = await this.backend('/wallet', { platform: Platform.OS });
+        if (
+          typeof result.id !== 'string' ||
+          !/^[0-9a-f-]{36}$/.test(result.id) ||
+          typeof result.token !== 'string' ||
+          !/^[0-9a-f]{64}$/.test(result.token)
+        )
+          return null;
+        wallet = { id: result.id, token: result.token };
+      }
+      await useCommerceStore.getState().saveWallet(wallet);
+      return wallet;
+    } catch {
+      return null;
+    }
+  }
+  private startCheckout(
+    productId: string,
+    wallet: Wallet | null,
+    shards: number,
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      const pending = {
+        productId,
+        previousTransactions: new Set(this.seenTransactions),
+        complete: (success: boolean, error = 'Purchase not completed') => {
+          if (this.pending !== pending) return;
+          clearTimeout(timeout);
+          this.pending = null;
+          if (success)
+            trackIapCompleted({
+              product_id: productId,
+              price: this.getProductPrice(productId),
+              shards_granted: shards,
+            });
+          else trackIapFailed({ product_id: productId, error });
+          resolve(success);
+        },
+      };
+      const timeout = setTimeout(() => pending.complete(false, 'Checkout timed out'), 120000);
+      this.pending = pending;
+      getIAP()
+        .requestPurchase({
+          request:
+            Platform.OS === 'ios'
+              ? {
+                  apple: {
+                    sku: productId,
+                    ...(wallet ? { appAccountToken: wallet.id, quantity: 1 } : {}),
+                  },
+                }
+              : {
+                  google: {
+                    skus: [productId],
+                    ...(wallet ? { obfuscatedAccountIdAndroid: wallet.id } : {}),
+                  },
+                },
+          type: 'in-app',
+        })
+        .catch((error: unknown) =>
+          pending.complete(
+            false,
+            error instanceof Error ? error.message : 'Purchase request failed',
+          ),
+        );
+    });
   }
   purchaseRemoveAds(): Promise<boolean> {
     return this.purchase(IAP_PRODUCTS.REMOVE_ADS);
@@ -341,7 +357,7 @@ class IAPManager {
   }
   async disconnect(): Promise<void> {
     this.pending?.complete(false);
-    this.subscriptions.forEach((subscription) => subscription.remove());
+    for (const subscription of this.subscriptions) subscription.remove();
     this.subscriptions = [];
     if (this.connection) {
       await this.connection;
@@ -354,3 +370,21 @@ class IAPManager {
   }
 }
 export const iapManager = new IAPManager();
+
+function parseGrant(value: unknown): PurchaseGrant | undefined {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('id' in value) ||
+    !('shards' in value) ||
+    !('delivered' in value)
+  )
+    return undefined;
+  if (
+    typeof value.id !== 'string' ||
+    typeof value.shards !== 'number' ||
+    typeof value.delivered !== 'boolean'
+  )
+    return undefined;
+  return { id: value.id, shards: value.shards, delivered: value.delivered };
+}

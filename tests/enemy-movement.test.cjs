@@ -6,9 +6,12 @@ const ts = require('typescript');
 
 function load(path, imports = {}) {
   const exports = {};
-  vm.runInNewContext(ts.transpileModule(readFileSync(path, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-  }).outputText, { exports, require: (name) => imports[name] });
+  vm.runInNewContext(
+    ts.transpileModule(readFileSync(path, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    { exports, require: (name) => imports[name] },
+  );
   return exports;
 }
 const constants = load('src/game/constants.ts');
@@ -16,12 +19,21 @@ const { updateEnemies } = load('src/game/systems/movement.ts', { '../constants':
 
 test('enemies lock their heading, survive mid-screen, and score removal only beyond their radius', () => {
   const enemy = {
-    id: 'enemy', position: { x: 100, y: 100 }, jitterAngle: 0,
-    lastJitterUpdate: 0, spawnTime: 0, speedTier: 'slow', speed: 100,
+    id: 'enemy',
+    position: { x: 100, y: 100 },
+    jitterAngle: 0,
+    lastJitterUpdate: 0,
+    spawnTime: 0,
+    speedTier: 'slow',
+    speed: 100,
     heading: 0,
   };
   const step = (enemies, target, time, delta = 100) =>
-    updateEnemies(enemies, target, delta, time, 0, 1000, 1000);
+    updateEnemies(enemies, target, delta, time, {
+      jitterIntensity: 0,
+      screenWidth: 1000,
+      screenHeight: 1000,
+    });
   const tracking = step([enemy], { x: 100, y: 500 }, 500);
   assert.equal(tracking.enemies[0].position.y, 110);
   const locked = step(tracking.enemies, { x: 500, y: 100 }, 1100);
@@ -32,7 +44,10 @@ test('enemies lock their heading, survive mid-screen, and score removal only bey
   const edge = { ...enemy, position: { x: 1000 + constants.GAME.ENEMY_RADIUS, y: 100 } };
   assert.equal(step([edge], { x: 0, y: 0 }, 4500, 0).removedCount, 0);
   assert.equal(step([edge], { x: 0, y: 0 }, 4500).removedCount, 1);
-  assert.equal(step([enemy], { x: 0, y: 0 }, constants.GAME.ENEMY_MAX_LIFETIME + 1, 0).removedCount, 1);
+  assert.equal(
+    step([enemy], { x: 0, y: 0 }, constants.GAME.ENEMY_MAX_LIFETIME + 1, 0).removedCount,
+    1,
+  );
 });
 
 test('engine uses debug flags, starts spawning after touch, and awards points on exit', () => {
@@ -43,16 +58,25 @@ test('engine uses debug flags, starts spawning after touch, and awards points on
   const movement = load('src/game/systems/movement.ts', imports);
   const collision = load('src/game/systems/collision.ts', imports);
   const exports = {};
-  vm.runInNewContext(ts.transpileModule(readFileSync('src/game/GameEngine.ts', 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-  }).outputText, {
-    exports, performance: { now: () => 5000 }, requestAnimationFrame: () => 1,
-    require: (name) => ({
-      '../state/featureFlagStore': { getFlags: () => flags }, './constants': constants,
-      './systems/difficulty': difficulty, './systems/spawn': spawn,
-      './systems/movement': movement, './systems/collision': collision,
-    })[name],
-  });
+  vm.runInNewContext(
+    ts.transpileModule(readFileSync('src/game/GameEngine.ts', 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    {
+      exports,
+      performance: { now: () => 5000 },
+      requestAnimationFrame: () => 1,
+      require: (name) =>
+        ({
+          '../state/featureFlagStore': { getFlags: () => flags },
+          './constants': constants,
+          './systems/difficulty': difficulty,
+          './systems/spawn': spawn,
+          './systems/movement': movement,
+          './systems/collision': collision,
+        })[name],
+    },
+  );
   const engine = new exports.GameEngine(1000, 1000, 'right');
   engine.start();
   engine.resume();
@@ -62,8 +86,15 @@ test('engine uses debug flags, starts spawning after touch, and awards points on
   engine.update(5300, 100);
   assert.equal(engine.getState().enemies.length, 1);
   const state = engine.getState();
-  state.enemies = [{ ...state.enemies[0], position: { ...state.playerPosition },
-    spawnTime: 0, heading: 0, speed: 100 }];
+  state.enemies = [
+    {
+      ...state.enemies[0],
+      position: { ...state.playerPosition },
+      spawnTime: 0,
+      heading: 0,
+      speed: 100,
+    },
+  ];
   engine.update(5400, 100);
   assert.equal(state.isGameOver, false);
   assert.equal(state.enemies[0].position.x, state.playerPosition.x + 20);

@@ -75,10 +75,17 @@ export function updateEnemies(
   playerPosition: Position,
   deltaTime: number,
   currentTime: number,
-  jitterIntensity: number,
-  screenWidth: number,
-  screenHeight: number,
-  speedMultiplier = 1,
+  {
+    jitterIntensity,
+    screenWidth,
+    screenHeight,
+    speedMultiplier = 1,
+  }: {
+    jitterIntensity: number;
+    screenWidth: number;
+    screenHeight: number;
+    speedMultiplier?: number;
+  },
 ): UpdateEnemiesResult {
   const moved = enemies.map((enemy) => {
     const tracking = currentTime - enemy.spawnTime < GAME.ENEMY_TRACKING_DURATION;

@@ -9,24 +9,37 @@ function setup({ platform = 'ios', env = {}, authenticated = true } = {}) {
   const exports = {};
   const imports = {
     '../analytics': { trackGameCenterSignIn() {}, trackLeaderboardOpened() {} },
-    '@tubinex/expo-game-services': { gameServices: {
-      authentication: {
-        getState: async () => ({ status: authenticated ? 'authenticated' : 'unauthenticated' }),
-        signIn: async () => ({ status: authenticated ? 'authenticated' : 'unauthenticated', player: { displayName: 'Evade Player' } }),
+    '@tubinex/expo-game-services': {
+      gameServices: {
+        authentication: {
+          getState: async () => ({ status: authenticated ? 'authenticated' : 'unauthenticated' }),
+          signIn: async () => ({
+            status: authenticated ? 'authenticated' : 'unauthenticated',
+            player: { displayName: 'Evade Player' },
+          }),
+        },
+        leaderboards: {
+          submitScore: async (...args) => calls.push(args),
+          showUI: async () => calls.push('show'),
+        },
       },
-      leaderboards: { submitScore: async (...args) => calls.push(args), showUI: async () => calls.push('show') },
-    } },
+    },
     'react-native': { Platform: { OS: platform } },
     '../utils/environment': { isNative: platform !== 'web' },
   };
-  vm.runInNewContext(ts.transpileModule(readFileSync('src/services/gameServices.ts', 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-  }).outputText, { exports, require: (name) => imports[name], process: { env }, console });
+  vm.runInNewContext(
+    ts.transpileModule(readFileSync('src/services/gameServices.ts', 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    { exports, require: (name) => imports[name], process: { env }, console },
+  );
   return { service: exports, calls };
 }
 
 test('configured signed-in player submits a valid score and opens the native board', async () => {
-  const { service, calls } = setup({ env: { EXPO_PUBLIC_GAME_CENTER_LEADERBOARD_ID: 'evade.scores' } });
+  const { service, calls } = setup({
+    env: { EXPO_PUBLIC_GAME_CENTER_LEADERBOARD_ID: 'evade.scores' },
+  });
   assert.equal(await service.signInToGames(), 'Evade Player');
   await service.submitGameScore(42);
   assert.equal(calls[0][0], 'evade.scores');

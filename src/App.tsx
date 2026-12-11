@@ -20,7 +20,7 @@ import {
   trackSoundtrackChanged,
 } from './analytics';
 import { audioManager } from './audio/audioManager';
-import { initializeFlags } from './config/flags';
+import { initializeFlags, isUITest } from './config/flags';
 import { COLORS } from './const/colors';
 import { iapManager } from './iap/iapManager';
 import { DebugScreen } from './screen/Debug';
@@ -32,7 +32,7 @@ import { SettingsScreen } from './screen/Settings';
 import { ShopScreen } from './screen/Shop';
 import { TutorialScreen } from './screen/Tutorial';
 import { useAdStore } from './state/adStore';
-import { type FeatureFlags, useFeatureFlags } from './state/featureFlagStore';
+import { DEFAULT_FLAGS, useFeatureFlags } from './state/featureFlagStore';
 import { useHighscoreStore } from './state/highscoreStore';
 import { usePurchaseStore } from './state/purchaseStore';
 import { useSettingsStore } from './state/settingsStore';
@@ -68,8 +68,13 @@ function AppNavigator() {
 
   if (!settingsHydrated) return null;
 
-  const initialRouteName = useSettingsStore.getState().hasSeenTutorial ? 'MainMenu' : 'Tutorial';
+  const initialRouteName =
+    isUITest() || useSettingsStore.getState().hasSeenTutorial ? 'MainMenu' : 'Tutorial';
 
+  return <NavigationStack initialRouteName={initialRouteName} />;
+}
+
+function NavigationStack({ initialRouteName }: { initialRouteName: 'MainMenu' | 'Tutorial' }) {
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
@@ -134,96 +139,66 @@ export default function App() {
   const { adsRemoved } = usePurchaseStore();
   const { setAdsRemoved } = useAdStore();
 
-  useEffect(() => {
-    const setupAnalytics = async () => {
-      await initAnalytics();
-      trackAppOpened({
-        source: 'cold',
-        app_version: Constants.expoConfig?.version ?? '1.0.0',
-      });
-    };
-    setupAnalytics();
-    const beginSession = () => useAdStore.getState().beginSession();
-    let stopSessionHydration = () => {};
-    if (useAdStore.persist.hasHydrated()) beginSession();
-    else stopSessionHydration = useAdStore.persist.onFinishHydration(beginSession);
-    let disposed = false;
-    let stop = () => {};
-    void initializeFlags().then((unsubscribe) => {
-      if (disposed) unsubscribe();
-      else stop = unsubscribe;
-    });
-    return () => {
-      disposed = true;
-      stopSessionHydration();
-      stop();
-    };
-  }, []);
+  useAnalyticsStartup();
 
+  useAnalyticsSubscriptions();
+
+  useStoreStartup();
+
+  useOwnershipSync(setAdsRemoved, adsRemoved);
+
+  useAudioSync();
+
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <NavigationContainer
+        ref={navigationRef}
+        onReady={onNavigationChange}
+        onStateChange={onNavigationChange}
+      >
+        <StatusBar style="light" />
+        <AppNavigator />
+        <Paywall />
+      </NavigationContainer>
+    </GestureHandlerRootView>
+  );
+}
+
+function useAudioSync() {
   useEffect(() => {
-    const syncProperties = () => {
+    const syncAudio = () => {
+      if (!useSettingsStore.persist.hasHydrated()) return;
       const settings = useSettingsStore.getState();
-      const best = useHighscoreStore.getState().getBestScore();
-      void setUserProperties({
-        app_version: Constants.expoConfig?.version ?? '1.0.0',
-        platform: Platform.OS,
-        handedness: settings.handedness,
-        soundtrack: settings.soundtrack,
-        plan: usePurchaseStore.getState().adsRemoved ? 'removeads' : 'free',
-        has_removed_ads: usePurchaseStore.getState().adsRemoved,
-        high_score_bucket:
-          best === 0 ? '0' : best < 100 ? '1_99' : best < 1000 ? '100_999' : '1000_plus',
-      });
+      audioManager.setSfxEnabled(settings.sfxEnabled);
+      void audioManager.setMusic(settings.soundtrack, settings.musicEnabled);
     };
-    const subscriptions = [
-      useSettingsStore.subscribe((state, previous) => {
-        syncProperties();
-        if (!useSettingsStore.persist.hasHydrated()) return;
-        const keys = [
-          'handedness',
-          'musicEnabled',
-          'soundtrack',
-          'sfxEnabled',
-          'hapticsEnabled',
-          'hasSeenTutorial',
-        ] as const;
-        for (const key of keys) {
-          if (state[key] === previous[key]) continue;
-          const values = { old_value: String(previous[key]), new_value: String(state[key]) };
-          trackSettingChanged({
-            setting: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
-            ...values,
-          });
-          if (key === 'soundtrack') trackSoundtrackChanged(values);
-        }
-      }),
-      usePurchaseStore.subscribe(syncProperties),
-      useHighscoreStore.subscribe(syncProperties),
-      useFeatureFlags.subscribe((state, previous) => {
-        if (!useFeatureFlags.persist.hasHydrated()) return;
-        for (const key of Object.keys(state) as (keyof FeatureFlags)[]) {
-          if (typeof state[key] === 'function' || state[key] === previous[key]) continue;
-          trackFeatureFlagChanged({
-            flag: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
-            old_value: previous[key],
-            new_value: state[key],
-          });
-        }
-      }),
-    ];
-    syncProperties();
-    let previous = AppState.currentState;
-    const listener = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && previous !== 'background') trackAppBackgrounded();
-      if (state === 'active' && previous !== 'active') trackAppForegrounded();
-      previous = state;
+    const unsubscribe = useSettingsStore.subscribe(syncAudio);
+    const unsubscribeHydration = useSettingsStore.persist.onFinishHydration(syncAudio);
+    const appState = AppState.addEventListener('change', (state) => {
+      void audioManager.setAppActive(state === 'active');
     });
+    void audioManager.setAppActive(AppState.currentState === 'active');
+    syncAudio();
     return () => {
-      subscriptions.forEach((unsubscribe) => unsubscribe());
-      listener.remove();
+      unsubscribe();
+      unsubscribeHydration();
+      appState.remove();
+      void audioManager.unload();
     };
   }, []);
+}
 
+function useOwnershipSync(setAdsRemoved: (removed: boolean) => void, adsRemoved: boolean) {
+  useEffect(() => {
+    // Sync purchase state to ad store
+    setAdsRemoved(adsRemoved);
+    adManager.setAdsRemoved(adsRemoved);
+  }, [adsRemoved, setAdsRemoved]);
+}
+
+function useStoreStartup() {
   useEffect(() => {
     let disposed = false;
     let cancelHydration: (() => void) | undefined;
@@ -254,48 +229,107 @@ export default function App() {
       void iapManager.disconnect();
     };
   }, []);
+}
 
+function useAnalyticsSubscriptions() {
   useEffect(() => {
-    // Sync purchase state to ad store
-    setAdsRemoved(adsRemoved);
-    adManager.setAdsRemoved(adsRemoved);
-  }, [adsRemoved, setAdsRemoved]);
-
-  useEffect(() => {
-    const syncAudio = () => {
-      if (!useSettingsStore.persist.hasHydrated()) return;
-      const settings = useSettingsStore.getState();
-      audioManager.setSfxEnabled(settings.sfxEnabled);
-      void audioManager.setMusic(settings.soundtrack, settings.musicEnabled);
-    };
-    const unsubscribe = useSettingsStore.subscribe(syncAudio);
-    const unsubscribeHydration = useSettingsStore.persist.onFinishHydration(syncAudio);
-    const appState = AppState.addEventListener('change', (state) => {
-      void audioManager.setAppActive(state === 'active');
+    const subscriptions = [
+      useSettingsStore.subscribe((state, previous) => {
+        syncProperties();
+        if (!useSettingsStore.persist.hasHydrated()) return;
+        const keys = [
+          'handedness',
+          'musicEnabled',
+          'soundtrack',
+          'sfxEnabled',
+          'hapticsEnabled',
+          'hasSeenTutorial',
+        ] as const;
+        for (const key of keys) {
+          if (state[key] === previous[key]) continue;
+          const values = { old_value: String(previous[key]), new_value: String(state[key]) };
+          trackSettingChanged({
+            setting: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            ...values,
+          });
+          if (key === 'soundtrack') trackSoundtrackChanged(values);
+        }
+      }),
+      usePurchaseStore.subscribe(syncProperties),
+      useHighscoreStore.subscribe(syncProperties),
+      useFeatureFlags.subscribe((state, previous) => {
+        if (!useFeatureFlags.persist.hasHydrated()) return;
+        for (const key of Object.keys(DEFAULT_FLAGS).filter(
+          (key): key is keyof typeof DEFAULT_FLAGS => key in DEFAULT_FLAGS,
+        )) {
+          if (typeof state[key] === 'function' || state[key] === previous[key]) continue;
+          trackFeatureFlagChanged({
+            flag: key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`),
+            old_value: previous[key],
+            new_value: state[key],
+          });
+        }
+      }),
+    ];
+    syncProperties();
+    let previous = AppState.currentState;
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'background' && previous !== 'background') trackAppBackgrounded();
+      if (state === 'active' && previous !== 'active') trackAppForegrounded();
+      previous = state;
     });
-    void audioManager.setAppActive(AppState.currentState === 'active');
-    syncAudio();
     return () => {
-      unsubscribe();
-      unsubscribeHydration();
-      appState.remove();
-      void audioManager.unload();
+      for (const unsubscribe of subscriptions) unsubscribe();
+      listener.remove();
     };
   }, []);
+}
 
-  if (!fontsLoaded && !fontError) return null;
+function useAnalyticsStartup() {
+  useEffect(() => {
+    const setupAnalytics = async () => {
+      await initAnalytics();
+      trackAppOpened({
+        source: 'cold',
+        app_version: Constants.expoConfig?.version ?? '1.0.0',
+      });
+    };
+    setupAnalytics();
+    const beginSession = () => useAdStore.getState().beginSession();
+    let stopSessionHydration = () => {};
+    if (useAdStore.persist.hasHydrated()) beginSession();
+    else stopSessionHydration = useAdStore.persist.onFinishHydration(beginSession);
+    let disposed = false;
+    let stop = () => {};
+    void initializeFlags().then((unsubscribe) => {
+      if (disposed) unsubscribe();
+      else stop = unsubscribe;
+    });
+    return () => {
+      disposed = true;
+      stopSessionHydration();
+      stop();
+    };
+  }, []);
+}
 
-  return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer
-        ref={navigationRef}
-        onReady={onNavigationChange}
-        onStateChange={onNavigationChange}
-      >
-        <StatusBar style="light" />
-        <AppNavigator />
-        <Paywall />
-      </NavigationContainer>
-    </GestureHandlerRootView>
-  );
+function syncProperties() {
+  const settings = useSettingsStore.getState();
+  const best = useHighscoreStore.getState().getBestScore();
+  void setUserProperties({
+    app_version: Constants.expoConfig?.version ?? '1.0.0',
+    platform: Platform.OS,
+    handedness: settings.handedness,
+    soundtrack: settings.soundtrack,
+    plan: usePurchaseStore.getState().adsRemoved ? 'removeads' : 'free',
+    has_removed_ads: usePurchaseStore.getState().adsRemoved,
+    high_score_bucket: scoreBucket(best),
+  });
+}
+
+function scoreBucket(best: number): string {
+  if (best === 0) return '0';
+  if (best < 100) return '1_99';
+  if (best < 1000) return '100_999';
+  return '1000_plus';
 }

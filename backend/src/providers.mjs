@@ -1,6 +1,7 @@
-import { importPKCS8, SignJWT } from 'jose';
 import { Buffer } from 'node:buffer';
+import { importPKCS8, SignJWT } from 'jose';
 import { appleRoots } from './apple-roots.mjs';
+
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
 let cachedToken;
@@ -103,53 +104,44 @@ export async function verifyProvider(input, env, walletId = null) {
       input.productId !== env.REMOVE_ADS_PRODUCT_ID)
   )
     return null;
-  if (input.platform === 'ios') {
-    if (!/^\d+$/.test(input.transactionId)) return null;
-    // jsrsasign initializes randomness; Workers require its SDK import inside a request.
-    const { APIException, AppStoreServerAPIClient, Environment, SignedDataVerifier, Type } =
-      await import('@apple/app-store-server-library');
-    const environment =
-      env.APPLE_ENVIRONMENT === 'Sandbox' ? Environment.SANDBOX : Environment.PRODUCTION;
-    const client = new AppStoreServerAPIClient(
-      env.APPLE_IAP_PRIVATE_KEY,
-      env.APPLE_IAP_KEY_ID,
-      env.APPLE_IAP_ISSUER_ID,
-      env.APPLE_BUNDLE_ID,
-      environment,
-    );
-    let response;
-    try {
-      response = await client.getTransactionInfo(input.transactionId);
-    } catch (error) {
-      if (error instanceof APIException && error.httpStatusCode === 404) return null;
-      throw error;
-    }
-    if (!nonempty(response?.signedTransactionInfo)) return null;
-    const verifier = new SignedDataVerifier(
-      appleRoots.map((root) => Buffer.from(root, 'base64')),
-      true,
-      environment,
-      env.APPLE_BUNDLE_ID,
-      env.APPLE_APP_ID ? Number(env.APPLE_APP_ID) : undefined,
-    );
-    const purchase = await verifier.verifyAndDecodeTransaction(response.signedTransactionInfo);
-    if (
-      !purchase ||
-      purchase.transactionId !== input.transactionId ||
-      purchase.productId !== input.productId ||
-      purchase.bundleId !== env.APPLE_BUNDLE_ID ||
-      purchase.environment !== environment ||
-      purchase.revocationDate != null ||
-      purchase.revocationReason != null ||
-      purchase.type !== Type.CONSUMABLE ||
-      !nonempty(purchase.appAccountToken) ||
-      purchase.appAccountToken.toLowerCase() !== walletId.toLowerCase() ||
-      !Number.isSafeInteger(purchase.quantity) ||
-      purchase.quantity < 1
-    )
-      return null;
-    return { quantity: purchase.quantity };
+  if (input.platform === 'ios') return verifyApple(input, env, walletId);
+  return verifyGoogle(input, env, walletId, hasWallet);
+}
+
+async function verifyApple(input, env, walletId) {
+  if (!/^\d+$/.test(input.transactionId)) return null;
+  // jsrsasign initializes randomness; Workers require its SDK import inside a request.
+  const { APIException, AppStoreServerAPIClient, Environment, SignedDataVerifier, Type } =
+    await import('@apple/app-store-server-library');
+  const environment =
+    env.APPLE_ENVIRONMENT === 'Sandbox' ? Environment.SANDBOX : Environment.PRODUCTION;
+  const client = new AppStoreServerAPIClient(
+    env.APPLE_IAP_PRIVATE_KEY,
+    env.APPLE_IAP_KEY_ID,
+    env.APPLE_IAP_ISSUER_ID,
+    env.APPLE_BUNDLE_ID,
+    environment,
+  );
+  let response;
+  try {
+    response = await client.getTransactionInfo(input.transactionId);
+  } catch (error) {
+    if (error instanceof APIException && error.httpStatusCode === 404) return null;
+    throw error;
   }
+  if (!nonempty(response?.signedTransactionInfo)) return null;
+  const verifier = new SignedDataVerifier(
+    appleRoots.map((root) => Buffer.from(root, 'base64')),
+    true,
+    environment,
+    env.APPLE_BUNDLE_ID,
+    env.APPLE_APP_ID ? Number(env.APPLE_APP_ID) : undefined,
+  );
+  const purchase = await verifier.verifyAndDecodeTransaction(response.signedTransactionInfo);
+  return validateApplePurchase(purchase, input, env, walletId, environment, Type);
+}
+
+async function verifyGoogle(input, env, walletId, hasWallet) {
   const account = googleAccount(env);
   const token = await accessToken(account);
   const response = await fetch(
@@ -177,4 +169,24 @@ export async function verifyProvider(input, env, walletId = null) {
   )
     return null;
   return { quantity };
+}
+
+function validateApplePurchase(purchase, input, env, walletId, environment, Type) {
+  if (
+    !purchase ||
+    purchase.transactionId !== input.transactionId ||
+    purchase.productId !== input.productId ||
+    purchase.bundleId !== env.APPLE_BUNDLE_ID ||
+    purchase.environment !== environment ||
+    purchase.revocationDate != null ||
+    purchase.revocationReason != null ||
+    purchase.type !== Type.CONSUMABLE ||
+    !nonempty(purchase.appAccountToken) ||
+    purchase.appAccountToken.toLowerCase() !== walletId.toLowerCase() ||
+    !Number.isSafeInteger(purchase.quantity) ||
+    purchase.quantity < 1
+  )
+    return null;
+
+  return { quantity: purchase.quantity };
 }
