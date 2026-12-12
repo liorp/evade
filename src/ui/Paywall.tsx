@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,9 +51,15 @@ export function Paywall() {
               {price ? (
                 <>
                   <RemoveAdsButton price={price} close={close} busy={busy} setBusy={setBusy} />
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={{ color: COLORS.text, flex: 1 }}>
-                      ✓ {variant === 'b' ? 'No recurring charges' : 'One-time purchase'}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Ionicons
+                      name="checkmark"
+                      size={20}
+                      color={COLORS.text}
+                      style={{ width: 24 }}
+                    />
+                    <Text maxFontSizeMultiplier={2} style={{ color: COLORS.text, flex: 1 }}>
+                      {variant === 'b' ? 'No recurring charges' : 'One-time purchase'}
                     </Text>
                     <HelpButton
                       topic="Remove ads"

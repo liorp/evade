@@ -78,8 +78,6 @@ export const Booster: React.FC<BoosterProps> = ({ x, y, type, ttlPercent, isNew 
             x3
           </Text>
         );
-      default:
-        return <Text style={styles.iconText}>?</Text>;
     }
   };
 
@@ -172,11 +170,5 @@ const styles = StyleSheet.create({
     color: '#000',
     textAlign: 'center',
     letterSpacing: -1,
-  },
-  iconText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
-    textAlign: 'center',
   },
 });

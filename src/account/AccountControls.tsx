@@ -37,8 +37,10 @@ export function AccountControls() {
         />
       )}
       {(account.status === 'SigningIn' || account.status === 'Deleting') && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <ActivityIndicator size="small" color={COLORS.chromeGold} />
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 12 }}
+        >
+          <ActivityIndicator style={{ width: 30 }} size="small" color={COLORS.chromeGold} />
           <Text style={{ color: COLORS.textMuted }}>
             {account.status === 'Deleting' ? 'Deleting account...' : 'Signing in...'}
           </Text>

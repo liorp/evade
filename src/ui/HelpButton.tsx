@@ -1,5 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '../const/colors';
 import { GlassButton } from './GlassButton';
@@ -16,13 +17,16 @@ export function HelpButton({
   const [visible, setVisible] = useState(false);
   return (
     <>
-      <GlassButton
-        title="(?)"
-        accessibilityLabel={`Help: ${topic}`}
+      <Pressable
+        style={({ pressed }) => [styles.button, pressed && { opacity: 0.55 }]}
+        accessibilityRole="button"
+        accessibilityLabel="Help"
+        accessibilityHint={topic}
         testID={testID}
         onPress={() => setVisible(true)}
-        variant="secondary"
-      />
+      >
+        <Ionicons name="help-circle-outline" size={26} color={COLORS.chromeGold} />
+      </Pressable>
       <Modal
         visible={visible}
         transparent
@@ -50,6 +54,13 @@ export function HelpButton({
   );
 }
 const styles = StyleSheet.create({
+  button: {
+    width: 44,
+    height: 44,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   backdrop: {
     flex: 1,
     backgroundColor: '#000a',

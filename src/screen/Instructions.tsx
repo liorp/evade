@@ -25,9 +25,6 @@ interface InstructionsProps {
 
 export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, route }) => {
   const { t } = useTranslation();
-  const enemyColor =
-    ENEMY_THEMES[useCosmeticStore((state) => state.equipped.enemyTheme)].colors.palette[0] ??
-    COLORS.neonMagenta;
   const fromFirstPlay = route.params?.fromFirstPlay ?? false;
 
   const handleContinue = () => {
@@ -60,68 +57,41 @@ export const InstructionsScreen: React.FC<InstructionsProps> = ({ navigation, ro
 
           {/* Goal */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('instructions.goal')}</Text>
-            <HelpButton
-              topic={t('instructions.goal')}
-              text={t('instructions.goalText')}
-              testID="instructions.help.goalText"
-            />
+            <View style={styles.heading}>
+              <Text style={styles.sectionTitle}>{t('instructions.goal')}</Text>
+              <HelpButton
+                topic={t('instructions.goal')}
+                text={t('instructions.goalText')}
+                testID="instructions.help.goalText"
+              />
+            </View>
           </View>
 
           {/* Controls */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('instructions.controlsTitle')}</Text>
-            <HelpButton
-              topic={t('instructions.controlsTitle')}
-              text={t('instructions.controlsText')}
-              testID="instructions.help.controlsText"
-            />
-          </View>
-
-          {/* Enemies */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('instructions.enemies')}</Text>
-            <Text style={[styles.text, { marginBottom: 12 }]}>
-              {t('instructions.shapeShowsSpeed')}
-            </Text>
-            <View style={styles.colorRow}>
-              <View style={[styles.enemyShape, styles.circle, { backgroundColor: enemyColor }]} />
-              <Text style={styles.colorLabel}>{t('instructions.slow')}</Text>
-              <View style={[styles.enemyShape, styles.diamond, { backgroundColor: enemyColor }]} />
-              <Text style={styles.colorLabel}>{t('instructions.medium')}</Text>
-              <View style={styles.triangleSmall}>
-                <View style={[styles.triangleIcon, { borderBottomColor: enemyColor }]} />
-              </View>
-              <Text style={styles.colorLabel}>{t('instructions.fast')}</Text>
-            </View>
-
-            <HelpButton
-              topic="Enemy duration"
-              text={t('instructions.colorShowsDuration')}
-              testID="instructions.help.duration"
-            />
-            <View style={styles.colorRow}>
-              <View style={[styles.colorSwatch, { backgroundColor: getTTLColor(1, enemyColor) }]} />
-              <Text style={styles.colorLabel}>{t('instructions.new')}</Text>
-              <View
-                style={[styles.colorSwatch, { backgroundColor: getTTLColor(0.5, enemyColor) }]}
+            <View style={styles.heading}>
+              <Text style={styles.sectionTitle}>{t('instructions.controlsTitle')}</Text>
+              <HelpButton
+                topic={t('instructions.controlsTitle')}
+                text={t('instructions.controlsText')}
+                testID="instructions.help.controlsText"
               />
-              <Text style={styles.colorLabel}>{t('instructions.half')}</Text>
-              <View style={[styles.colorSwatch, { backgroundColor: getTTLColor(0, enemyColor) }]} />
-              <Text style={styles.colorLabel}>{t('instructions.fading')}</Text>
             </View>
           </View>
 
+          <EnemyLegend />
           <InstructionItems t={t} />
 
           {/* Tips */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t('instructions.tips')}</Text>
-            <HelpButton
-              topic={t('instructions.tips')}
-              text={[1, 2, 3, 4].map((n) => t(`instructions.tip${n}`)).join('\n\n')}
-              testID="instructions.help.tips"
-            />
+            <View style={styles.heading}>
+              <Text style={styles.sectionTitle}>{t('instructions.tips')}</Text>
+              <HelpButton
+                topic={t('instructions.tips')}
+                text={[1, 2, 3, 4].map((n) => t(`instructions.tip${n}`)).join('\n\n')}
+                testID="instructions.help.tips"
+              />
+            </View>
           </View>
 
           <GlassButton
@@ -179,7 +149,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: COLORS.neonCyan,
-    marginBottom: 12,
+    flex: 1,
     letterSpacing: 2,
   },
   text: {
@@ -192,7 +162,8 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     opacity: 0.8,
   },
-  // Enemy shapes (horizontal)
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'space-between' },
+  // Enemy shapes
   enemyShape: {
     width: 28,
     height: 28,
@@ -204,13 +175,7 @@ const styles = StyleSheet.create({
   diamond: {
     backgroundColor: COLORS.neonMagenta,
     borderRadius: 0,
-    transform: [{ rotate: '45deg' }, { scale: 0.85 }],
-  },
-  triangleSmall: {
-    width: 28,
-    height: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
+    transform: [{ rotate: '45deg' }, { scale: 0.8 }],
   },
   triangleIcon: {
     width: 0,
@@ -222,29 +187,8 @@ const styles = StyleSheet.create({
     borderRightColor: 'transparent',
     borderBottomColor: COLORS.neonMagenta,
   },
-  // Color swatches
-  colorRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  colorSwatch: {
-    width: 28,
-    height: 28,
-    borderRadius: 0,
-  },
-  colorLabel: {
-    fontSize: 14,
-    color: COLORS.text,
-  },
-  // Booster icons
-  boosterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 12,
-  },
+  legendIcon: { width: 32, alignItems: 'center' },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   boosterIcon: {
     width: 32,
     height: 32,
@@ -293,7 +237,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#000',
   },
-  boosterText: {
+  itemText: {
     fontSize: 16,
     color: COLORS.text,
     flex: 1,
@@ -346,42 +290,53 @@ const styles = StyleSheet.create({
   },
 });
 
+function LegendRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.itemRow}>
+      <View style={styles.legendIcon}>{children}</View>
+      <Text style={styles.itemText}>{label}</Text>
+    </View>
+  );
+}
+
 function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) {
   return (
     <>
       {/* Boosters */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('instructions.boosters')}</Text>
-        <HelpButton
-          topic={t('instructions.boosters')}
-          text={t('instructions.boostersText')}
-          testID="instructions.help.boostersText"
-        />
-        <View style={styles.boosterRow}>
+        <View style={styles.heading}>
+          <Text style={styles.sectionTitle}>{t('instructions.boosters')}</Text>
+          <HelpButton
+            topic={t('instructions.boosters')}
+            text={t('instructions.boostersText')}
+            testID="instructions.help.boostersText"
+          />
+        </View>
+        <View style={styles.itemRow}>
           <View style={styles.boosterIcon}>
             <View style={styles.plusH} />
             <View style={styles.plusV} />
           </View>
-          <Text style={styles.boosterText}>{t('instructions.bonusPoints')}</Text>
+          <Text style={styles.itemText}>{t('instructions.bonusPoints')}</Text>
         </View>
-        <View style={styles.boosterRow}>
+        <View style={styles.itemRow}>
           <View style={styles.boosterIcon}>
             <View style={styles.shieldOuter}>
               <View style={styles.shieldInner} />
             </View>
           </View>
-          <Text style={styles.boosterText}>{t('instructions.shieldLabel')}</Text>
+          <Text style={styles.itemText}>{t('instructions.shieldLabel')}</Text>
           <HelpButton
             topic={t('instructions.shieldLabel')}
             text={t('instructions.shield')}
             testID="instructions.help.shield"
           />
         </View>
-        <View style={styles.boosterRow}>
+        <View style={styles.itemRow}>
           <View style={styles.boosterIcon}>
             <Text style={styles.multiplierIcon}>x3</Text>
           </View>
-          <Text style={styles.boosterText}>{t('instructions.multiplierLabel')}</Text>
+          <Text style={styles.itemText}>{t('instructions.multiplierLabel')}</Text>
           <HelpButton
             topic={t('instructions.multiplierLabel')}
             text={t('instructions.multiplier')}
@@ -392,13 +347,15 @@ function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) 
 
       {/* Debuffs */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('instructions.debuffs')}</Text>
-        <HelpButton
-          topic={t('instructions.debuffs')}
-          text={t('instructions.debuffsText')}
-          testID="instructions.help.debuffsText"
-        />
-        <View style={styles.boosterRow}>
+        <View style={styles.heading}>
+          <Text style={styles.sectionTitle}>{t('instructions.debuffs')}</Text>
+          <HelpButton
+            topic={t('instructions.debuffs')}
+            text={t('instructions.debuffsText')}
+            testID="instructions.help.debuffsText"
+          />
+        </View>
+        <View style={styles.itemRow}>
           <View style={styles.debuffIcon}>
             <View style={styles.expandIcon}>
               <View style={[styles.expandArrow, styles.expandArrowUp]} />
@@ -407,7 +364,7 @@ function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) 
               <View style={[styles.expandArrow, styles.expandArrowRight]} />
             </View>
           </View>
-          <Text style={styles.boosterText}>{t('instructions.enlargeLabel')}</Text>
+          <Text style={styles.itemText}>{t('instructions.enlargeLabel')}</Text>
           <HelpButton
             topic={t('instructions.enlargeLabel')}
             text={t('instructions.enlarge')}
@@ -416,5 +373,46 @@ function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) 
         </View>
       </View>
     </>
+  );
+}
+
+function EnemyLegend() {
+  const { t } = useTranslation();
+  const enemyColor =
+    ENEMY_THEMES[useCosmeticStore((state) => state.equipped.enemyTheme)].colors.palette[0] ??
+    COLORS.neonMagenta;
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{t('instructions.enemies')}</Text>
+      <Text style={[styles.text, { marginBottom: 12 }]}>{t('instructions.shapeShowsSpeed')}</Text>
+      <LegendRow label={t('instructions.slow')}>
+        <View style={[styles.enemyShape, styles.circle, { backgroundColor: enemyColor }]} />
+      </LegendRow>
+      <LegendRow label={t('instructions.medium')}>
+        <View style={[styles.enemyShape, styles.diamond, { backgroundColor: enemyColor }]} />
+      </LegendRow>
+      <LegendRow label={t('instructions.fast')}>
+        <View style={[styles.triangleIcon, { borderBottomColor: enemyColor }]} />
+      </LegendRow>
+      <View style={styles.heading}>
+        <Text style={[styles.text, { flex: 1 }]}>Enemy duration</Text>
+        <HelpButton
+          topic="Enemy duration"
+          text={t('instructions.colorShowsDuration')}
+          testID="instructions.help.duration"
+        />
+      </View>
+      {(
+        [
+          ['new', 1],
+          ['half', 0.5],
+          ['fading', 0],
+        ] as const
+      ).map(([key, age]) => (
+        <LegendRow key={key} label={t(`instructions.${key}`)}>
+          <View style={[styles.enemyShape, { backgroundColor: getTTLColor(age, enemyColor) }]} />
+        </LegendRow>
+      ))}
+    </View>
   );
 }

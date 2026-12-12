@@ -51,8 +51,8 @@ export function AboutSection() {
   );
 }
 const styles = StyleSheet.create({
-  identityRow: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 44, padding: 14 },
-  icon: { width: 56, height: 56, borderWidth: 1, borderColor: COLORS.gridLines },
+  identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, padding: 12 },
+  icon: { width: 30, height: 30, borderWidth: 1, borderColor: COLORS.gridLines },
   identityText: { flex: 1, gap: 4 },
   appName: { fontSize: 22, color: COLORS.chromeGold, fontFamily: 'HazardDisplay' },
   versionText: { fontSize: 13, color: COLORS.textPrimary },

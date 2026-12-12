@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -18,7 +19,6 @@ const icons = {
   mail: 'M2 5h20v14H2z M2 5l10 8L22 5',
   star: 'M12 2l3 7h7l-5.5 5 2 7-6.5-4-6.5 4 2-7L2 9h7z',
   share: 'M12 15V2m-5 5 5-5 5 5 M5 11H3v10h18V11h-2',
-  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2 M12 17v.2',
   document: 'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5',
   code: 'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16',
 };
@@ -42,7 +42,7 @@ export function Group({
   );
 }
 type Props = {
-  icon: keyof typeof icons;
+  icon: keyof typeof icons | 'help';
   title: string;
   value?: string;
   testID?: string;
@@ -66,19 +66,24 @@ export function Row({
   onToggle,
 }: Props) {
   const tint = danger ? '#FF716A' : COLORS.chromeGold;
+  const label = value ? `${title}, ${value}` : title;
   const content = (
     <>
       <View style={[styles.icon, { backgroundColor: `${tint}20` }]}>
-        <Svg width={19} height={19} viewBox="0 0 24 24">
-          <Path
-            d={icons[icon]}
-            stroke={tint}
-            strokeWidth={1.9}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </Svg>
+        {icon === 'help' ? (
+          <Ionicons name="help-circle-outline" size={21} color={tint} />
+        ) : (
+          <Svg width={19} height={19} viewBox="0 0 24 24">
+            <Path
+              d={icons[icon]}
+              stroke={tint}
+              strokeWidth={1.9}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </Svg>
+        )}
       </View>
       <View style={styles.labels}>
         <Text maxFontSizeMultiplier={2} style={[styles.label, danger && { color: tint }]}>
@@ -111,7 +116,7 @@ export function Row({
         <Pressable
           testID={testID}
           accessibilityRole="button"
-          accessibilityLabel={value ? `${title}, ${value}` : title}
+          accessibilityLabel={icon === 'help' ? 'Help' : label}
           disabled={disabled}
           onPress={onPress}
           style={({ pressed }) => [styles.inner, (pressed || disabled) && { opacity: 0.55 }]}
@@ -142,6 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
+    gap: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: COLORS.gridLines,
   },
