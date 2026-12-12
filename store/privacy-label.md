@@ -29,7 +29,7 @@ Sources reviewed 2026-12-11:
 
 The native SDK privacy manifests are included by CocoaPods in the archive. This document records the answers required for the new build; no App Store Connect answers were changed.
 
-Android data safety: optional accounts collect email address, name, user IDs, purchase history and gameplay activity for app functionality. RevenueCat uses an anonymous identifier when signed out and the Firebase UID when signed in. Firebase and RevenueCat encrypt data in transit. Account deletion is available in Settings. Apple-linked account deletion needs iOS Apple reauthentication to revoke its authorization. Ads and Analytics disclosures above remain applicable.
+Android data safety: optional accounts collect email address, name, user IDs, purchase history and gameplay activity for app functionality. RevenueCat uses an anonymous identifier when signed out and the Firebase UID when signed in. Firebase and RevenueCat encrypt data in transit. Account deletion is available in Settings. Ads and Analytics disclosures above remain applicable.
 
 RevenueCat: https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy
 Firebase Auth: https://firebase.google.com/docs/auth/ios/apple

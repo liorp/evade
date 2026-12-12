@@ -2,8 +2,8 @@
   "status": "local_draft_not_published",
   "name": "Evade: Dodge the Shapes",
   "subtitle": "Quick Reflex Survival",
-  "shortDescription": "Hold, drag and dodge shapes in fast 30-second arcade runs.",
-  "description": "Evade is a fast arcade dodging game for quick runs under a minute.\n\nHold your finger on the screen and drag to move. Dodge six shapes flying in from the edges: circles, diamonds, triangles, squares, hexagons and stars, each moving at its own speed. Lifting your finger ends the run.\n\nFeatures\n• Shapes arrive in the first second and speed up as you survive\n• Boosters: shields, bonus points and 3x score multipliers\n• Debuffs that enlarge your hitbox\n• Earn diamonds on every run to unlock colors, shapes, trails, glows and themes\n• Left- and right-handed layouts\n• Short intro tutorial, replayable any time\n• Optional Google sign-in to keep progress across devices\n• Tablet layouts with all orientations\n• Keyboard and game controller controls\n• Works without an account\n\nEvade is free to play. Earn diamonds through gameplay to unlock cosmetics.",
+  "shortDescription": "Drag to dodge six shapes and earn diamonds for cosmetics.",
+  "description": "Evade is an arcade game for players who enjoy dodging shapes.\n\nHold and drag to move. Six shapes move at three speeds. Lift your finger to end the run.\n\nFeatures\n• Collect shields, bonus points and 3x score multipliers.\n• Avoid red octagons that make your player bigger.\n• Earn 1 diamond for every 100 points.\n• Spend diamonds on colors, shapes, trails, glows and themes.\n• Choose a left-handed or right-handed layout.\n• Play with touch, a keyboard or a controller.\n• Play as a guest. Sign in with Google to sync progress.\n\nPrice\nEvade is free to play with ads. Remove Ads is an optional one-time purchase that turns off all ads. You can restore it in Settings. Optional packs contain 100, 500 or 1,500 diamonds. Each pack is a consumable purchase. The store shows your local price before you buy.\n\nTerms https://liorp.dev/terms/\nPrivacy https://liorp.dev/privacy/#evade",
   "keywords": "arcade,avoid,casual,offline,diamonds,boosters,highscore,endless,geometry,reaction,minimal,fast,tap",
   "category": "Games",
   "secondaryCategory": "Arcade",
@@ -16,40 +16,43 @@
   "purchase": {
     "type": "non_consumable",
     "name": "Remove Ads",
-    "description": "Remove automatic ads from Evade.",
+    "description": "Turn off all ads in Evade.",
     "priceSource": "store_localized_price",
     "productsMustBeVerifiedAgainstStore": true
   },
-  "reviewNotes": "Evade works without an account and has no user-generated content. Play uses touch and drag. Lifting your finger ends the run. Open Scores, then Online leaderboard for Game Center (com.liorpolak.evade.highscore). Shop sells cosmetics for diamonds. Tap the diamond balance for the 100 Diamonds, 500 Diamonds and 1500 Diamonds packs. Settings opens Remove Ads, Restore Purchases, optional Google account sign-in, and the About block. Prices load from the App Store through RevenueCat.",
+  "reviewNotes": "Evade works without an account and has no user-generated content. Play uses touch and drag. Lifting your finger ends the run. Open Scores, then Online leaderboard for Game Center (com.liorpolak.evade.highscore). Earn 1 diamond for every 100 points. Spend diamonds on cosmetics in the Shop. Tap the diamond balance for the 100 Diamonds, 500 Diamonds and 1500 Diamonds packs. Settings opens Remove Ads, Restore Purchases, optional Google account sign-in, and the About block. Prices load from the App Store through RevenueCat.",
   "termsUrl": "https://liorp.dev/terms/",
-  "promotionalText": "Fast runs, six enemy shapes, diamonds and a quick intro tutorial.",
+  "promotionalText": "Dodge six shapes at three speeds. Earn 1 diamond for every 100 points. Spend diamonds on new colors, shapes and trails.",
   "marketingUrl": "https://liorp.dev/evade/",
   "screenshots": {
     "iphone_6_9": [
-      "store/screenshots/1.0.0/iphone69/01-menu.png",
+      "store/screenshots/1.0.0/iphone69/07-play.png",
       "store/screenshots/1.0.0/iphone69/02-shop.png",
-      "store/screenshots/1.0.0/iphone69/03-scores.png",
+      "store/screenshots/1.0.0/iphone69/01-menu.png",
       "store/screenshots/1.0.0/iphone69/04-instructions.png",
-      "store/screenshots/1.0.0/iphone69/05-about.png",
       "store/screenshots/1.0.0/iphone69/06-tutorial.png"
     ],
     "ipad_13": [
-      "store/screenshots/1.0.0/ipad13/01-menu.png",
+      "store/screenshots/1.0.0/ipad13/07-play.png",
       "store/screenshots/1.0.0/ipad13/02-shop.png",
-      "store/screenshots/1.0.0/ipad13/03-scores.png",
+      "store/screenshots/1.0.0/ipad13/01-menu.png",
       "store/screenshots/1.0.0/ipad13/04-instructions.png",
-      "store/screenshots/1.0.0/ipad13/05-about.png",
       "store/screenshots/1.0.0/ipad13/06-tutorial.png"
     ],
     "android_phone": [
-      "store/screenshots/1.0.0/android-phone/01-menu.png",
+      "store/screenshots/1.0.0/android-phone/07-play.png",
       "store/screenshots/1.0.0/android-phone/02-shop.png",
-      "store/screenshots/1.0.0/android-phone/03-scores.png",
+      "store/screenshots/1.0.0/android-phone/01-menu.png",
       "store/screenshots/1.0.0/android-phone/04-instructions.png",
-      "store/screenshots/1.0.0/android-phone/05-about.png",
       "store/screenshots/1.0.0/android-phone/06-tutorial.png"
     ],
-    "android_tablet": []
+    "android_tablet": [
+      "store/screenshots/1.0.0/android-tablet7/07-play.png",
+      "store/screenshots/1.0.0/android-tablet7/02-shop.png",
+      "store/screenshots/1.0.0/android-tablet7/01-menu.png",
+      "store/screenshots/1.0.0/android-tablet7/04-instructions.png",
+      "store/screenshots/1.0.0/android-tablet7/06-tutorial.png"
+    ]
   },
   "version": "1.0.0",
   "consumables": [

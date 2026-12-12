@@ -1,0 +1,67 @@
+{
+  "runtime": "cd65b2b",
+  "files": {
+    "build/android-1.0.0-build9/evade-release.apk": {
+      "sha256": "d4cd60f26ec3612b900e43e3f6d14f4b006c4a13f4655fd3024a29b47ff40e2d",
+      "hermesSHA256": "b403e4f028fd9ecb5611bf6d53d395d5e04a638ec3bba8cf2f16386b368d6e4d"
+    },
+    "build/android-1.0.0-build9/evade-release.aab": {
+      "sha256": "67f9f15d11cd335022eb9259bf00f59144b1e52ff0f2392843a19922c42e43e1",
+      "hermesSHA256": "b403e4f028fd9ecb5611bf6d53d395d5e04a638ec3bba8cf2f16386b368d6e4d"
+    },
+    "build/pregate9/android/evade-device.apk": {
+      "sha256": "3281c42f94bd70f788ebbfa80a0f826388c68940525d1762a8f7774d1ca968e3",
+      "hermesSHA256": "b403e4f028fd9ecb5611bf6d53d395d5e04a638ec3bba8cf2f16386b368d6e4d"
+    }
+  },
+  "phone": {
+    "installed": [
+      "    versionCode=9 minSdk=24 targetSdk=36",
+      "    versionName=1.0.0"
+    ],
+    "coldActivityTotalTimeMs": [
+      423,
+      535,
+      340,
+      335,
+      379
+    ],
+    "appCrashMatches": 0,
+    "uninstalled": false,
+    "clearState": false
+  },
+  "tablet": {
+    "installed": [
+      "    versionCode=9 minSdk=24 targetSdk=36",
+      "    versionName=1.0.0"
+    ],
+    "avd": "Nexus 7 2013 API 35",
+    "flows": [
+      "store-shots",
+      "core-flow"
+    ],
+    "smallFontScale2At320x568dp": [
+      "about.png",
+      "instructions.png",
+      "menu.png",
+      "paywall.png",
+      "preferences.png",
+      "privacy.png",
+      "scores.png",
+      "settings.png",
+      "shapes.png",
+      "support.png",
+      "trails.png"
+    ]
+  },
+  "scan": {
+    "googleSample": [],
+    "localURL": [
+      "base/assets/index.android.bundle",
+      "base/dex/classes3.dex",
+      "base/dex/classes4.dex"
+    ],
+    "stagingURL": [],
+    "rcSecretOrTest": []
+  }
+}
