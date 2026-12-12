@@ -17,6 +17,10 @@ final class ReviewTour: XCTestCase {
       app.buttons["tracking.continue"].tap()
       Thread.sleep(forTimeInterval: 2)
     }
+    // The system rating sheet is a separate window, not an XCUIElementTypeAlert.
+    if app.buttons["star"].firstMatch.exists && app.buttons["Not Now"].exists {
+      app.buttons["Not Now"].tap()
+    }
     for surface in [springboard, app] {
       let button = surface.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Ask App Not to Track", "Not Now", "Cancel", "Don't Allow"])).firstMatch
       if button.exists && button.isHittable { button.tap() }
@@ -144,13 +148,32 @@ final class ReviewTour: XCTestCase {
     let signedOut = app.alerts["Online leaderboard"]
     let dashboard = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Close"])).firstMatch
     let signIn = app.navigationBars.buttons["Cancel"].firstMatch
-    XCTAssertTrue(signedOut.exists || dashboard.exists || signIn.exists, app.debugDescription)
-    capture("game-center")
-    privacyAndAlerts()
-    for label in ["Cancel", "Done", "Close", "OK"] {
-      if app.buttons[label].firstMatch.exists { app.buttons[label].firstMatch.tap() }
+    // Game Center can present a remote view with no buttons in Evade's
+    // accessibility tree. Keep a full-screen capture for visual verification.
+    let board = app.buttons["Online leaderboard"]
+    let captured = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    captured.name = "game-center"
+    captured.lifetime = .keepAlways
+    add(captured)
+    if signedOut.exists {
+      signedOut.buttons["OK"].tap()
+    } else if signIn.exists {
+      signIn.tap()
+    } else if dashboard.exists {
+      dashboard.tap()
+    } else {
+      XCTAssertFalse(board.isHittable, "Game Center did not cover local scores")
+      // On iOS 27 the remote Back button sits over the local Back button.
+      let back = app.buttons["Back"].firstMatch
+      let point = app.coordinate(withNormalizedOffset: .zero).withOffset(
+        CGVector(dx: back.frame.midX, dy: back.frame.midY))
+      for _ in 0..<3 {
+        if board.isHittable { break }
+        point.tap()
+        Thread.sleep(forTimeInterval: 1)
+      }
     }
-    tap("Back")
+    if !app.buttons["menu.shop"].exists { tap("Back") }
     tap("menu.shop")
     capture("cosmetics")
     Thread.sleep(forTimeInterval: 3)
@@ -167,14 +190,26 @@ final class ReviewTour: XCTestCase {
       help("diamonds.help.purchases")
       Thread.sleep(forTimeInterval: 3)
       buy.tap()
-      let paymentCancel = springboard.buttons["Cancel"].firstMatch
-      let appCancel = app.buttons["Cancel"].firstMatch
-      let payment = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-        paymentCancel.exists || appCancel.exists
-      }, object: nil)
-      XCTAssertEqual(XCTWaiter.wait(for: [payment], timeout: 15), .completed, app.debugDescription)
-      capture("apple-payment")
+      // StoreKit on Face ID devices hosts the payment card outside Evade.
+      // The card has a close icon instead of a Cancel button on iOS 27.
+      let dismiss = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Close"])).firstMatch
+      let cancel = app.buttons["Cancel"].firstMatch
+      Thread.sleep(forTimeInterval: 4)
+      XCTAssertFalse(buy.isEnabled, "Checkout did not start")
+      let payment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      payment.name = "apple-payment"
+      payment.lifetime = .keepAlways
+      add(payment)
       Thread.sleep(forTimeInterval: paymentWait)
+      if dismiss.exists && dismiss.isHittable {
+        dismiss.tap()
+      } else if cancel.exists && cancel.isHittable {
+        cancel.tap()
+      } else if !buy.isEnabled && !app.alerts.firstMatch.exists {
+        // Upper-left X on the remote payment card on the review iPhone.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.11, dy: 0.253)).tap()
+      }
+      Thread.sleep(forTimeInterval: 1)
       privacyAndAlerts()
       if app.buttons["OK"].exists { app.buttons["OK"].tap() }
     } else {

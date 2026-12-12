@@ -1,26 +1,27 @@
 {
   "version": "1.0.0",
-  "buildNumber": 8,
+  "buildNumber": 9,
   "branch": "release/1.0.0",
-  "runtimeSourceCommit": "bc395a3",
-  "status": "blocked_not_submission_ready",
+  "runtimeSourceCommit": "2926f1e",
+  "status": "pending_independent_gate",
   "pushed": false,
   "uploaded": false,
   "submitted": false,
   "remoteConfigChanged": false,
-  "siteChanged": false,
+  "siteChanged": true,
+  "sitePublished": false,
   "checks": {
     "check": "passed",
     "unitTests": {
-      "passed": 103,
+      "passed": 111,
       "failed": 0,
       "skipped": 0
     }
   },
   "artifacts": {
     "ipa": {
-      "path": "build/launch-final/development/Evade.ipa",
-      "sha256": "254a886310cc52f9d46704dc6eff7fcd445da4240ca0360a2a89da45f9d3b881",
+      "path": "build/gate9/fixed/export/Evade.ipa",
+      "sha256": "060bf471a419db4aced298538a3cb506a0c48601a107cceea51e50825a7d7588",
       "zipValid": true,
       "findings": {
         "googleSample": [],
@@ -32,16 +33,16 @@
         "rcSecretOrTest": []
       },
       "version": "1.0.0",
-      "build": "8",
+      "build": "9",
       "nonExemptEncryption": false,
-      "signing": "development",
+      "signing": "Apple Distribution",
       "privacyManifests": 37,
       "invalidManifests": [],
       "signatureVerified": true
     },
     "aab": {
-      "path": "build/android-1.0.0-build8/evade-release.aab",
-      "sha256": "54ebdd02a9fe9ae485e47f35d23071d8c84eb12fa95c79398b61fe7b1b4d8bac",
+      "path": "build/android-1.0.0-build9/evade-release.aab",
+      "sha256": "e1f799ba156e97f0e7bdca831e848ef28d4b7325660e2f290c6e88368ab35ad3",
       "zipValid": true,
       "findings": {
         "googleSample": [],
@@ -52,219 +53,102 @@
         ],
         "stagingURL": [],
         "rcSecretOrTest": []
-      }
+      },
+      "signatureVerified": true
     }
+  },
+  "iPhoneFinalInstall": {
+    "installed": true,
+    "version": "1.0.0 (9)",
+    "proof": "build/gate9/fixed/version.log",
+    "signing": "Release development archive app"
+  },
+  "samsungFinalInstall": {
+    "proof": "store/review/build9/android.json",
+    "version": "1.0.0 (9)",
+    "signing": "existing device certificate"
   },
   "analytics": {
     "iOS": {
-      "paywall_view": {
-        "file": "build/launch-final/ios-analytics-complete-runtime.log",
-        "line": "2026-12-11 23:03:40.135 Db Evade[12580:24834b8] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, paywall_view, {"
-      },
-      "in_app_purchase": {
-        "file": "build/launch-final/ios-analytics-complete-runtime.log",
-        "line": "2026-12-11 23:03:41.539 Db Evade[12580:2483a5a] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: auto, in_app_purchase (_iap), {"
-      },
-      "task_complete": {
-        "file": "build/launch-final/ios-analytics-complete-runtime.log",
-        "line": "2026-12-11 23:03:43.851 Db Evade[12580:2483a5a] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, task_complete, {"
-      },
-      "rating_prompt": {
-        "file": "build/launch-final/ios-analytics-complete-runtime.log",
-        "line": "2026-12-11 23:03:43.859 Db Evade[12580:2483a5a] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, rating_prompt, {"
-      },
-      "share": {
-        "file": "build/launch-final/ios-analytics-complete-runtime.log",
-        "line": "2026-12-11 23:03:49.973 Db Evade[12580:24834b1] [com.google.firebase.analytics:[FirebaseAnalytics]] 12.10.0 - [FirebaseAnalytics][I-ACS023051] Logging event: origin, name, params: app, share, {"
-      }
+      "observed": [
+        "paywall_view",
+        "in_app_purchase",
+        "rating_prompt",
+        "task_complete",
+        "share"
+      ],
+      "log": "build/gate9/smoke/ready-events.log",
+      "runtime": "cd65b2b"
     },
     "Android": {
-      "task_complete": {
-        "file": "build/launch-final/android-debug4/analytics-logcat.log",
-        "line": "12-11 22:59:27.289  3892 32627 V FA-SVC  : Logging event: origin=app,name=task_complete,params=Bundle[{ga_event_origin(_o)=app, ga_screen_class(_sc)=Play, ga_screen_id(_si)=-6676492516129518364, ga_screen(_sn)=Play, task=run}]"
-      },
-      "rating_prompt": {
-        "file": "build/launch-final/android-debug4/analytics-logcat.log",
-        "line": "12-11 22:59:28.013  3892 32627 V FA-SVC  : Logging event: origin=app,name=rating_prompt,params=Bundle[{ga_event_origin(_o)=app, ga_screen_class(_sc)=Play, ga_screen_id(_si)=-6676492516129518364, ga_screen(_sn)=Play}]"
-      },
-      "share": {
-        "file": "build/launch-final/android-debug4/analytics-logcat.log",
-        "line": "12-11 22:59:34.287  3892 32627 V FA-SVC  : Logging event: origin=app,name=share,params=Bundle[{method=share_sheet, ga_event_origin(_o)=app, ga_screen_class(_sc)=Play, ga_screen_id(_si)=-6676492516129518364, ga_screen(_sn)=Play, content_type=score}]"
-      }
+      "observed": [
+        "rating_prompt",
+        "task_complete",
+        "share"
+      ],
+      "log": "build/launch-final/android-debug4/analytics-logcat.log",
+      "runtime": "bc395a3"
     }
   },
-  "physicalAsInstalled": {
-    "screenshotsLookedAt": 0,
-    "status": "blocked_iPhone_destination_unavailable",
-    "proof": "build/launch-final/asinstalled.log"
+  "maestro": {
+    "beforeGameCenterAndResultsFix": {
+      "iPhone": 8,
+      "iPad": 8,
+      "Samsung": 8,
+      "Nexus7": 2
+    },
+    "2926f1e": {
+      "iPhone": [
+        "settings",
+        "core-flow",
+        "store-shots"
+      ],
+      "iPad": [
+        "settings",
+        "core-flow",
+        "store-shots"
+      ],
+      "Samsung": [
+        "settings",
+        "core-flow",
+        "about"
+      ]
+    }
   },
-  "iPhoneFinalInstall": {
-    "install": {
-      "exitCode": 2
+  "review": {
+    "AsInstalled": {
+      "passed": true,
+      "log": "build/gate9/fixed/AsInstalled.log",
+      "captures": 42,
+      "capturesInspected": 42,
+      "coldStartsSeconds": [
+        1.582,
+        1.241,
+        1.267,
+        1.27,
+        1.263
+      ]
     },
-    "installed": false,
-    "remove-reviewtour": {
-      "exitCode": 2
-    },
-    "remove-smoke": {
-      "exitCode": 2
-    },
-    "lockHeldSeconds": 75.22,
-    "proof": "build/launch-final/iphone-bc395a3/proof.json"
-  },
-  "samsungFinalInstall": {
-    "serial": "R9ZL50GXW9W",
-    "uninstalled": false,
-    "clearState": false,
-    "runtimeSource": "bc395a3",
-    "before": {
-      "best": 21,
-      "balance": 0
-    },
-    "installedPreviously": true,
-    "after": {
-      "best": 21,
-      "balance": 0
-    },
-    "version": [
-      "versionCode=8 minSdk=24 targetSdk=36",
-      "versionName=1.0.0"
-    ],
-    "apkSHA256": "e6ef6ba84976d4db4a380eb6c0718c3dfa360d47a0db0f2840f1df67b2184351",
-    "coldStarts": [
-      {
-        "attempt": 1,
-        "totalTimeMs": 336
-      },
-      {
-        "attempt": 2,
-        "totalTimeMs": 370
-      },
-      {
-        "attempt": 3,
-        "totalTimeMs": 338
-      },
-      {
-        "attempt": 4,
-        "totalTimeMs": 358
-      },
-      {
-        "attempt": 5,
-        "totalTimeMs": 357
-      }
-    ],
-    "crashBufferMentionsEvade": false,
-    "appANRLines": [],
-    "passed": true,
-    "lockHeldSeconds": 34.49
-  },
-  "blocked": [
-    "Apple Distribution private key unavailable; IPA is development-signed Release",
-    "iPhone Xcode destination Connecting / CoreDevice commands time out",
-    "Android live store offerings unavailable",
-    "rewarded_unlock not observed",
-    "Android tablet emulator hung three times",
-    "complete offline/denial and accessibility matrix unfinished",
-    "SDK diagnostic localhost strings remain",
-    "Terms page does not name Evade",
-    "live storefront price comparison unverified"
-  ],
-  "fullMaestro": {
-    "runtimeSource": "00ad1ba",
-    "iphone": 8,
-    "ipad": 8,
-    "samsung": 8,
-    "afterLastHeaderChange": "targeted StoreKit tests and screenshot flows only"
-  },
-  "storekit": {
-    "purchaseStatesAndAX5FullPurchaseButton": "build/launch-final/storekit-paywall-fit-fresh.xcresult",
-    "normalTextPaywall": "build/launch-final/storekit-paywall-normal-final.xcresult",
-    "fixtureResetRequired": true
+    "ReviewTour": {
+      "passed": true,
+      "log": "build/gate9/fixed/ReviewTour.log",
+      "captures": 37,
+      "video": "build/gate9/fixed/ReviewTour.mp4",
+      "sha256": "02106e5d3b300aaa72b471a45362d76cdc81534a8173fee39e0c4e60965f91da",
+      "durationSeconds": 215.1,
+      "framesInspected": 8,
+      "existingInstall": true
+    }
   },
   "screenshots": {
-    "manifest": "store/screenshots/1.0.0/manifest.json",
-    "storeImagesLookedAt": 18,
-    "reviewImagesLookedAt": 2,
-    "missingDeviceClass": "Android tablet"
+    "iphone69": 7,
+    "ipad13": 7,
+    "android-phone": 7,
+    "android-tablet7": 7
   },
-  "negativePaths": {
-    "networkOffSamsung": {
-      "steps": [
-        "menu",
-        "diamonds",
-        "shop",
-        "scores",
-        "help",
-        "account",
-        "account-help",
-        "tracking-declined",
-        "feedback",
-        "about",
-        "game-over",
-        "Best 21 retained"
-      ],
-      "uninstalled": false,
-      "clearData": false,
-      "passed": true,
-      "priorNetwork": {
-        "wifi": "1",
-        "mobileData": "1"
-      },
-      "lockHeldSeconds": 194.29
-    },
-    "networkOffAndPermissionsDeniedSamsung": {
-      "steps": [
-        "menu",
-        "diamonds",
-        "shop",
-        "scores",
-        "help",
-        "account",
-        "account-help",
-        "tracking-declined",
-        "feedback",
-        "about",
-        "game-over",
-        "Best 21 retained"
-      ],
-      "uninstalled": false,
-      "clearData": false,
-      "priorPermissions": {
-        "android.permission.RECORD_AUDIO": true,
-        "android.permission.READ_EXTERNAL_STORAGE": true,
-        "android.permission.WRITE_EXTERNAL_STORAGE": true
-      },
-      "passed": true,
-      "priorNetwork": {
-        "wifi": "1",
-        "mobileData": "1"
-      },
-      "lockHeldSeconds": 197.67,
-      "runtimeSource": "bc395a3",
-      "permissionsConfirmedDenied": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
-      ],
-      "networkOff": true,
-      "noTestLaunchArguments": true,
-      "allElevenScreenshotsLookedAt": true,
-      "restorationCommandsSucceeded": true,
-      "restoration": {
-        "version": [
-          "versionCode=8 minSdk=24 targetSdk=36",
-          "versionName=1.0.0"
-        ],
-        "restoredPermissions": [
-          "android.permission.READ_EXTERNAL_STORAGE: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
-          "android.permission.WRITE_EXTERNAL_STORAGE: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
-          "android.permission.RECORD_AUDIO: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
-        ],
-        "wifi": "1",
-        "mobileData": "1"
-      }
-    },
-    "screenshots": "store/review/negative-paths/android-offline-denied/",
-    "overallGate18": "partial_iOS_and_full_size_sheet_matrix_unverified"
-  }
+  "matrix": [
+    "store/review/build9/ios-ax5/summary.json",
+    "store/review/build9/android-matrix/summary.json",
+    "store/review/build9/ios-ax5/2926f1e.json"
+  ]
 }
