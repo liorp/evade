@@ -2,7 +2,7 @@
 
 - Replace the old ReviewTour before attachment. Build 9 exposes a sandbox email and existing progress.
 - Reconcile the factory US price sheet with the audited $1.99 Remove Ads price and confirm all storefront amounts before quoting prices.
-- Refresh historical evidence indexes, including the build 8 screenshot manifest and release status, without mixing physical and simulator results.
+- Refresh historical evidence indexes, including release status and Android screenshot hashes, without mixing physical and simulator results.
 - Repeat the full iOS regression suite, five cold launches, crash-log review and physical Settings and purchase captures.
 - Repeat offline recovery and individual permission denials, largest-text, VoiceOver and contrast checks on small screens.
 - Expand native unit coverage and repeat live purchase, restoration, ad delivery and analytics checks.

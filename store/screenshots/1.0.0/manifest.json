@@ -1,7 +1,7 @@
 {
-  "runtimeSource": "bc395a3",
+  "runtimeSource": "206d6ae",
   "version": "1.0.0",
-  "build": 8,
+  "build": 10,
   "physicalAsInstalledScreenshotsLookedAt": 0,
   "screenshots": [
     {
@@ -47,105 +47,112 @@
       "lookedAt": true
     },
     {
-      "path": "store/screenshots/1.0.0/ipad13/01-menu.png",
-      "width": 2064,
-      "height": 2752,
-      "sha256": "7033ed2624d3eaa9f5069d07912a485284e3b108cdaa785a2b347ed9a07ae216",
-      "lookedAt": true
-    },
-    {
-      "path": "store/screenshots/1.0.0/ipad13/02-shop.png",
-      "width": 2064,
-      "height": 2752,
-      "sha256": "8a78d6a14c1dfad9c4c37df57388ceb09a68f7236210e4438f9fcf87af5dc0f4",
-      "lookedAt": true
-    },
-    {
-      "path": "store/screenshots/1.0.0/ipad13/03-scores.png",
-      "width": 2064,
-      "height": 2752,
-      "sha256": "a11186734979839a0c770b34e9c7419ac883a363fc244551f125ba998647c351",
-      "lookedAt": true
-    },
-    {
-      "path": "store/screenshots/1.0.0/ipad13/04-instructions.png",
-      "width": 2064,
-      "height": 2752,
-      "sha256": "7a64d156416700266e48c05e8b92debd19625456cf5923a2dd546f5b3afd128f",
-      "lookedAt": true
-    },
-    {
-      "path": "store/screenshots/1.0.0/ipad13/05-about.png",
-      "width": 2064,
-      "height": 2752,
-      "sha256": "9ac2a014359e82d474a679d2b8371662e30dab9ec26a349e1675640c7ca28b78",
-      "lookedAt": true
-    },
-    {
-      "path": "store/screenshots/1.0.0/ipad13/06-tutorial.png",
-      "width": 2064,
-      "height": 2752,
-      "sha256": "b88e3968e6284a7426825bd3c112d552d8cbbc61a7a26bc5a9704cc0b5a1a700",
-      "lookedAt": true
-    },
-    {
       "path": "store/screenshots/1.0.0/iphone69/01-menu.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "84418094bf3ceba82af2f83f59550fb6a8279e495833a60a7f5322c6d91340bf",
+      "sha256": "e94dc487d030fc78cbf1c2214e507be973a5c4375df685a502f124417b80085f",
       "lookedAt": true
     },
     {
       "path": "store/screenshots/1.0.0/iphone69/02-shop.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "0e2d80f519646973e0faccb08b0368c1bedccd1798e7908509740f7ec1e84398",
+      "sha256": "1fe9e399226f5249771d0703ce3be2590e0e5a940a6b65142d57fa36ef3b1082",
       "lookedAt": true
     },
     {
       "path": "store/screenshots/1.0.0/iphone69/03-scores.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "723bcdad36bf827d92ac7fd76be5fb9bea6b890f5fa5aca1f91d903426935e43",
+      "sha256": "98e62989e5571289f106ea320198a6664573af734a7064289c52cab6692b15ee",
       "lookedAt": true
     },
     {
       "path": "store/screenshots/1.0.0/iphone69/04-instructions.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "14336a62cebd579552636d07bddcea3d2163341f4e15e97e81af492adfbe12c1",
+      "sha256": "c3a08dc46b29995c3052e255f3d3983721ea9fe62692e0bb4ea868fd041cdd04",
       "lookedAt": true
     },
     {
       "path": "store/screenshots/1.0.0/iphone69/05-about.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "09b19a248964027ee438f9db61b57fd2792c93aeb54f81652061da251103a009",
+      "sha256": "50b97bd51f6fd47f0b0d1cb953554b9a93d88bfb1c466221f79f88103829770d",
       "lookedAt": true
     },
     {
       "path": "store/screenshots/1.0.0/iphone69/06-tutorial.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "e0754cd1fe47e1875c4601fd0521435175bd6f9fa73025c6613072a44bb9a46f",
+      "sha256": "316f3c14446b22cff0668bb166a6dfd73b04dbc539c266014d8f9c970ce2c312",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/iphone69/07-play.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "56e1974c11d9c92e1193a8aa0c4108efd505ca2acf924beaed84543645f5f346",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/01-menu.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "278bc8561e34bbe7e37e1976cf781fdbfe4b81b418af810b31c67d0d2b76ebff",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/02-shop.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7765cb3203af7c9cdc11ab95b27bfe4de50e57c88e1914120858a150e5d38435",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/03-scores.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "19665b04b1a352c99be4a5e380322931ea0ba08ed80ec85bba173023a267ccf1",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/04-instructions.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "618f5c2122191a2afbfa732aaaba370a6a6632cd2645fba528f01b21b06a1601",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/05-about.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9c619015daeda7b57cc6394267015ff462795792b1aa87d3d1341e6060d680fb",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/06-tutorial.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a1343a3c383b829e352aed14cc43f480cdd5062a7ff8e8dbda145ae370e9a569",
+      "lookedAt": true
+    },
+    {
+      "path": "store/screenshots/1.0.0/ipad13/07-play.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "90ef0c297258d06344120989db3d08c2d682c13aa54e7913b2216fbcfb711b28",
       "lookedAt": true
     },
     {
       "path": "store/screenshots/1.0.0/review/paywall-normal.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "b1414a2cc25ea5030fbc304f9f9dd42dd134698698d9b27978740a611d71f266",
-      "lookedAt": true
-    },
-    {
-      "path": "store/screenshots/1.0.0/review/paywall-sale-injected-large-text.png",
-      "width": 750,
-      "height": 1334,
-      "sha256": "af898cea83dac2033b4ecdcbd63f563221782df5f02749af1586624bcc25f1c0",
+      "sha256": "d95a114b608260af46bd101786cee22e17da3b52e6eb36a44eae3e9be9f7b5d1",
       "lookedAt": true
     }
   ],
-  "sourceData": "Genuine Samsung owner Best 21 copied only into isolated store-picture simulators. Local StoreKit tests supply review prices and test ownership; no live charge is claimed.",
+  "sourceData": "iOS simulator menu through tutorial and local StoreKit review paywall from build 10. Gameplay and Android images retained from earlier runs.",
   "androidTablet": "missing: three emulator QEMU hangs",
   "lookedAt": true
 }
