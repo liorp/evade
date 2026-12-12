@@ -1,7 +1,7 @@
 {
-  "runtimeSource": "206d6ae",
+  "runtimeSource": "8608d3c",
   "version": "1.0.0",
-  "build": 10,
+  "build": 11,
   "physicalAsInstalledScreenshotsLookedAt": 0,
   "screenshots": [
     {
@@ -64,7 +64,7 @@
       "path": "store/screenshots/1.0.0/iphone69/03-scores.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "98e62989e5571289f106ea320198a6664573af734a7064289c52cab6692b15ee",
+      "sha256": "c2e1ec885c4f15042e3950ef416ce1b5d4db828f4a247a2110dc71e3715e0542",
       "lookedAt": true
     },
     {
@@ -78,7 +78,7 @@
       "path": "store/screenshots/1.0.0/iphone69/05-about.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "50b97bd51f6fd47f0b0d1cb953554b9a93d88bfb1c466221f79f88103829770d",
+      "sha256": "469aca5a10b62cb59dfe20925d2db6d8161f9a23952cb7b3c18ef8db502b2f34",
       "lookedAt": true
     },
     {
@@ -113,7 +113,7 @@
       "path": "store/screenshots/1.0.0/ipad13/03-scores.png",
       "width": 2064,
       "height": 2752,
-      "sha256": "19665b04b1a352c99be4a5e380322931ea0ba08ed80ec85bba173023a267ccf1",
+      "sha256": "ce49f6d90c42e4f6ffee4d7079604b98a0d836e25e68ea4266e7fc932ca6b17f",
       "lookedAt": true
     },
     {
@@ -127,7 +127,7 @@
       "path": "store/screenshots/1.0.0/ipad13/05-about.png",
       "width": 2064,
       "height": 2752,
-      "sha256": "9c619015daeda7b57cc6394267015ff462795792b1aa87d3d1341e6060d680fb",
+      "sha256": "bfe002bde6c55ff1cd4ca878278028d85bb00b3f7e8699fbaaf4fcb0ade316af",
       "lookedAt": true
     },
     {
@@ -148,11 +148,11 @@
       "path": "store/screenshots/1.0.0/review/paywall-normal.png",
       "width": 1320,
       "height": 2868,
-      "sha256": "d95a114b608260af46bd101786cee22e17da3b52e6eb36a44eae3e9be9f7b5d1",
+      "sha256": "b78d36c097e8843a3d6897e4828080fd6b194d869b3c6b208233f41febab8aea",
       "lookedAt": true
     }
   ],
-  "sourceData": "iOS simulator menu through tutorial and local StoreKit review paywall from build 10. Gameplay and Android images retained from earlier runs.",
+  "sourceData": "Build 11 iPhone and iPad simulator Scores and About, plus the local StoreKit review paywall. Other iOS menu, Shop, instructions and tutorial images are from build 10. Gameplay and Android images retained from earlier runs.",
   "androidTablet": "missing: three emulator QEMU hangs",
   "lookedAt": true
 }
