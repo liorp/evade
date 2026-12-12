@@ -7,6 +7,7 @@ import { COLORS } from '../const/colors';
 import type { EnemyTheme } from '../cosmetics/constants';
 import { Enemy } from '../entity/Enemy';
 import { ChromeText, GlassButton } from '../ui';
+import { GAME } from './constants';
 import type { GameOverData } from './GameEngine';
 
 export type FatalHazard = GameOverData & { theme: EnemyTheme };
@@ -38,26 +39,30 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   if (!visible) return null;
   return (
     <View testID="results.screen" style={styles.overlay}>
-      {fatalHazard?.collisionPosition && fatalHazard.enemy && (
-        <Enemy
-          x={fatalHazard.collisionPosition.x}
-          y={fatalHazard.collisionPosition.y}
-          {...fatalHazard.enemy}
-          theme={fatalHazard.theme}
-        />
-      )}
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content}>
-          <GlassButton
-            testID="results.menu"
-            title="×"
-            size="large"
-            accessibilityLabel={t('common.menu')}
-            onPress={onMenu}
-            disabled={busy}
-            variant="secondary"
-            style={styles.menu}
-          />
+          <View style={styles.header}>
+            <GlassButton
+              testID="results.menu"
+              title="×"
+              size="large"
+              accessibilityLabel={t('common.menu')}
+              onPress={onMenu}
+              disabled={busy}
+              variant="secondary"
+              style={styles.menu}
+            />
+            {fatalHazard?.enemy && (
+              <View style={styles.hazard}>
+                <Enemy
+                  x={GAME.ENEMY_RADIUS}
+                  y={GAME.ENEMY_RADIUS}
+                  {...fatalHazard.enemy}
+                  theme={fatalHazard.theme}
+                />
+              </View>
+            )}
+          </View>
           <View style={styles.score}>
             <ChromeText testID="results.score" size={120}>
               {String(score)}
@@ -98,6 +103,8 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: 'center',
   },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  hazard: { width: GAME.ENEMY_RADIUS * 2, height: GAME.ENEMY_RADIUS * 2 },
   menu: {
     width: 44,
     minHeight: 44,

@@ -41,7 +41,7 @@ export default {
     soundEffects: 'Sound Effects',
     vibration: 'Vibration',
     controls: 'Controls',
-    handedness: 'Handedness',
+    handedness: 'Hand',
     left: 'Left',
     right: 'Right',
     handednessHelp: "Enemies won't spawn where your palm blocks the screen",

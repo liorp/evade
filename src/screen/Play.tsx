@@ -113,17 +113,7 @@ export const PlayScreen: React.FC<PlayScreenProps> = (props) => {
       handleDeclineContinue={view.handleDeclineContinue}
       score={view.score}
       bestScore={view.bestScore}
-      fatalHazard={
-        view.fatalHazard?.collisionPosition
-          ? {
-              ...view.fatalHazard,
-              collisionPosition: {
-                x: view.fatalHazard.collisionPosition.x + view.screenSize.x,
-                y: view.fatalHazard.collisionPosition.y + view.screenSize.y,
-              },
-            }
-          : view.fatalHazard
-      }
+      fatalHazard={view.fatalHazard}
       passedBest={view.passedBest}
       shardsEarned={view.shardsEarned}
       handleRetry={view.handleRetry}
