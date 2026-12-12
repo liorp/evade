@@ -1,4 +1,5 @@
 const {
+  withAndroidManifest,
   withDangerousMod,
   withMainApplication,
   withAppDelegate,
@@ -29,15 +30,21 @@ module.exports = (config) => {
       );
     return next;
   });
+  config = withAndroidManifest(config, addScoreProvider);
   config = withDangerousMod(config, [
     'android',
     (next) => {
+      const main = path.join(next.modRequest.platformProjectRoot, 'app/src/main');
+      for (const name of ['EvadeInputPackage.kt', 'EvadeScoreCard.kt']) {
+        fs.copyFileSync(
+          path.join(__dirname, 'native', name),
+          path.join(main, 'java/com/liorpolak/evade', name),
+        );
+      }
+      fs.mkdirSync(path.join(main, 'res/xml'), { recursive: true });
       fs.copyFileSync(
-        path.join(__dirname, 'native/EvadeInputPackage.kt'),
-        path.join(
-          next.modRequest.platformProjectRoot,
-          'app/src/main/java/com/liorpolak/evade/EvadeInputPackage.kt',
-        ),
+        path.join(__dirname, 'native/evade_score_paths.xml'),
+        path.join(main, 'res/xml/evade_score_paths.xml'),
       );
       return next;
     },
@@ -45,6 +52,8 @@ module.exports = (config) => {
   return withXcodeProject(config, (next) => {
     for (const name of [
       'EvadeInput.m',
+      'EvadeScoreCard.m',
+      'EvadeScoreCard.swift',
       'EvadePurchaseAnalytics.m',
       'EvadePurchaseAnalytics.swift',
     ]) {
@@ -67,4 +76,29 @@ function addNativeSource(next, name) {
       next.modResults.findPBXGroupKey({ name: 'evade' }),
     );
   }
+}
+
+function addScoreProvider(next) {
+  const app = next.modResults.manifest.application[0];
+  app.provider ??= [];
+  const name = 'com.liorpolak.evade.EvadeScoreProvider';
+  if (!app.provider.some((provider) => provider.$['android:name'] === name)) {
+    app.provider.push({
+      $: {
+        'android:name': name,
+        'android:authorities': `\${applicationId}.scorecard`,
+        'android:exported': 'false',
+        'android:grantUriPermissions': 'true',
+      },
+      'meta-data': [
+        {
+          $: {
+            'android:name': 'android.support.FILE_PROVIDER_PATHS',
+            'android:resource': '@xml/evade_score_paths',
+          },
+        },
+      ],
+    });
+  }
+  return next;
 }

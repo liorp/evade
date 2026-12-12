@@ -61,6 +61,6 @@ class EvadeInputManager : SimpleViewManager<EvadeInputView>() {
   override fun getExportedCustomDirectEventTypeConstants() = mapOf("topInput" to mapOf("registrationName" to "onInput"))
 }
 class EvadeInputPackage : ReactPackage {
-  override fun createNativeModules(context: ReactApplicationContext): List<NativeModule> = emptyList()
+  override fun createNativeModules(context: ReactApplicationContext): List<NativeModule> = listOf(EvadeScoreCard(context))
   override fun createViewManagers(context: ReactApplicationContext): List<ViewManager<*, *>> = listOf(EvadeInputManager())
 }

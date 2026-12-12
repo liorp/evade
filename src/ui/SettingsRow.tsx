@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { COLORS } from '../const/colors';
+import { ShareIcon } from './ShareIcon';
 
 const icons = {
   plan: 'M3 5h18v14H3z M3 10h18 M7 15h4',
@@ -18,7 +19,6 @@ const icons = {
   delete: 'M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
   mail: 'M2 5h20v14H2z M2 5l10 8L22 5',
   star: 'M12 2l3 7h7l-5.5 5 2 7-6.5-4-6.5 4 2-7L2 9h7z',
-  share: 'M12 15V2m-5 5 5-5 5 5 M5 11H3v10h18V11h-2',
   document: 'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5',
   code: 'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16',
 };
@@ -42,7 +42,7 @@ export function Group({
   );
 }
 type Props = {
-  icon: keyof typeof icons | 'help';
+  icon: keyof typeof icons | 'help' | 'share';
   title: string;
   value?: string;
   testID?: string;
@@ -70,9 +70,9 @@ export function Row({
   const content = (
     <>
       <View style={[styles.icon, { backgroundColor: `${tint}20` }]}>
-        {icon === 'help' ? (
-          <Ionicons name="help-circle-outline" size={21} color={tint} />
-        ) : (
+        {icon === 'share' && <ShareIcon />}
+        {icon === 'help' && <Ionicons name="help-circle-outline" size={21} color={tint} />}
+        {icon !== 'share' && icon !== 'help' && (
           <Svg width={19} height={19} viewBox="0 0 24 24">
             <Path
               d={icons[icon]}

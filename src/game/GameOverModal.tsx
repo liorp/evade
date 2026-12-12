@@ -1,16 +1,17 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { trackShare } from '../analytics';
 import { COLORS } from '../const/colors';
 import type { EnemyTheme } from '../cosmetics/constants';
 import { Enemy } from '../entity/Enemy';
 import { ChromeText, GlassButton } from '../ui';
+import { ShareIcon } from '../ui/ShareIcon';
 import { GAME } from './constants';
 import type { GameOverData } from './GameEngine';
+import { shareScore } from './shareScore';
 
-export type FatalHazard = GameOverData & { theme: EnemyTheme };
+export type FatalHazard = GameOverData & { theme: EnemyTheme; seconds: number };
 
 interface GameOverModalProps {
   visible: boolean;
@@ -75,15 +76,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           </View>
           <View style={{ gap: 16 }}>
             <GlassButton
+              testID="results.share"
               title="Share score"
-              disabled={busy}
+              icon={<ShareIcon />}
+              disabled={busy || !fatalHazard}
               variant="secondary"
               onPress={() => {
-                void Share.share({ message: `I scored ${score} in Evade.` })
-                  .then((result) => {
-                    if (result.action === Share.sharedAction) trackShare('share_sheet', 'score');
-                  })
-                  .catch(console.warn);
+                if (!fatalHazard) return;
+                void shareScore(fatalHazard.score, fatalHazard.seconds).catch(() =>
+                  Alert.alert('Could not share your score.', 'Try again.'),
+                );
               }}
             />
             <GlassButton title={t('common.retry')} onPress={onRetry} disabled={busy} size="large" />

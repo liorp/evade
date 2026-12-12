@@ -277,7 +277,14 @@ function showGameDeath(
   { runState: run, gamePresentationState: game, handleActualGameOver }: LiveGame,
   data: GameOverData,
 ) {
-  run.setFatalHazard({ ...data, theme: run.equipped.enemyTheme });
+  run.setFatalHazard({
+    ...data,
+    seconds: Math.max(
+      0,
+      Math.round(engine.getState().playTime / 1000) - useFeatureFlags.getState().startAtSeconds,
+    ),
+    theme: run.equipped.enemyTheme,
+  });
   game.fatalHazardRef.current = data;
   if (run.sfxEnabled) void audioManager.playGameOver();
   if (run.hapticsEnabled) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);

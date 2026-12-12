@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -98,7 +98,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
   return (
     <View style={styles.overlay}>
       <HexFrame width={340} height={380} color="cyan" glowPulse style={styles.frame}>
-        <View style={styles.content}>
+        <ScrollView style={{ width: '100%' }} contentContainerStyle={styles.content}>
           <ChromeText size={32}>{t('continue.title', 'Continue?')}</ChromeText>
 
           <ContinueModalCountdownContainer
@@ -117,7 +117,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
                 onPress={handleWatchAd}
                 variant="primary"
                 disabled={!adManager.isRewardedReady()}
-                style={styles.watchAdButton}
+                style={styles.button}
               />
             )}
             <GlassButton
@@ -127,7 +127,7 @@ export const ContinueModal: React.FC<ContinueModalProps> = (props) => {
               style={styles.button}
             />
           </View>
-        </View>
+        </ScrollView>
       </HexFrame>
     </View>
   );
@@ -141,11 +141,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   frame: {
+    maxHeight: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 16,
@@ -179,10 +180,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   button: {
-    minWidth: 300,
-  },
-  watchAdButton: {
-    minWidth: 300,
+    width: '100%',
+    maxWidth: 300,
     paddingHorizontal: 12,
   },
 });

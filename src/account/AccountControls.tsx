@@ -25,7 +25,7 @@ export function AccountControls() {
     />
   );
   const error = account.error && (
-    <Text style={{ color: '#FF4D4D', fontSize: 14 }} testID="settings.account.error">
+    <Text style={{ color: '#FF4D4D', fontSize: 14, padding: 16 }} testID="settings.account.error">
       {account.error}
     </Text>
   );
@@ -57,10 +57,16 @@ export function AccountControls() {
       )}
       {(account.status === 'SigningIn' || account.status === 'Deleting') && (
         <View
-          style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 12 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 12,
+            minHeight: 60,
+            gap: 12,
+          }}
         >
           <ActivityIndicator style={{ width: 30 }} size="small" color={COLORS.chromeGold} />
-          <Text style={{ color: COLORS.textMuted }}>
+          <Text style={{ color: COLORS.textMuted, flex: 1 }}>
             {account.status === 'Deleting' ? 'Deleting account...' : 'Signing in...'}
           </Text>
         </View>

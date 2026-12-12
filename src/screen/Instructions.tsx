@@ -335,7 +335,9 @@ function InstructionItems({ t }: { t: ReturnType<typeof useTranslation>['t'] }) 
         </View>
         <View style={styles.itemRow}>
           <View style={styles.boosterIcon}>
-            <Text style={styles.multiplierIcon}>x3</Text>
+            <Text allowFontScaling={false} style={styles.multiplierIcon}>
+              x3
+            </Text>
           </View>
           <Text style={styles.itemText}>{t('instructions.multiplierLabel')}</Text>
           <HelpButton

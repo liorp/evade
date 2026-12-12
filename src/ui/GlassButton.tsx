@@ -6,6 +6,7 @@ import { COLORS } from '../const/colors';
 interface GlassButtonProps {
   testID?: string;
   title: string;
+  icon?: React.ReactNode;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger';
   size?: 'normal' | 'large';
@@ -17,6 +18,7 @@ interface GlassButtonProps {
 export const GlassButton: React.FC<GlassButtonProps> = ({
   testID,
   title,
+  icon,
   onPress,
   variant = 'primary',
   size = 'normal',
@@ -41,6 +43,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
+        icon ? styles.withIcon : undefined,
         (hovered || focused) && styles.highlight,
         size === 'large' && styles.large,
         variant === 'primary' && styles.primary,
@@ -49,6 +52,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
         style,
       ]}
     >
+      {icon}
       <Text
         maxFontSizeMultiplier={size === 'large' ? 1.6 : 2}
         style={[
@@ -66,6 +70,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
 
 const styles = StyleSheet.create({
   highlight: { outlineWidth: 2, outlineColor: COLORS.neonCyan, outlineStyle: 'solid' },
+  withIcon: { flexDirection: 'row', gap: 12 },
   button: {
     minHeight: 44,
     paddingHorizontal: 16,

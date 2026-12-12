@@ -21,7 +21,32 @@ appId: ${APP_ID}
 - assertVisible:
     id: results.score
     text: '[0-9]+'
+- scrollUntilVisible:
+    element:
+      id: results.share
+    direction: DOWN
 - takeScreenshot: 03-results
+- tapOn:
+    id: results.share
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: Copy
+      - takeScreenshot: score-share
+      - tapOn: Close
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: ".*:id/chooser_header"
+      - takeScreenshot: score-share
+      - back
+- scrollUntilVisible:
+    element:
+      id: results.menu
+    direction: UP
 - tapOn:
     id: results.menu
 - assertVisible:

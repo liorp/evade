@@ -182,3 +182,26 @@ test('Android uitest launch extra skips Firebase network operations', async () =
   await flags.initializeFlags();
   assert.deepEqual(calls, []);
 });
+
+test('score cards log one share only after the native sheet opens', async () => {
+  const calls = [];
+  const card = {
+    share: async (...args) => {
+      calls.push(args);
+    },
+  };
+  const { shareScore } = load('src/game/shareScore.ts', {
+    'react-native': { NativeModules: { EvadeScoreCard: card } },
+    '../analytics': { trackShare: (...args) => calls.push(args) },
+    '../utils/environment': { isNative: true },
+  });
+  await shareScore(127, 8);
+  card.share = async () => {
+    throw new Error('No activity');
+  };
+  await assert.rejects(shareScore(0, 0), /No activity/);
+  assert.deepEqual(calls, [
+    [127, 8],
+    ['share_sheet', 'score_card'],
+  ]);
+});

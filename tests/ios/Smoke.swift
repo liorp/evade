@@ -18,7 +18,7 @@ final class Smoke: XCTestCase {
     app.buttons["menu.play"].tap()
     let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     center.press(forDuration: 0.2, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5)))
-    XCTAssertTrue(app.buttons["Share score"].waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(app.buttons["results.share"].waitForExistence(timeout: 8), app.debugDescription)
     let result = XCTAttachment(screenshot: app.screenshot()); result.name = "finished-run"; result.lifetime = .keepAlways; add(result)
     app.buttons["results.menu"].tap()
     XCTAssertTrue(app.buttons["menu.settings"].waitForExistence(timeout: 5))
@@ -190,7 +190,7 @@ final class Smoke: XCTestCase {
     XCTAssertTrue(app.buttons["results.menu"].waitForExistence(timeout: 15))
     let notNow = app.buttons["Not Now"].firstMatch
     if notNow.waitForExistence(timeout: 15) { notNow.tap() }
-    let share = app.buttons["Share score"]
+    let share = app.buttons["results.share"]
     let shareReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: share)
     XCTAssertEqual(XCTWaiter.wait(for: [shareReady], timeout: 15), .completed)
     share.tap()
