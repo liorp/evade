@@ -18,6 +18,16 @@ appId: ${APP_ID}
     id: instructions.help.controlsText
 - takeScreenshot: 11-controls-help
 - tapOn: Done
+- scrollUntilVisible:
+    element:
+      id: instructions.help.enlarge
+    direction: DOWN
+- takeScreenshot: instructions-items
+- tapOn:
+    id: instructions.help.shield
+    text: Help
+- assertVisible: Done
+- tapOn: Done
 - tapOn:
     text: 'Back'
 - tapOn:
@@ -35,6 +45,11 @@ appId: ${APP_ID}
 - tapOn:
     id: tutorial.next
 - takeScreenshot: 14-tutorial-items
+- tapOn:
+    id: tutorial.help.items
+    text: Help
+- assertVisible: Done
+- tapOn: Done
 - tapOn:
     id: tutorial.next
 - takeScreenshot: 15-tutorial-diamonds

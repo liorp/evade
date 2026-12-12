@@ -9,6 +9,16 @@ appId: ${APP_ID}
     timeout: 10000
 - scrollUntilVisible:
     element:
+      id: settings.help.handedness
+    direction: DOWN
+- takeScreenshot: settings-preferences
+- tapOn:
+    id: settings.help.handedness
+    text: Help
+- assertVisible: Done
+- tapOn: Done
+- scrollUntilVisible:
+    element:
       id: settings.restore
     direction: DOWN
 - assertVisible:
