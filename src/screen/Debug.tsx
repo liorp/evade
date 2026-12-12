@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   sectionHeader: {
-    marginBottom: 12,
+    marginBottom: 16,
   },
   sectionMargin: {
     marginTop: 32,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   actionButton: {
-    marginTop: 12,
+    marginTop: 16,
   },
   borderedButton: {
     borderWidth: 1,

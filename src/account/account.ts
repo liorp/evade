@@ -76,6 +76,7 @@ async function restoreSession(
     providers: user.providerData.map((p) => p.providerId),
     status: 'SignedIn',
   });
+  if (Platform.OS === 'ios') return;
   await iapManager.logIn(user.uid);
   if (!current()) return;
   const { startSync } = await import('./sync');
@@ -123,7 +124,7 @@ async function action(work: () => Promise<void>) {
 }
 export function signIn(provider: 'apple' | 'google', link = false) {
   return action(async () => {
-    if (!getRemoteFlags().ff_accounts) return;
+    if (Platform.OS === 'ios' || !getRemoteFlags().ff_accounts) return;
     const { getAuth, signInWithCredential, linkWithCredential } = authSDK();
     const user = getAuth().currentUser;
     if (!user) useAccount.setState({ status: 'SigningIn' });
@@ -148,7 +149,13 @@ export function signOutAccount() {
     await authSDK().signOut(authSDK().getAuth());
   });
 }
+async function resumeSync(uid: string) {
+  if (Platform.OS === 'ios') return;
+  const { startSync } = await import('./sync');
+  sync = startSync(uid, (error) => useAccount.setState({ error }));
+}
 export function retrySync() {
+  if (Platform.OS === 'ios') return;
   if (sync) {
     sync.retry();
     return;
@@ -161,8 +168,7 @@ export function retrySync() {
       return;
     }
     await iapManager.logIn(user.uid);
-    const { startSync } = await import('./sync');
-    sync = startSync(user.uid, (error) => useAccount.setState({ error }));
+    await resumeSync(user.uid);
   });
 }
 export function deleteAccount() {
@@ -192,8 +198,7 @@ export function deleteAccount() {
       deleting = false;
       if (getAuth().currentUser) {
         useAccount.setState({ status: 'SignedIn' });
-        const { startSync } = await import('./sync');
-        sync = startSync(user.uid, (error) => useAccount.setState({ error }));
+        await resumeSync(user.uid);
       }
     }
   });

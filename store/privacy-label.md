@@ -2,7 +2,7 @@
 
 The build contains NSUserTrackingUsageDescription and requests ATT after Google's UMP consent flow and before starting Google Mobile Ads. App Privacy must be updated before submission of this build. ATT refusal does not prevent nonpersonalized ads when UMP permits ad requests. Privacy choices in Settings reopens the required UMP form.
 
-Firebase project: lior-apps. Firebase supports Analytics, Remote Config, optional Authentication and Cloud Firestore account sync. Remote Config uses Firebase installation identifiers for configuration delivery and analytics-based experiments. Custom events contain run statistics, cosmetic identifiers, interaction and purchase-funnel metadata, never user text or contact details. The plan property is free or removeads. PostHog is no longer an active provider.
+Firebase project: lior-apps. Evade uses Firebase Analytics and Remote Config. On iOS, Firebase Authentication and Cloud Firestore support deletion of existing accounts. Remote Config uses Firebase installation identifiers for configuration delivery and analytics-based experiments. Custom events contain run statistics, cosmetic identifiers, interaction and purchase-funnel metadata, never user text or contact details. The plan property is free or removeads. PostHog is no longer an active provider.
 
 App Store Connect answers for these SDKs (collected off-device):
 
@@ -17,7 +17,7 @@ App Store Connect answers for these SDKs (collected off-device):
 | Contact Info: Email Address, Name | App functionality | Yes | No |
 | User Content: Gameplay Content | App functionality | Yes | No |
 
-Optional accounts use Google on iOS and Android (Apple sign-in is hidden in this build). Firebase stores email, provider profile name and user ID. Firestore stores shard grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under users/{uid}/evade/state/records. The app works signed out. Account deletion is in Settings and removes Evade's remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
+iOS saves progress locally and offers no Evade sign-in or account sync. The disclosures above include accounts from earlier builds. Firebase may still hold email, provider profile name and user ID. Firestore may still hold diamond grants and spends, granted transaction IDs, cosmetic ownership, best scores and settings under users/{uid}/evade/state/records. Only players with an existing session see Settings > Privacy > Delete account. After identity verification, deletion removes Evade’s remote records and the Firebase user while keeping local data. If you sign in to Game Center, Apple receives your best score and associates it with your Game Center player profile.
 
 Sources reviewed 2026-12-11:
 

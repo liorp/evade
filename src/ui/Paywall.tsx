@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { trackPaywallView } from '../analytics';
@@ -12,6 +12,11 @@ import { usePurchaseStore } from '../state/purchaseStore';
 import { GlassButton } from './GlassButton';
 import { HelpButton } from './HelpButton';
 import { PriceRecovery } from './PriceRecovery';
+
+const REMOVE_ADS_HELP =
+  Platform.OS === 'ios'
+    ? 'A one-time purchase removes ads. Use Restore Purchases if you reinstall Evade.'
+    : 'A one-time purchase removes ads. Sign in from Settings to keep progress across devices.';
 
 export const usePaywall = create<{
   source: string | null;
@@ -63,7 +68,7 @@ export function Paywall() {
                     </Text>
                     <HelpButton
                       topic="Remove ads"
-                      text="A one-time purchase removes ads. Sign in from Settings to keep progress across devices."
+                      text={REMOVE_ADS_HELP}
                       testID="paywall.help.ads"
                     />
                   </View>

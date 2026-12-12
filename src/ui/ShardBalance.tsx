@@ -239,7 +239,11 @@ function DiamondOffers({
       {checkoutEnabled && (
         <HelpButton
           topic="Diamonds"
-          text="Sign in from Settings to sync diamonds across devices. Keep this device's data when signed out."
+          text={
+            Platform.OS === 'ios'
+              ? 'Your diamond balance is saved on this device. Spend diamonds in the Shop to unlock cosmetics.'
+              : "Sign in from Settings to sync diamonds across devices. Keep this device's data when signed out."
+          }
           testID="diamonds.help.purchases"
         />
       )}

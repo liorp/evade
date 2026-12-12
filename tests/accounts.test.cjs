@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const { test } = require('node:test');
 const vm = require('node:vm');
 const ts = require('typescript');
-function setup({ platform = 'ios', apple = false } = {}) {
+function setup({ platform = 'android' } = {}) {
   let user = null,
     authListener;
   const calls = [];
@@ -54,7 +54,6 @@ function setup({ platform = 'ios', apple = false } = {}) {
     ...exports,
     calls,
     sdk,
-    apple,
     setSession: (next) => {
       user = next;
       authListener(next);
@@ -78,29 +77,52 @@ test('Google sign-in starts RevenueCat identity before sync; sign-out stops sync
   assert.deepEqual(s.calls.slice(-3), ['stop-sync', 'rc-out', 'firebase-sign-out']);
   assert.equal(s.useAccount.getState().status, 'SignedOut');
 });
-test('Apple account can add Google without creating a second account', async () => {
-  const s = setup();
-  await s.initializeAccounts();
-  await s.signIn('apple');
+test('Android can link Google to a restored account', async () => {
+  const s = await restored('android', 'apple.com');
   await s.signIn('google', true);
   assert.equal(s.useAccount.getState().uid, 'uid-1');
   assert.deepEqual([...s.useAccount.getState().providers].sort(), ['apple.com', 'google.com']);
-  assert.equal(s.calls.filter((c) => c === 'firebase-sign-in').length, 1);
+  assert.ok(!s.calls.includes('firebase-sign-in'));
 });
-test('Apple deletion reauthenticates, stops sync, deletes remote data, revokes Apple and deletes auth before RevenueCat logout', async () => {
-  const s = setup();
+async function restored(platform, providerId) {
+  const s = setup({ platform });
   await s.initializeAccounts();
+  s.setSession({ uid: 'uid-1', providerData: [{ providerId }] });
+  await new Promise(setImmediate);
+  assert.equal(s.useAccount.getState().uid, 'uid-1');
+  return s;
+}
+test('iOS blocks login, linking and sync but allows legacy Google deletion', async () => {
+  const s = await restored('ios', 'google.com');
+  await s.signIn('google');
+  await s.signIn('google', true);
   await s.signIn('apple');
-  s.calls.length = 0;
+  s.retrySync();
+  await new Promise(setImmediate);
+  assert.deepEqual(s.calls, []);
+  await s.deleteAccount();
+  assert.deepEqual(s.calls, ['reauth', 'delete-remote', 'delete-auth']);
+  assert.equal(s.useAccount.getState().status, 'SignedOut');
+});
+test('iOS deletion failure leaves deletion available without restarting sync', async () => {
+  const s = await restored('ios', 'google.com');
+  s.sdk.deleteUser = async () => {
+    throw new Error('offline');
+  };
+  await s.deleteAccount();
+  assert.equal(s.useAccount.getState().status, 'SignedIn');
+  assert.ok(s.useAccount.getState().error);
+  assert.deepEqual(s.calls, ['reauth', 'delete-remote']);
+});
+test('legacy Apple deletion revokes Apple before removing auth', async () => {
+  const s = await restored('ios', 'apple.com');
   await s.deleteAccount();
   assert.deepEqual(s.calls, [
     'apple-provider',
     'reauth',
-    'stop-sync',
     'delete-remote',
     'revoke-apple',
     'delete-auth',
-    'rc-out',
   ]);
   assert.equal(s.useAccount.getState().status, 'SignedOut');
 });

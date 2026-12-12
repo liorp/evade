@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
 import { getRemoteFlags } from '../config/flags';
 import { COLORS } from '../const/colors';
 import { HelpButton } from '../ui/HelpButton';
@@ -8,16 +8,35 @@ import { deleteAccount, retrySync, signIn, signOutAccount, useAccount } from './
 
 export function AccountControls() {
   const account = useAccount();
-  if (isWeb || isExpoGo || (!getRemoteFlags().ff_accounts && !account.uid)) return null;
-  const confirmDelete = () =>
-    Alert.alert(
-      'Delete account',
-      'Remove your account and synced data. Data on this device stays.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete account', style: 'destructive', onPress: () => void deleteAccount() },
-      ],
+  if (
+    isWeb ||
+    isExpoGo ||
+    (!account.uid && (Platform.OS === 'ios' || !getRemoteFlags().ff_accounts))
+  )
+    return null;
+  const deleteRow = account.uid && (
+    <Row
+      icon="delete"
+      title="Delete account"
+      danger
+      disabled={account.busy}
+      testID="settings.account.delete"
+      onPress={confirmDelete}
+    />
+  );
+  const error = account.error && (
+    <Text style={{ color: '#FF4D4D', fontSize: 14 }} testID="settings.account.error">
+      {account.error}
+    </Text>
+  );
+  if (Platform.OS === 'ios') {
+    return (
+      <>
+        {error}
+        {deleteRow}
+      </>
     );
+  }
   return (
     <View testID="settings.account">
       <Row icon="account" title="Account" value={account.uid ? 'Signed in' : undefined}>
@@ -46,33 +65,16 @@ export function AccountControls() {
           </Text>
         </View>
       )}
-      {account.error && (
-        <>
-          <Text style={{ color: '#FF4D4D', fontSize: 14 }} testID="settings.account.error">
-            {account.error}
-          </Text>
-          {account.uid !== null && <Row icon="account" title="Retry sync" onPress={retrySync} />}
-        </>
+      {error}
+      {account.error && account.uid && (
+        <Row icon="account" title="Retry sync" onPress={retrySync} />
       )}
-      {account.uid && (
-        <SignedInControls
-          providers={account.providers}
-          busy={account.busy}
-          confirmDelete={confirmDelete}
-        />
-      )}
+      {account.uid && <SignedInControls providers={account.providers} busy={account.busy} />}
+      {deleteRow}
     </View>
   );
 }
-function SignedInControls({
-  providers,
-  busy,
-  confirmDelete,
-}: {
-  providers: string[];
-  busy: boolean;
-  confirmDelete: () => void;
-}) {
+function SignedInControls({ providers, busy }: { providers: string[]; busy: boolean }) {
   return (
     <>
       {!providers.includes('google.com') && (
@@ -91,14 +93,12 @@ function SignedInControls({
         testID="settings.account.sign-out"
         onPress={() => void signOutAccount()}
       />
-      <Row
-        icon="delete"
-        title="Delete account"
-        danger
-        disabled={busy}
-        testID="settings.account.delete"
-        onPress={confirmDelete}
-      />
     </>
   );
 }
+
+const confirmDelete = () =>
+  Alert.alert('Delete account', 'Remove your account and synced data. Data on this device stays.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete account', style: 'destructive', onPress: () => void deleteAccount() },
+  ]);
