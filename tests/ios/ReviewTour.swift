@@ -50,17 +50,17 @@ final class ReviewTour: XCTestCase {
   }
 
   private func tap(_ label: String, timeout: TimeInterval = 10) {
-    privacyAndAlerts()
+    if label != "tracking.continue" { privacyAndAlerts() }
     let button = app.buttons[label].firstMatch
-    XCTAssertTrue(button.waitForExistence(timeout: timeout), app.debugDescription)
-    if label.hasPrefix("settings.") || label == "Replay Tutorial" {
+    XCTAssertTrue(button.exists || button.waitForExistence(timeout: timeout), app.debugDescription)
+    if label.hasPrefix("settings.") {
       for _ in 0..<6 {
         if button.isHittable { break }
         if button.frame.midY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
       }
     }
     button.tap()
-    Thread.sleep(forTimeInterval: 1)
+    Thread.sleep(forTimeInterval: 0.45)
   }
 
   private func help(_ identifier: String) {
@@ -81,7 +81,7 @@ final class ReviewTour: XCTestCase {
       app.terminate()
       let start = Date()
       app.launch()
-      let usable = app.buttons["menu.play"].exists || app.buttons["Next"].exists
+      let usable = app.buttons["tutorial.next"].exists || app.buttons["menu.play"].exists
       let elapsed = Date().timeIntervalSince(start)
       XCTAssertTrue(usable, app.debugDescription)
       let timing = XCTAttachment(string: "cold-start-\(attempt): \(elapsed) seconds")
@@ -158,24 +158,29 @@ final class ReviewTour: XCTestCase {
     XCTAssertTrue(balance.waitForExistence(timeout: 10))
     balance.tap()
     let buy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy 100 diamonds for ")).firstMatch
-    XCTAssertTrue(buy.waitForExistence(timeout: 35), app.debugDescription)
-    for count in [100, 500, 1500] {
-      XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy \(count) diamonds for ")).firstMatch.exists)
+    let hasPacks = buy.waitForExistence(timeout: 10)
+    if hasPacks {
+      for count in [100, 500, 1500] {
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Buy \(count) diamonds for ")).firstMatch.exists)
+      }
+      capture("three-store-prices")
+      help("diamonds.help.purchases")
+      Thread.sleep(forTimeInterval: 3)
+      buy.tap()
+      let paymentCancel = springboard.buttons["Cancel"].firstMatch
+      let appCancel = app.buttons["Cancel"].firstMatch
+      let payment = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        paymentCancel.exists || appCancel.exists
+      }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [payment], timeout: 15), .completed, app.debugDescription)
+      capture("apple-payment")
+      Thread.sleep(forTimeInterval: paymentWait)
+      privacyAndAlerts()
+      if app.buttons["OK"].exists { app.buttons["OK"].tap() }
+    } else {
+      capture("diamond-prices-unavailable")
+      XCTAssertTrue(app.buttons["store.retry"].exists, app.debugDescription)
     }
-    capture("three-store-prices")
-    help("diamonds.help.purchases")
-    Thread.sleep(forTimeInterval: 3)
-    buy.tap()
-    let paymentCancel = springboard.buttons["Cancel"].firstMatch
-    let appCancel = app.buttons["Cancel"].firstMatch
-    let payment = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-      paymentCancel.exists || appCancel.exists
-    }, object: nil)
-    XCTAssertEqual(XCTWaiter.wait(for: [payment], timeout: 15), .completed, app.debugDescription)
-    capture("apple-payment")
-    Thread.sleep(forTimeInterval: paymentWait)
-    privacyAndAlerts()
-    if app.buttons["OK"].exists { app.buttons["OK"].tap() }
     tap("Close diamonds")
     XCTAssertFalse(app.buttons["Close diamonds"].exists)
     tap("Back")
@@ -187,11 +192,16 @@ final class ReviewTour: XCTestCase {
     app.swipeDown()
     tap("settings.paywall", timeout: 20)
     let removeAds = app.buttons["paywall.purchase"]
-    XCTAssertTrue(removeAds.waitForExistence(timeout: 10))
-    XCTAssertNotNil(removeAds.label.rangeOfCharacter(from: .decimalDigits))
-    capture("remove-ads-price")
-    help("paywall.help.ads")
-    Thread.sleep(forTimeInterval: 3)
+    let hasRemoveAds = removeAds.waitForExistence(timeout: 10)
+    if hasRemoveAds {
+      XCTAssertNotNil(removeAds.label.rangeOfCharacter(from: .decimalDigits))
+      capture("remove-ads-price")
+      help("paywall.help.ads")
+      Thread.sleep(forTimeInterval: 3)
+    } else {
+      capture("remove-ads-price-unavailable")
+      XCTAssertTrue(app.buttons["store.retry"].exists, app.debugDescription)
+    }
     tap("paywall.close")
     XCTAssertFalse(app.buttons["paywall.close"].exists)
     tap("settings.restore")
@@ -215,7 +225,7 @@ final class ReviewTour: XCTestCase {
     capture("tracking-explanation")
     tap("tracking.continue")
     privacyAndAlerts()
-    tap("Replay Tutorial")
+    tap("settings.tutorial")
     for step in 1...4 {
       capture("tutorial-replay-\(step)")
       let topic = ["move", "dodge", "items", "diamonds"][step - 1]
@@ -225,5 +235,7 @@ final class ReviewTour: XCTestCase {
     XCTAssertTrue(app.buttons["settings.back"].exists)
     capture("settings")
     Thread.sleep(forTimeInterval: 3)
+    // Keep collecting unrelated evidence if the store is down, but fail the gate.
+    XCTAssertTrue(hasPacks && hasRemoveAds, "Store prices missing. Packs: \(hasPacks), Remove Ads: \(hasRemoveAds)")
   }
 }

@@ -189,7 +189,7 @@ final class Smoke: XCTestCase {
     start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)))
     XCTAssertTrue(app.buttons["results.menu"].waitForExistence(timeout: 15))
     let notNow = app.buttons["Not Now"].firstMatch
-    if notNow.waitForExistence(timeout: 5) { notNow.tap() }
+    if notNow.waitForExistence(timeout: 15) { notNow.tap() }
     let share = app.buttons["Share score"]
     let shareReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: share)
     XCTAssertEqual(XCTWaiter.wait(for: [shareReady], timeout: 15), .completed)

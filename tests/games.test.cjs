@@ -104,3 +104,14 @@ test('Android keeps its interactive sign-in when Play Games is configured', asyn
   assert.equal(await service.signInToGames(), 'Evade Player');
   assert.equal(calls[0], 'sign-in');
 });
+
+test('Game Center constructs its view controllers on the main queue', () => {
+  const moduleSource = readFileSync(
+    'node_modules/@tubinex/expo-game-services/ios/ExpoGameServicesModule.swift',
+    'utf8',
+  );
+  for (const name of ['showLeaderboards', 'showAchievements']) {
+    const entry = moduleSource.split(`AsyncFunction("${name}")`)[1]?.split('AsyncFunction(')[0];
+    assert.match(entry, /}\s*\.runOnQueue\(\.main\)/);
+  }
+});

@@ -17,6 +17,7 @@
     "lint:fix": "npm run lint -- --write",
     "format": "biome format --write src tests plugins scripts",
     "check": "npm run lint && npm run typecheck && npm run knip",
+    "postinstall": "node scripts/patch-game-center.cjs",
     "prepare": "lefthook install --reset-hooks-path",
     "test": "node --no-experimental-webstorage --test tests/*.test.cjs",
     "knip": "knip --no-progress --treat-config-hints-as-errors",
