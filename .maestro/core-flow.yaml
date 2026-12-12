@@ -33,8 +33,10 @@ appId: ${APP_ID}
       platform: iOS
     commands:
       - assertVisible: Copy
+      - waitForAnimationToEnd
       - takeScreenshot: score-share
-      - tapOn: Close
+      - tapOn:
+          point: "50%,20%"
 - runFlow:
     when:
       platform: Android
