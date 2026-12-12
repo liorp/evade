@@ -73,7 +73,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             {isNewBest && <Text style={styles.newBest}>New best</Text>}
             {shardsEarned > 0 && <Text style={styles.shards}>+{shardsEarned} diamonds</Text>}
           </View>
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 16 }}>
             <GlassButton
               title="Share score"
               disabled={busy}
@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     padding: 12,
+    gap: 16,
     justifyContent: 'space-between',
     width: '100%',
     maxWidth: 720,

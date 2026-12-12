@@ -124,6 +124,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    gap: 12,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     color: COLORS.textPrimary,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   emptySubtext: {
     fontSize: 14,
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neonPurple,
-    marginBottom: 8,
+    marginBottom: 16,
   },
   headerText: {
     fontSize: 12,

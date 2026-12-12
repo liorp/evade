@@ -17,7 +17,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.liorpolak.evade",
       "googleServicesFile": "./src/firebase/GoogleService-Info.plist",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "infoPlist": {
         "NSUserTrackingUsageDescription": "Allow tracking to help measure ad performance. You can play without tracking.",
         "FirebaseAutomaticScreenReportingEnabled": false,

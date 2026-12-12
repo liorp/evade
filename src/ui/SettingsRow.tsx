@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 14,
     marginLeft: 12,
-    marginBottom: 7,
+    marginBottom: 16,
   },
   group: {
     backgroundColor: '#1C1C1E',

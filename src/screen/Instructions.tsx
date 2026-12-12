@@ -139,6 +139,7 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 24,
+    gap: 16,
     backgroundColor: '#151516',
     borderRadius: 0,
     padding: 16,
@@ -384,7 +385,7 @@ function EnemyLegend() {
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t('instructions.enemies')}</Text>
-      <Text style={[styles.text, { marginBottom: 12 }]}>{t('instructions.shapeShowsSpeed')}</Text>
+      <Text style={styles.text}>{t('instructions.shapeShowsSpeed')}</Text>
       <LegendRow label={t('instructions.slow')}>
         <View style={[styles.enemyShape, styles.circle, { backgroundColor: enemyColor }]} />
       </LegendRow>

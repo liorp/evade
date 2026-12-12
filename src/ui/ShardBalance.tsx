@@ -179,6 +179,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     maxHeight: '90%',
+    gap: 16,
     alignSelf: 'center',
     padding: 16,
     borderTopWidth: 2,
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: COLORS.textPrimary, fontFamily: 'HazardDisplay', fontSize: 32, flexShrink: 1 },
   currentBalance: { color: COLORS.chromeGold, fontFamily: 'HazardDisplay', fontSize: 56 },
-  rows: { gap: 8 },
+  rows: { gap: 16 },
   row: { borderWidth: 1, borderColor: COLORS.gridLines, minHeight: 48 },
   notice: { color: COLORS.textMuted, fontSize: 12, lineHeight: 18 },
 });

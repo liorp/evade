@@ -1,10 +1,10 @@
-# App Review notes: Evade: Dodge the Shapes 1.0.0 (build 9)
+# App Review notes: Evade: Dodge the Shapes 1.0.0 (build 10)
 
 The text below the line is the Notes field in App Review Information (App Store Connect app 6846003344). It answers items 2 to 7 of Apple's Guideline 2.1 information request. Under 3600 characters.
 
 ---
 
-Evade 1.0.0 (build 9). Answers to the Guideline 2.1 information request.
+Evade 1.0.0 (build 10). Answers to the Guideline 2.1 information request.
 
 2. Purpose and audience
 Evade is an arcade game for players who enjoy dodging shapes. Hold and drag to avoid shapes flying in from the edges. Six shapes move at three speeds. Earn 1 diamond for every 100 points. Spend diamonds on colors, shapes, trails, glows and themes in the Shop.
@@ -36,10 +36,11 @@ The game works the same in every region with no locale gates. Google's consent f
 Evade is a game outside any regulated industry. Diamonds buy cosmetics at fixed prices and cannot be cashed out, traded or sent. There are no random paid items.
 Third-party material: three music tracks by Juhani Junkala (CC0) and Barlow Condensed font (SIL Open Font License). Sound effects and artwork are original.
 
-7. In-App Purchases (US prices)
+7. In-App Purchases
+The App Store shows local prices before purchase.
 Product IDs start with com.liorpolak.evade.
-- Remove Ads (.removeads), non-consumable, $2.99. Turns off all ads.
-- 100 Diamonds (.diamonds100), consumable, $0.99. Adds 100 diamonds.
-- 500 Diamonds (.diamonds500), consumable, $3.99. Adds 500 diamonds.
-- 1500 Diamonds (.diamonds1500), consumable, $9.99. Adds 1500 diamonds.
+- Remove Ads (.removeads), non-consumable. Turns off all ads.
+- 100 Diamonds (.diamonds100), consumable. Adds 100 diamonds.
+- 500 Diamonds (.diamonds500), consumable. Adds 500 diamonds.
+- 1500 Diamonds (.diamonds1500), consumable. Adds 1500 diamonds.
 Free: the whole game, scores and the tutorial. You can earn each cosmetic through play.

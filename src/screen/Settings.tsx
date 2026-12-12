@@ -101,6 +101,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.backgroundDeep },
   header: {
     flexDirection: 'row',
+    gap: 12,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 10,

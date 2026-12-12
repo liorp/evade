@@ -45,7 +45,7 @@ export function ShakeFeedbackModal() {
       <SafeAreaView style={styles.overlay}>
         <ScrollView
           style={styles.sheet}
-          contentContainerStyle={{ gap: 12 }}
+          contentContainerStyle={{ gap: 16 }}
           testID="feedback.sheet"
         >
           <Text
@@ -105,7 +105,6 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     maxHeight: '100%',
     flexGrow: 0,
-    gap: 12,
     padding: 24,
     backgroundColor: COLORS.backgroundDeep,
     borderWidth: 1,

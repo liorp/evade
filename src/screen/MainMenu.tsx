@@ -121,7 +121,12 @@ const styles = StyleSheet.create({
   bottom: { gap: 16, flexShrink: 1, width: '100%', maxWidth: 560 },
   wideBottom: { width: '50%' },
   best: { color: COLORS.chromeGold, fontSize: 15, fontVariant: ['tabular-nums'], marginBottom: 20 },
-  secondaryRow: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  pair: { flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 8 },
+  secondaryRow: {
+    flexWrap: 'wrap',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  pair: { flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 16 },
   secondaryButton: { paddingHorizontal: 8, flex: 1 },
 });

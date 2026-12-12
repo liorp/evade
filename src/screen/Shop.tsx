@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    gap: 12,
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
@@ -182,10 +183,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     padding: 16,
-    gap: 12,
+    gap: 16,
   },
   itemCard: {
     minHeight: 180,
+    gap: 16,
     backgroundColor: '#151516',
     borderRadius: 0,
     padding: 12,
@@ -240,7 +242,7 @@ const styles = StyleSheet.create({
   priceContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 12,
   },
   priceText: {
     color: COLORS.chromeGold,
@@ -441,6 +443,6 @@ function PlayerPreview({ item }: { item: CosmeticItem }) {
 function shopCardWidth(width: number) {
   if (width >= 900) return '18%';
   if (width >= 360) return '30%';
-  if (width >= 230) return '47%';
+  if (width >= 230) return '45%';
   return '100%';
 }

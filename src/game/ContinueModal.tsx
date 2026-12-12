@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 12,
+    marginVertical: 16,
     overflow: 'visible',
   },
   ringSvg: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     width: '100%',
     alignItems: 'center',
-    gap: 12,
+    gap: 16,
   },
   loadingContainer: {
     height: 52,

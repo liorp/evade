@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 16,
-    justifyContent: 'space-between',
+    gap: 16,
   },
   topBar: {
     flexDirection: 'row',
@@ -140,7 +140,6 @@ const styles = StyleSheet.create({
   progressRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 8,
   },
   progressSegment: {
     flex: 1,
@@ -251,9 +250,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     textAlign: 'center',
     maxWidth: 320,
-  },
-  footer: {
-    paddingTop: 12,
   },
 });
 
@@ -444,15 +440,13 @@ function TutorialSafeAreaSection({
           />
         </ScrollView>
 
-        <View style={styles.footer}>
-          <GlassButton
-            testID="tutorial.next"
-            title={isLastStep ? t('tutorial.done') : t('tutorial.next')}
-            onPress={handleNext}
-            variant="primary"
-            size="large"
-          />
-        </View>
+        <GlassButton
+          testID="tutorial.next"
+          title={isLastStep ? t('tutorial.done') : t('tutorial.next')}
+          onPress={handleNext}
+          variant="primary"
+          size="large"
+        />
       </View>
     </SafeAreaView>
   );
